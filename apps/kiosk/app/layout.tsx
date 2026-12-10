@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { ServiceWorker } from '@/components/service-worker';
 import { plusJakarta } from './fonts';
 
-export const metadata: Metadata = { title: 'Kios Absah' };
+export const metadata: Metadata = { title: 'Alat Scan Absah' };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: color['papan-deep'].light };
 
 export default function KioskLayout({ children }: { children: ReactNode }) {

@@ -18,7 +18,7 @@ export interface CommandAction {
   hint?: string;
   /** Decorative icon; the label always says it. */
   icon?: ReactNode;
-  /** Extra words that find it ("rekap" finds "Rekap dan ekspor"; "logout" finds "Keluar"). */
+  /** Extra words that find it ("rekap" finds "Rekap dan unduhan"; "logout" finds "Keluar"). */
   keywords?: string[];
   onSelect: () => void;
 }

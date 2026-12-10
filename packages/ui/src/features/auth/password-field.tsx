@@ -19,13 +19,15 @@ export function PasswordField({ label, hint, error, ...input }: PasswordFieldPro
   const t = messages.auth;
   return (
     <Field label={label} hint={hint} error={error}>
-      <span className="relative flex">
+      {/* Same width cap as Input, so the button never sits outside the box. */}
+      <span className="relative flex lg:max-w-120">
         <Input {...input} type={shown ? 'text' : 'password'} className="pr-32" />
         <button
           type="button"
           aria-pressed={shown}
           onClick={() => setShown((s) => !s)}
-          className="absolute right-1 top-0.5 min-h-11 cursor-pointer rounded-md border-0 bg-transparent px-3 text-body-strong font-bold text-papan hover:bg-papan-soft"
+          // Takes its height from the box (44 px on a phone, 32 px on a laptop) instead of a fixed one, so it stays centred.
+          className="absolute inset-y-0.5 right-0.5 cursor-pointer rounded-md border-0 bg-transparent px-3 py-0 text-isi font-bold text-papan hover:bg-papan-soft"
         >
           {shown ? t.hide : t.show}{' '}
           <span className="sr-only">{t.passwordNoun}</span>

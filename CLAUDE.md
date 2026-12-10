@@ -76,6 +76,8 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - Import: POST /imports/dapodik -> fetch PUT to upload.url with upload.headers exactly -> POST
   /parse -> poll GET /imports/{id} -> preview -> POST /commit with one Idempotency-Key per click
   (reused on retry). 409 details.reason = stale_preview -> offer "Muat ulang pratinjau" (POST /parse).
+- /import: upload.tsx (the real file input covers the drop zone), preview.tsx (count tiles filter, search stays out of the
+  URL because it holds names/NISN, apply bar stays at the bottom), history.tsx ("Lanjutkan" reopens a ready upload).
 - E2E runs absah-api http + worker (concurrently); fixtures come from absah-api packages/db/fixtures.
 - The page follows data.source: dapodik -> POST /imports/dapodik, emis (madrasah, AKD-09) -> POST
   /imports/emis; same upload/parse/preview/commit, only the wording differs (SOURCES in import/page.tsx).
@@ -86,6 +88,9 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   /schedule/periods replaces all days), Wali kelas (PATCH /classes/{id}), Import Excel (template
   download with X-School-Id via fetch+blob, presigned upload, POST preview, POST commit with the
   preview fingerprint; stale_preview -> re-run preview).
+- Tab and rombel live in the URL (?tab=&rombel=class:<id>). The slot drawer fills several jam in a row (one PUT per jam,
+  keys derived from the click's key; a clash keeps the ones already saved and says which). lib/schedule-view.ts holds
+  the pure helpers (shared row time and breaks, jam per mapel, overlap warnings in the jam editor).
 - Roles (lib/schedule-access.ts): page for admin/operator/kepsek/wakasek (it lists rombel);
   editing for admin/operator/wakasek. attendance.mode = 'daily' opens on Wali kelas; the grid is optional.
 
@@ -96,8 +101,12 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 
 ## Jam siswa and jurusan (AKD-10, AKD-11)
 - /jam-siswa (menu for RECAP_READERS when attendance.mode = per_period): rombel from the rekap list (the API
-  narrows a wali kelas to their own), date (default today, school timezone), GET
-  /classes/{id}/student-hours: one column per session incl. learning groups ("—" = not the student's).
+  narrows a wali kelas to their own; their own rombel is the default), date (default today, school timezone), GET
+  /classes/{id}/student-hours: one column per session incl. learning groups ("—" = not the student's). ?rombel,
+  ?tanggal and ?tampil are in the URL; the name search is not. Day figures and column notes come from
+  lib/student-hours.ts; a column links to /sesi/{id} only for LESSON_VIEWERS or that lesson's teacher.
+- Rekap pages share rekap/parts.tsx (summary figures, sortable headings, rate bar). Filters and sorting are in the URL
+  (?jurusan, ?tingkat, ?tampil, ?urut=alpa|-alpa); searches are not (they hold names). PeriodPicker keeps those params.
 - /rekap: "Jurusan" select when any rombel has a stream (lib/report.ts streamsOf, STREAM_LABELS); the list
   is filtered client side and ExportButtons sends the same stream (whole-year export only).
 - ExportButtons labels RDM "(uji coba)"; 409 release_flag_off shows the API's message.
@@ -108,7 +117,11 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   fixed rows (izin, UKS, koreksi) shown read-only, a fixed send bar at the bottom. Submit sends
   exceptions only, one Idempotency-Key per send (reused on retry, reset when an answer changes).
 - Locked sessions: "Ajukan koreksi" picks changes + reason -> POST /sessions/{id}/corrections.
-  /koreksi: wakasek and kepsek approve or reject; others see their own requests.
+  /koreksi: wakasek and kepsek approve or reject; others see their own requests. One GET (status=all) feeds the
+  counts and the tabs (?tampil=); rows sent together (lib/corrections.ts groupRequests) are one card with
+  "Setujui semua" (decisions go one by one). The API refuses a decision on one's own request, so mayDecide hides the
+  buttons. "Tolak" asks for an optional note (POST decide {approve, note}); the requester sees it. Mark
+  (app/(staf)/status-mark.tsx) is the status letter + word shared with /jam-siswa.
 - E2E creates today's sessions with absah-api `attendance:generate --force` (helpers.generateSessions).
 
 ## Izin pages (apps/web/app/(staf)/izin, izin/baru)
@@ -119,15 +132,30 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - /izin/baru: students from GET /leave-requests/students, Sakit/Izin, dates (default today in the
   school timezone, lib/leave.ts todayIn), reason, optional photo/PDF (presign -> PUT -> id).
   Entered by the wali kelas = approved at once; the session screen shows the student fixed.
+- /izin/baru v3: form card (Siswa Select + student chip, Banner when that student already has a pending izin,
+  ChoiceGroup Jenis, DateRangeInput + "Tanggal cepat" from lib/leave.ts quickRanges, quick reasons
+  COMMON_LEAVE_REASONS in a group "Yang sering dipakai", EvidenceField label "Surat atau foto"), a success card
+  "Izin tercatat" (Catat izin lain / Lihat daftar izin), aside "Menunggu persetujuan" + "Cara izin dicatat".
+  Quick-pick groups are named "Yang sering dipakai" so getByLabel('Alasan'/'Keluhan') stays unique.
 - Parents ask izin through action links (/t, prompt 3.3); the full parent portal is prompt 5.7.
 
 ## Gate pages (apps/web/app/(staf)/gerbang, gerbang/kios)
 - Menu "Gerbang" for GATE_VIEWERS (lib/gate.ts) when gate.enabled. /gerbang: GET /gate/today
   (counts, late list, not-arrived list with approved izin flagged); "Catat datang" (ARRIVAL_RECORDERS)
   posts /gate/arrivals with a required reason, one Idempotency-Key per form.
+- /gerbang (v3): StatCards (group "Ringkasan": Sudah datang x dari n, Terlambat, Belum datang with perlu dicari/izin), refreshed
+  every 30 s while visible plus a reload button; "Siswa yang belum datang" grouped per rombel (sorted naturally, 30 per page),
+  switch Perlu dicari / Izin / Semua (?tampil=), rombel Select (?rombel=), local name search; "Catat datang" opens a Dialog
+  with quick reasons (COMMON_ARRIVAL_REASONS, all >= 5 letters as the API asks); late list with minutes late (minutesLate,
+  lateLabel in lib/gate.ts, on the school clock).
 - /gerbang/kios (admin, operator): "Buat kode pasang" shows the one-time code as QR (qrcode) and
   text; list of kiosks with online/offline, last heartbeat, queue size and version, refreshed every
   30 s; "Cabut" revokes after a confirm.
+- /gerbang/kios (v3): "Sambungkan alat baru" card (3 numbered steps, QR + code + expiry) left, kiosk cards right (Wifi icon,
+  Tersambung/Terputus chip, "Antrean scan", app version), "Putuskan" confirmed in an alert Dialog ("Ya, putuskan").
+- /gerbang/papan (v3): StatCards (group "Ringkasan sekolah"), tiles per rombel (list "Kedatangan per rombel", item "Rombel X":
+  % hadir, StackBar tepat waktu/terlambat/izin/belum, "n belum" or "Lengkap") or the table (?tampil=tabel), and "Layar penuh"
+  (requestFullscreen on the board part, for a TV in the piket room).
 
 ## Notifications page (apps/web/app/(staf)/notifikasi)
 - Menu "Notifikasi WhatsApp" for NOTIFY_VIEWERS (admin, operator; lib/notify.ts). GET
@@ -144,6 +172,11 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - Admin only: "Hitung ulang dan kirim koreksi" (POST /mbg/daily/recount, counted days) and the
   settings form (PUT /mbg/settings: cutoff, PIC name; an empty number field keeps the stored number,
   "hapus" sends null). Numbers are shown masked only.
+- v3 page: StatCards (group "Hari ini": Porsi hari ini x dari n with meter, Belum diisi, Kirim ke PIC = cutoff + sent time), table per
+  rombel (Td rombel chip + "Dikoreksi", Hadir as a bare number: e2e reads cell 1, Rate bar), forecast Card below (hidden while
+  /mbg/daily fails, e.g. capability off); aside: Pengaturan card and Koreksi card ("Hitung ulang" asks in an alert Dialog).
+- /notifikasi (v3): five StatCards per status (group "Hari ini"), a line "n pesan hari ini, x% sampai di HP", failures as a table
+  with errorLabel + errorAdvice (lib/notify.ts) and the raw code, filter per template (?jenis=) and a local search.
 
 ## Billing page (apps/web/app/(staf)/tagihan, BIL)
 - Menu "Tagihan Absah" for BILLING_READERS (admin, kepsek; lib/billing.ts). /tagihan lists GET
@@ -151,6 +184,9 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   (exact share, only the total is rounded) and, for the admin, "Bayar lewat Virtual Account / QRIS"
   (POST /billing/invoices/{id}/payments, one Idempotency-Key per click). The page polls the payments
   every 2 s while the worker opens the charge, every 10 s while waiting for the money.
+- v3: list = 3 StatCards (belum dibayar, jatuh tempo terdekat, siswa bulan terakhir; summed from the list) + table +
+  "Cara tagihan dihitung" aside. Detail = StatCards, the formula line, lines table (search, 25 per page) and a sticky
+  payment aside (VA number large with data-testid va-number, QRIS image, payment status Badge, "Lunas pada" card).
 - E2E: absah-api runs PAYMENT_PROVIDER=fake; invoices come from `billing:issue` (helpers.issueInvoice),
   the gateway's webhook is signed in the spec (helpers.fakeGatewayPaid), applied by bil.apply-payments.
 
@@ -174,6 +210,10 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   an empty field keeps the number. The "Akses portal" tick per guardian sends guardians[].portal only
   when it changed (the API links the account owning the number as orang_tua); the guardian block is
   keyed on the saved portal state so form.reset() cannot bring back the old tick.
+- /siswa/kontak v3: summary chips (wali menerima pesan / masuk aplikasi / siswa), a card per guardian (Avatar,
+  Field label "Ibu: NAME" so e2e finds ^Ibu: NAME, hint "Sekarang +62812****…"), the student card (Field
+  "WhatsApp siswa"), an info Banner "Belum ada perubahan." when nothing changed, the save bar is sticky only from lg
+  (the phone bottom nav would cover it), aside "Yang perlu diketahui".
 - E2E gets the link with absah-api `notify:last-link` (helpers.lastActionLink, dev only).
 
 ## Parent portal across schools (ORT-03/04/05; (portal)/portal/children.tsx, child-picker.tsx, lib/portal-children.ts)
@@ -207,6 +247,9 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   /push/subscriptions/remove and unsubscribes the browser only when no other school still uses it (flags
   absah.push.<schoolId> in localStorage, best effort: the server does not say which endpoint is registered where).
   The browser holds one subscription, the API keeps it per school, so staff of several schools turn it on per school.
+- /pengaturan v3: status card (bell icon, "Notifikasi menyala/mati" + chip, warning Banner with the unavailability reason,
+  48 px toggle button), "Yang dikabarkan" (3 cards: tamu, sesi belum diisi, izin), aside (layar kunci, per perangkat,
+  iPhone steps). Banner adds its own period after `title`: never end a Banner title with ".".
 - ONE service worker: portal-sw.js already owns scope "/", and a second script at the same scope would REPLACE it
   (breaking the portal's offline card or the push, depending on who registered last). So push and
   notificationclick handlers live in portal-sw.js; the click opens only a path of this app (safePath), never
@@ -239,10 +282,13 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - The session screen (/sesi/[id]) shows "Topik pelajaran" for per_period sessions only (detail.mode),
   sent as `topic` with the same submit (max 200; empty clears). Locked sessions show it read-only.
 - /jurnal (menu "Jurnal mengajar" for JOURNAL_VIEWERS when attendance.mode = per_period): month picker
-  (school timezone, lib/journal.ts monthIn), GET /teaching-journal grouped per teacher; a guru sees only
-  their own, JOURNAL_MANAGERS (admin, kepsek, wakasek) see all. "Unduh Excel" per teacher fetches
+  (?bulan, school timezone, lib/journal.ts monthIn/monthFrom), GET /teaching-journal. A guru sees only their
+  own lines (entries.tsx, by day, newest first); JOURNAL_MANAGERS (admin, kepsek, wakasek) first see one row
+  per teacher (overview.tsx), then ?guru={userId}. "Isi presensi"/"Tambah topik"/"Ubah" link to /sesi/{id}
+  while the lesson is open or submitted, for its teacher or LESSON_FILLERS. ?guru, ?rombel, ?tampil and
+  ?urut are in the URL; searches are not. "Unduh Excel" per teacher (download.ts) fetches
   /teaching-journal/export.xlsx with X-School-Id and saves the blob (file name from Content-Disposition).
-- No e2e spec yet: a per_period school needs a schedule built through the UI; covered by lib tests.
+- E2E: e2e/golden-smp.spec.ts adds a topic from the journal; lib/journal.test.ts covers the grouping.
 
 ## Guest book at the kiosk (apps/kiosk, GRB-11)
 - The "Tamu" button on the scan screen shows only when GET /kiosk/visitor-hosts answers (404 =
@@ -256,9 +302,13 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - The kiosk PUTs cross-origin to storage: R2 bucket CORS must allow PUT from the kiosk origins (the API's
   dev/test storage stand-in does through kioskCors). Bump APP_VERSION with kiosk changes.
 - /tamu (menu "Buku tamu" for VISITOR_VIEWERS, lib/visitors.ts, when gate.enabled and gate.visitors):
-  GET /visitors?date&status (date defaults to today in the school timezone), "Tandai keluar" for
-  VISITOR_MANAGERS (PATCH /visitors/{id}/leave, one Idempotency-Key per guest), "Lihat foto" opens
-  the 5-minute link in a tab opened before the await (popup blockers). e2e: tamu.spec.ts.
+  GET /visitors?date&status=all (one list serves the switch's counts and both views; ?tanggal= in the address, left
+  out for today and never later than today; ?tampil=di-sekolah), a day stepper (Hari sebelumnya/berikutnya, Hari ini),
+  a local search, cards (Avatar, organisation, purpose, host, times and the stay: "sudah 2 jam" or "selama 45 menit";
+  lib/visitors.ts) with the ones still inside first. A guest nobody signed out on a past day is "Belum ditandai keluar"
+  (red), not "Masih di sekolah". "Tandai keluar" for VISITOR_MANAGERS (PATCH /visitors/{id}/leave, one Idempotency-Key
+  per guest), "Lihat foto" opens the 5-minute link in a tab opened before the await (popup blockers). The loader is a
+  plain useEffect keyed by a reload counter (a useCallback loader broke the React Compiler lint here). e2e: tamu.spec.ts.
 
 ## Pulang at the kiosk (apps/kiosk, GRB-10)
 - The "Pulang" button shows only when the day download has pickup (school with gate.pickup).
@@ -281,6 +331,10 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   keluhan, tindakan, hasil (kembali kelas / istirahat / dipulangkan) -> POST /uks/visits with one
   Idempotency-Key per visit (renewed on any change). "Dipulangkan" asks first: it marks the rest of the
   day sakit and messages the parents. Below, the day's visits (GET /uks/visits?date=).
+- v3 page: form card left (StudentPicker on /uks/students, quick complaint buttons COMMON_COMPLAINTS, ChoiceGroup
+  outcome with OUTCOME_HINTS, "Dipulangkan" confirmed in an alert Dialog), visits right: day stepper (?tanggal=, never
+  after today), outcome switch with counts (?hasil=), local search (medical text never in the URL), cards with a
+  "n kali ke UKS hari itu" chip (lib/uks.ts visitsPerStudent). A 403 (anyone but the petugas) is EmptyState noAccess.
 - e2e: uks.spec.ts invites the petugas through POST /school/invitations and helpers.acceptInvite.
 
 ## Kanal lapor TPPK (apps/web/app/(lapor), KSW-06)
@@ -297,6 +351,12 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   reopen; one Idempotency-Key per write until it went through). /tppk/tim: admin picks active staff
   (GET /school/members -> staffCandidates), canBeNotified badge, QR poster built after mount
   (window.location.origin) to avoid a hydration mismatch.
+- v3: tppk/parts.tsx (when, TppkOff, BoardLink "Papan TPPK"). Board: info Banner about audited reads, 3 StatCards, new
+  reports as link cards (name = category, so getByRole('link', { name: 'Perundungan' }) still finds it), cases with a
+  Ditangani/Selesai SegmentedControl. Laporan: Kronologi card + Pelapor card + "Tangani laporan ini" form. Kasus: a vertical
+  timeline (ol "Riwayat penanganan"), sticky form (Select "Jenis" kept for e2e choose), closing asks in an alert Dialog
+  "Ya, tutup kasus" (no window.confirm). Tim: member cards, scrollable checkbox grid with search and a change summary,
+  the warning Banner holds the role="note" line, poster card with the QR.
 - e2e: tppk.spec.ts is the golden flow: admin refused before joining, team of 1 (warned), anonymous
   report from the poster link, wrong code, member opens case -> "Sedang ditangani", closes -> "Selesai".
 
@@ -308,6 +368,11 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   PUT of the whole list) and "Presensi kegiatan hari ini" (POST /activities/{id}/sessions, no
   Idempotency-Key: the API returns the same session) -> the usual /sesi/[id] screen. Rekap per month
   from GET /activities/{id}/recap, separate from the class rekap. Hari ini labels these "Kegiatan".
+- /kegiatan/[id] v3: DataHeader (Kegiatan back link, Nonaktifkan -> alert Dialog "Ya, nonaktifkan", Presensi kegiatan
+  hari ini), warning Banner with "Aktifkan lagi" when inactive, 4 StatCards (Peserta, Pertemuan bulan ini, Rata-rata,
+  Perlu perhatian < 75%), rekap DataCard (month + search in the toolbar, lowest rate first, 15 per page) and an aside
+  with the Peserta card (search results are buttons named "Tambah NAME · ROMBEL", remove = "Keluarkan NAME") and the
+  week strip. The scrollable member list has tabIndex 0 (axe scrollable-region-focusable when nothing in it is focusable).
 - e2e: kegiatan.spec.ts. helpers.acceptInvite waits until the app leaves /masuk.
 
 ## Buku penghubung (ORT-07; app/_liaison shared, (staf)/penghubung, (portal)/portal/penghubung)
@@ -317,6 +382,12 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   canRetract (confirm). body null = "Pesan ditarik"; the admin sees the text with "Ditarik pengirim".
 - /penghubung: "Tulis ke orang tua" (GET /liaison/students?q=, students the user teaches),
   conversations (GET /liaison/threads with unread), admin "Jam layanan" (GET|PUT /liaison/settings).
+- v3: _liaison/thread-list.tsx = useLiaisonThreads (unread first, then latest) + LiaisonThreadItems (cards, list "Buku
+  penghubung", unread outlined with a "n belum dibaca" chip) + LiaisonThreads (portal, with its own states). thread.tsx is a
+  chat card (bubbles, mine right in papan-soft, newest at the bottom, scroll area max 60dvh, list "Pesan"), "Tarik pesan"
+  confirmed in an alert Dialog ("Ya, tarik"), character counter. /penghubung: left "Tulis ke orang tua" search (links
+  "NAME · ROMBEL") and the admin's "Jam layanan"; right the threads with a local search and ?tampil=belum-dibaca.
+  /penghubung/[id]: "Semua percakapan" link-button and a "Yang perlu diketahui" aside.
 - /portal/penghubung: a parent's children (orang_tua link on /portal). Parents get an account through
   the "Akses portal" tick on /siswa/kontak (5.4) and log in with OTP on /masuk/hp.
 
@@ -330,6 +401,9 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   held at the kiosk (photo, Izinkan pulang / Tolak), new penjemput from parents (photo, Setujui /
   Tolak), and today's check-outs. Refreshes every 20 s. Photos are 5-minute presigned links shown in
   <img> (next/image would cache them past expiry).
+- /penjemputan (v3): StatCards (Menunggu di gerbang, Penjemput baru, Sudah pulang), the two queues as cards side by side from
+  xl (held card outlined while something waits, "n menit lalu"), "Tolak" in both queues asks in an alert Dialog, a "Tersimpan"
+  Banner after each decision, today's table with status Chips, "Tidak terdaftar" and who decided, local search.
 - /t: when the link context has pickups, a "Penjemputan hari ini" card with the photo and
   allow/deny (POST /links/pickups/{id}).
 
@@ -343,6 +417,11 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - /kebiasaan (HABIT_SUMMARY_READERS; rombel from GET /reports/attendance/classes, which the API narrows
   to a wali kelas's own): GET /classes/{id}/habits?weekStart (Monday), days filled and ticks per habit.
 
+- /kebiasaan (v3): ?rombel, ?minggu (Monday, never after this week, left out for this week), ?tampil=belum|jarang; StatCards
+  (group "Ringkasan pekan": sudah mengisi x dari n, belum mengisi, rata-rata hari diisi), table with short habit headings
+  (HABIT_SHORT visible, full label for screen readers; "0/7" as a stabilo chip, e2e reads "1/7" in the row) and "Per
+  kebiasaan" (habitShares: ticks over FILLED days, an empty day is no "no"), beside the table from 1600 px, below it otherwise.
+
 ## Setoran hafalan (KEG-03; (staf)/hafalan, (portal)/portal/hafalan, app/_hafalan)
 - Behind religious.memorization (madrasah). /hafalan for MEMORIZATION_WRITERS (guru_tahfidz, admin;
   lib/memorization.ts): find the student (GET /memorization-logs/students?q=, 2+ letters), surah select
@@ -350,15 +429,25 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   optional juz/nilai/catatan -> POST /memorization-logs, one Idempotency-Key per setoran (reset on change).
 - HafalanHistory (app/_hafalan/history.tsx, GET /memorization-logs?studentId) is shared by the staff page
   and /portal/hafalan (student, and each child of a parent from GET /portal/attendance).
+- /hafalan (v3): form card left with the shared StudentPicker (schema = MemorizationStudentList transformed so studentId takes the
+  enrollmentId slot), surah Select, ayat awal/akhir checked by ayatProblem before sending, "Sampai akhir surah", quick scores,
+  after a save "Ayat awal" continues at the next ayat; right the student's HafalanHistory in a card. HafalanHistory shows
+  memorizationSummary (setoran, surah, ayat, rata-rata nilai) and cards; it keeps region "Hafalan <first name>" and the words
+  "disimak <name>" / "nilai n" that golden-ma reads.
 
 ## PKL staff pages (apps/web/app/(staf)/pkl, PKL-01)
 - Home card "PKL" for every staff member when pkl.enabled (any staff can be guru pembimbing; GET
   /pkl/placements answers all for managers and kepsek, own students for others). lib/pkl.ts mirrors
   canManagePkl (PKL_MANAGERS: admin, wakasek, humas_pkl) and canSeeAllPkl (PKL_OVERSEERS, + kepsek).
-- /pkl: placements (scope current|all), managers "Ubah" (PATCH endsOn + pembimbing industri; an empty
-  number keeps the stored one, the tick sends null) and "Batalkan" (POST .../cancel after a confirm).
+- /pkl (v3): one GET scope=all, split on the page by placementPhase (Berjalan / Akan datang / Selesai / Batal,
+  lib/pkl.ts, against today in the school timezone; ?tampil=, ?dudi=, ?urut=; search is local), a line "n dari m siswa
+  belum punya pembimbing industri" for running/coming ones, link-buttons to the sub pages (nav "Menu PKL"), managers
+  "Ubah" (Dialog; PATCH endsOn + pembimbing industri; an empty number keeps the stored one, the tick sends null) and
+  "Batalkan" (confirm Dialog, POST .../cancel, one key per placement). Ended placements have no actions.
 - /pkl/dudi: partners with workHoursLabel; managers add/edit (point pasted from Google Maps, parsed by
   parseCoordinates; radius 25-2000; hours per weekday, Mon-Fri 08-16 by default; active tick on edit).
+- /pkl/dudi v3: table in a DataCard, the form in a sticky Card beside it (labels unchanged; day rows show Libur when off). On a laptop the
+  time DateInput is a popover button: e2e fills it with pickDate, never .fill on the label.
 - /pkl/penempatan: batch placement: DUDI, students picked from GET /pkl/students?q=, period, guru
   pembimbing (GET /pkl/school-mentors), optional pembimbing industri (name + WhatsApp, normalizePhone).
   409 overlap lists the picked students named in details.enrollmentIds.
@@ -410,32 +499,54 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   template student_discipline_threshold: the Record<> label maps in lib/capability-labels.ts, lib/notify.ts and
   lib/roles.ts must name them or typecheck fails).
 - Menu "Poin kesiswaan" for POINT_RECORDERS (admin, wakasek, wali kelas, guru; lib/ksw.ts mirrors the API policies)
-  when student.points. Pick the student (shared <StudentPicker>, GET /point-entries/students?q= because teachers
-  cannot read the registry), the rule (GET /point-rules, grouped by kind; the API copies the points, nothing is
-  typed), a date (today up to 30 days back), a note and optional photo/PDF. Evidence: checkEvidence (type, 5 MB) then
+  when student.points. Laptop: three cards in two columns (siswa, then date/bukti/catatan on the left; the rules on the
+  right), phone: one column in that order. Pick the student (shared <StudentPicker>, GET /point-entries/students?q=
+  because teachers cannot read the registry), the rule (<RulePicker>: GET /point-rules as a radio list, pelanggaran or
+  prestasi tab, grouped by category with the signed points on the row, a search box from 8 rules; the API copies the
+  points, nothing is typed), a date (today up to 30 days back), a note and an optional photo/PDF (<EvidenceField>: the
+  browser's English "Choose File" input stays hidden, our button opens it; a wrong type or size is refused at once). Evidence: checkEvidence (type, 5 MB) then
   POST /point-entries/evidence, PUT to the presigned URL with putPhoto, then POST /point-entries with the id.
-  A pelanggaran asks window.confirm first. One idempotency key per entry until it went through.
+  A pelanggaran asks first in a Dialog (alert, "Ya, catat"), never window.confirm. One idempotency key per entry until it
+  went through. Mistakes show under their own box (Field error) and the picker keeps the answer with the words it
+  answers (a slow reply for "ad" is never shown for "adi"); Enter picks a single result. The saved notice is a Banner
+  with a "Lihat poin siswa" link for POINT_PROFILE_READERS.
 - /poin/[enrollmentId] (admin, kepsek, wakasek, wali kelas of the class; others get a message, the API 404/403):
-  net totals, entries newest first, evidence link on request (an <a> after the link is fetched, a popup would be
-  blocked), "Batalkan" with a reason for admin and wakasek (a reversal never edits history).
+  Figures (total, pelanggaran, prestasi), a bar to the next ambang (tierProgress, GET /point-thresholds; hidden when the
+  role cannot read it; "reached" = total >= minPoints, like the API), entries newest first as cards filtered by ?tampil,
+  evidence link on request (an <a> after the link is fetched, a popup would be blocked), "Batalkan" with a reason in a
+  Dialog for admin and wakasek (a reversal never edits history). No opacity on dimmed things (axe contrast): a
+  reversed entry is struck through in muted ink with a "Dibatalkan" chip.
 
 ## Aturan, tugas tindak lanjut, peringatan dini (KSW-01, 03, 04)
-- /poin/aturan: rules (GET /point-rules?all=<manage>) and thresholds (GET /point-thresholds?all=<manage>), readable by
-  everyone who reaches /poin, written by POINT_MANAGERS (admin, wakasek). The form asks for a plain amount (1..100); the
+- /poin/aturan: rules (GET /point-rules?all=<manage>) and thresholds (GET /point-thresholds?all=<manage>) as two tables
+  behind a switch (?bagian=aturan|ambang, both stay mounted so each shows its count). The API's two lists differ: rules are
+  read by POINT_RULE_READERS (a guru, no tiers), tiers by FOLLOWUP_READERS (a guru BK, no rules); the page shows only the
+  part the role may read. Written by POINT_MANAGERS (admin, wakasek) through Dialogs (Aturan baru, Ubah poin, Ambang
+  baru), not window.prompt. The form asks for a plain amount (1..100); the
   kind gives the sign (signedForKind), so a minus typed by habit never flips a pelanggaran. Rules and tiers are only
   switched off, never deleted (entries and tasks cite them).
-- /tindak-lanjut (FOLLOWUP_READERS, student.points): open/done filter; FOLLOWUP_CLOSERS (not kepsek) close a task with an
-  optional note. A 409 reloads the list ("sudah selesai").
-- /peringatan-dini (student.early_warning, the URL the push opens): 7/14/30 days; the API scopes wali kelas to the class.
-  Student names link to /poin/[enrollmentId] only for POINT_PROFILE_READERS (guru_bk has no profile access).
+- /tindak-lanjut (FOLLOWUP_READERS, student.points): one GET /followup-tasks (no status, the API caps 200 per status)
+  serves the switch's counts and both views (?tampil=done). lib/followups.ts groups tasks per student (a student who crossed
+  several tiers has several tasks and the wali kelas deals with them in one conversation): open = heaviest first, done =
+  latest closed first; local name/action search. FOLLOWUP_CLOSERS (not kepsek) close one task, or "Selesaikan semua (n)" of a
+  student, in a Dialog with one optional note (one POST per task; a 409 counts as "sudah selesai" and the list reloads).
+- /peringatan-dini (student.early_warning, the URL the push opens): period 7/14/30 days (?hari, 14 left out of the address), a
+  table of warnings (sortable, ?urut) with a name search and a filter per pattern (?pola, only the kinds that occur, with
+  counts; lib/early-warning.ts). One GET per period through useReport, so a new period never shows the old list. The API
+  scopes wali kelas to the class. Student names link to /poin/[enrollmentId] only for POINT_PROFILE_READERS (guru_bk has no
+  profile access). No e2e: the warnings come from an evening job, so the page is checked with the demo school and axe.
 
 ## Catatan BK (apps/web/app/(staf)/bk, KSW-05)
 - Pins api commit d72b672 (GET /counseling-notes/students?q= for the guru BK, who does not read the registry).
 - Card and page for BK_READERS (guru_bk, admin) when student.counseling. Only BK_WRITERS (guru_bk) see the form
   (student picker, date up to today, note up to 2000, follow-up none/planned + optional date) and the "Tandai
-  tindak lanjut selesai" button; the admin reads. Filter planned (default) / done / all -> ?followUp=. A 409 on
-  complete just reloads the list. The note text lives only in component state and the response, never in logs,
-  localStorage or analytics; do not add it to any of those.
+  tindak lanjut selesai" button; the admin reads. Laptop: form card left, list right; the list is cards (Avatar,
+  rombel, session day, note, follow-up Chip with the planned day and "Lewat n hari" when overdue; lib/counseling.ts).
+  ONE GET /counseling-notes (no followUp) serves the switch's counts and the views (?tampil=done|all, planned is the
+  default and left out), because every read of the notes is audited and a view change must not be another read; a save or
+  completion reloads once. Planned ones are ordered by their planned day, overdue first. A 409 on complete just reloads
+  the list. The note text, and what is typed to search it, live only in component state and the response, never in the
+  address, logs, localStorage or analytics; do not add it to any of those.
 
 ## Kesiswaan e2e (e2e/kesiswaan.spec.ts)
 - One golden path: admin writes a rule (Membolos, -30) and a threshold (25), records it for ADITYA (confirm dialog), sees
@@ -451,23 +562,37 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   pulang" once out; the latest wins). The API decides late against the school start; the page only says it
   (checkInSummary, times on the school clock through clockLabel, never UTC). One idempotency key per tap until it
   went through. Not a school day: no button.
-- /izin-guru: teachers ask (kind, dates, reason) and withdraw their own izin (mayCancelTeacherLeave mirrors the API);
-  TEACHER_LEAVE_DECIDING (wakasek, kepsek, admin) see the pending queue minus their own and approve or reject with an
-  optional note. Cards on the home page by role + capability.
+- /absen-guru (v3): "Hari ini" card with the school clock (moves every 30 s), steps Masuk -> Pulang (time, "Terlambat 12 menit"
+  via gate minutesLate, "Sudah 3 jam di sekolah" / workedLabel), the checkInSummary line as role=status (e2e reads it), one
+  52 px button; aside "Izin saya yang berjalan" (GET /teacher-leaves?mine, splitMyLeaves active; a failure leaves it empty) and
+  "Cara kerjanya". Roles outside TEACHER_CHECKIN get EmptyState noAccess.
+- /izin-guru (v3, cards): teachers ask through the "Ajukan izin" Dialog (kind switch, Mulai/Selesai with the day count,
+  Alasan; one Idempotency-Key per form content) and withdraw their own izin through a confirm Dialog
+  (mayCancelTeacherLeave mirrors the API). "Izin saya" is split Berjalan / Riwayat (?tampil=, splitMyLeaves; opens on
+  Riwayat when nothing runs). TEACHER_LEAVE_DECIDING (wakasek, kepsek, admin) see the pending queue minus their own,
+  earliest start first (waitingFirst, leaveTiming "Besok" / "3 hari lagi"): "Setujui" is one tap, "Tolak" opens a Dialog
+  with an optional note the teacher sees. Loader is a useEffect keyed by a reload counter (see /tamu). Cards on the
+  home page by role + capability.
 
 ## Guru pengganti (apps/web/app/(staf)/pengganti; GRU-03)
 - /pengganti (SUBSTITUTION_READING = wakasek, piket, kepsek, admin): GET /substitutions?date= lists sessions whose teacher is
   on approved izin, "needed" or already covered; the count of uncovered sessions is shown on top. Only sessions the
   school already generated for that day appear, which the page says.
 - SUBSTITUTION_ASSIGNING (wakasek, piket, admin) pick from GET /substitutions/candidates (ranked by the API: checked
-  in, same subject, fewest this month; the page only prints why via candidateNotes) and POST /substitutions. On a 409 the
-  reason is shown and the candidate list reloads, since someone else may have just taken that teacher.
+  in, same subject, fewest this month; the page only prints why, as chips via candidateFacts, the first marked
+  "Disarankan") and POST /substitutions. On a 409 the reason is shown and the candidate list reloads, since someone
+  else may have just taken that teacher.
+- v3 page: cards in lesson order (orderSubstitutions), day stepper (?tanggal=, any day), switch Belum ada pengganti /
+  Sudah ada / Semua (?tampil=; opens on Belum when something is uncovered), candidates in a Dialog (group
+  "Guru yang kosong"), a "Tersimpan" notice after assigning. Loader = useEffect keyed by a reload counter.
 
 ## Kehadiran guru (apps/web/app/(staf)/laporan-guru; GRU-04)
-- /laporan-guru (TEACHER_REPORT_READING = kepsek, wakasek, admin): GET /teacher-attendance/report?month=, month stepper
-  (no going past this month), totals line, a table per teacher; clicking a name refetches with teacherId for the day by
-  day with check-in/out times on the school clock. A "no record" day is never labelled alpa. Only the answer to the
-  current month/teacher is shown (loaded.key), never the previous month's while loading.
+- /laporan-guru (TEACHER_REPORT_READING = kepsek, wakasek, admin): GET /teacher-attendance/report?month= for the
+  figures, the table and the previous/next teacher; ?guru={userId} adds the teacherId request for the day by day with
+  check-in/out times on the school clock. ?bulan, ?guru, ?tampil and ?urut are in the URL (a teacher's name opens a
+  Link, so Back works); the name search is not. The API's rate is a percent (62.5): lib/teacher.ts rateShare turns it
+  into 0..1 for the shared Rate bar. A "no record" day is never labelled alpa. Only the answer to the current
+  month/teacher is shown (useReport keys by path), never the previous month's while loading.
 - No export yet; the API has none (JSON only).
 
 ## E2E guru (apps/web/e2e/guru.spec.ts)
@@ -500,6 +625,14 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   GET /student-billing/classes (the bendahara cannot read /classes).
 - /rekap: GET /student-billing/recap?month=&feeTypeId=: money received that month by day and method, a notice when payments
   were flagged (counted for nothing), and owed per rombel. Only the answer to the current month/filter is shown (loaded.key).
+- v3 (all four): billing-nav.tsx = BillingNav (the four pages as a pill row of links, manager-only ones hidden) + BillingGate
+  (capability off / wrong role -> EmptyState). List: StatCards from GET /student-billing/recap (current month), status is a
+  SegmentedControl "Status" (Belum lunas default), other filters in a row, local search, 20 per page, "Batalkan" opens an
+  alert Dialog with a Field "Alasan" and "Ya, batalkan" (no window.prompt). Jenis: cards (li aria-label = name), "Ubah
+  nominal" Dialog, the new-type form in the aside. Terbitkan: 3 numbered cards + ChoiceGroup + Kelas quick buttons, a sticky
+  aside "Yang akan terbit" (n siswa x nominal = paling banyak ditagih) and the cicilan plan. Rekap: 4 StatCards, owed per
+  rombel sorted by outstanding with a paid bar, money per day as bars. Money StatCards go 1 column on phones (Rp overflows).
+  A `getByRole('button', { name: 'Batalkan' })` outside a row also matches the "Dibatalkan" segment: scope it to the row.
 
 ## Tagihan sekolah for parents and students ((portal)/portal/tagihan; TGH-03)
 - Link on /portal behind student.billing. GET /student-billing/mine (the caller's own children, by guardians.user_id, or the
@@ -526,6 +659,14 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - /ujian/ruang/[roomId]: GET attendance; check-in by a scanner typing the card text into the field + Enter (POST /scan,
   the same dynamic card QR as the daily card) or "Catat hadir" (POST /attendance, manual); refusals read through
   checkInProblem. A student who may not sit shows "Belum boleh ujian" with no button. There is no camera scanner on this page.
+- v3: exam-parts.tsx = ExamGate (capability/role -> EmptyState), PeriodTabs (nav "Halaman ujian": Boleh ujian / Ruang ujian)
+  and ToggleCard (rule checkboxes as cards). PeriodFormFields shows a live "Berlaku: <ruleSummary>" line and takes
+  extraActions (Batal). /ujian: my-room cards, period cards with a phase chip (Berlangsung / Akan datang / Selesai /
+  Ditutup, from today vs the dates), the form in a sticky aside; a `version` counter refreshes the list after a create.
+  /ujian/[id]: rule card, "Tutup ujian" asks in an alert Dialog, 3 StatCards (the "x dari n siswa boleh ujian" line is the
+  role=status note), table with reason chips, 20 per page. /ruang: summary badges, room cards ("Pengawas: belum ada"), a
+  Dialog before "Hapus". Room: StatCards, seat-number tiles, the scan card is first on phones (order-first) so autoFocus
+  does not scroll the page.
 
 ## Kartu ujian for parents and students ((portal)/portal/ujian; UJN-01/03)
 - Link on /portal behind exam.enabled. GET /exam/mine (own children only), exams that are not over by the school date.
@@ -576,6 +717,8 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   to get that schema), and "Tersedia sampai" = finished + WORKSPACE_EXPORT_RETENTION_DAYS (7). "Unduh" opens a tab inside the click
   (popup blockers), asks GET .../download for the 5-minute link and points the tab at it; 409 expired/not_ready reloads the list.
   Every download is audited by the API. The page never reads or parses the ZIP.
+- v3 page: "Siapkan berkas baru" card left (what the ZIP holds, the tick as a bordered option, the button), "Jaga berkas ini"
+  card below it; history right as cards (status tile icon + Chip, summary, "Tersedia sampai", Unduh). Non-admin = EmptyState noAccess.
 - e2e ekspor-data.spec.ts: admin of the SD fixture requests, the worker finishes (up to 90 s), the link serves a ZIP containing
   tabel/students.csv and README.txt.
 
@@ -601,6 +744,9 @@ DUDI = industry partner; 7 KAIH = seven habits journal; MBG = free school meal p
   /dashboard/principal (+ the endpoints of each part); `atRisk` and `mbg` are null when the school lacks the capability, so those parts are absent.
 - `/dasbor/yayasan` (RKP-06): GET /dashboard/collections has no school header; the API reads every school in its own tenant. The
   link on /dasbor only shows when that list is not empty. Schools are listed lowest attendance first (lib/dashboard.ts schoolsByAttention).
+- /dasbor/yayasan v3: per collection 4 StatCards, a per-school table (coloured attendance bar) and TrendBarChart with the school
+  dashboard's axis rule. /rilis v3: releases as a timeline of Cards (newest badged). /integrasi v3: DataHeader, Banners for
+  not-admin / not enabled (text kept in role=alert), Keys and Webhooks each in a Card (internals unchanged).
 - Rapor karakter (KEG-04) is a button on the rombel's rekap page (ExportButtons with classId): POST /exports/character-reports, then
   the same poll-and-download loop as the rekap files. e2e: rekap.spec.ts covers all three.
 

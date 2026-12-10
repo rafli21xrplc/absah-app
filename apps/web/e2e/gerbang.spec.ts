@@ -23,7 +23,7 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   const enabled = await page.request.put('/api/v1/school/capabilities', {
     headers: { 'x-school-id': schoolId, 'idempotency-key': randomUUID() },
     data: { values: { 'gate.enabled': true } },
@@ -36,9 +36,9 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
 
   // The admin makes a one-time pairing code; the gate tablet uses it.
   await page.goto('/gerbang');
-  await page.getByRole('link', { name: 'Kelola kios gerbang' }).click();
-  await page.getByRole('button', { name: 'Buat kode pasang' }).click();
-  await expect(page.getByRole('img', { name: 'QR kode pasang kios' })).toBeVisible();
+  await page.getByRole('link', { name: 'Atur alat scan' }).click();
+  await page.getByRole('button', { name: 'Buat kode sambung' }).click();
+  await expect(page.getByRole('img', { name: 'QR kode sambung alat scan' })).toBeVisible();
   const pairingCode = (await page.getByTestId('pairing-code').textContent())?.trim() ?? '';
 
   // Service workers blocked so page.route sees the kiosk's API calls.
@@ -46,9 +46,9 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
   const kiosk = await kioskContext.newPage();
   await kiosk.clock.install();
   await kiosk.goto(KIOSK_URL);
-  await kiosk.getByLabel('Kode pasang').fill(pairingCode);
-  await kiosk.getByLabel('Nama kios').fill('Gerbang depan');
-  await kiosk.getByRole('button', { name: 'Pasang', exact: true }).click();
+  await kiosk.getByLabel('Kode sambung').fill(pairingCode);
+  await kiosk.getByLabel('Nama alat (contoh: Gerbang depan)').fill('Gerbang depan');
+  await kiosk.getByRole('button', { name: 'Hubungkan', exact: true }).click();
   const status = kiosk.getByTestId('kiosk-status');
   await expect(status).toHaveText('Tersambung');
 
@@ -62,11 +62,11 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
   await kiosk.clock.fastForward(6_000);
   await scan(kiosk, first);
   await expect(feedback).toContainText('Sudah tercatat');
-  await expect(status).toHaveText('Offline · antrean 4');
+  await expect(status).toHaveText('Tanpa internet · 4 belum terkirim');
 
   // An hour without network: the queue waits.
   await kiosk.clock.fastForward('01:00:00');
-  await expect(status).toContainText('antrean 4');
+  await expect(status).toContainText('4 belum terkirim');
 
   // Back online. The first answer is lost after the server stored the batch; the resend must not double.
   let lost = false;
@@ -82,28 +82,29 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
   await expect(status).toHaveText('Tersambung');
 
   await page.goto('/gerbang');
-  const summary = page.getByLabel('Ringkasan');
-  await expect(summary).toContainText('3 sudah datang');
-  await expect(summary).toContainText(`${cards.length - 3} belum datang`);
+  const summary = page.getByRole('group', { name: 'Ringkasan' });
+  await expect(summary.getByRole('region', { name: 'Sudah datang' })).toContainText(/Sudah datang\s*3\s*dari/);
+  await expect(summary.getByRole('region', { name: 'Belum datang' })).toContainText(new RegExp(`Belum datang\\s*${cards.length - 3}\\s*siswa`));
 
   // A student without a phone: piket records the arrival with a reason.
   const someone = page.getByRole('listitem', { name: /^Belum datang / }).first();
   await someone.getByRole('button', { name: 'Catat datang' }).click();
-  await someone.getByLabel('Alasan tanpa kartu').fill('HP orang tua tertinggal');
-  await someone.getByRole('button', { name: 'Simpan kedatangan' }).click();
-  await expect(page.getByRole('status')).toContainText('tercatat datang pukul');
-  await expect(summary).toContainText('4 sudah datang');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Alasan tanpa kartu').fill('HP orang tua tertinggal');
+  await dialog.getByRole('button', { name: 'Simpan kedatangan' }).click();
+  await expect(page.getByText(/tercatat datang pukul/)).toBeVisible();
+  await expect(summary.getByRole('region', { name: 'Sudah datang' })).toContainText(/Sudah datang\s*4\s*dari/);
 
   // The admin sees the kiosk online with an empty queue, then revokes it: the kiosk asks for pairing.
   await page.goto('/gerbang/kios');
-  const row = page.getByRole('listitem', { name: 'Kios Gerbang depan' });
-  await expect(row).toContainText('Online');
-  await expect(row).not.toContainText('antrean');
-  page.once('dialog', (d) => void d.accept());
-  await row.getByRole('button', { name: 'Cabut' }).click();
+  const row = page.getByRole('listitem', { name: 'Alat scan Gerbang depan' });
+  await expect(row).toContainText('Tersambung');
+  await expect(row).not.toContainText('belum terkirim');
+  await row.getByRole('button', { name: 'Putuskan' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, putuskan' }).click();
   await expect(row).toHaveCount(0);
   await kiosk.clock.fastForward(61_000);
-  await expect(kiosk.getByRole('heading', { name: 'Pasang kios' })).toBeVisible();
-  await expect(kiosk.getByText('Kios ini dicabut oleh admin.')).toBeVisible();
+  await expect(kiosk.getByRole('heading', { name: 'Hubungkan alat scan' })).toBeVisible();
+  await expect(kiosk.getByText('Sambungan alat ini diputus oleh admin.')).toBeVisible();
   await kioskContext.close();
 });

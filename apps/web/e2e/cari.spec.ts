@@ -24,7 +24,7 @@ test('pencarian: Ctrl+K membuka halaman, mengganti tema, dan menutup dengan Esca
   await expect(palette.getByRole('combobox')).toBeFocused();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/palet-${info.project.name}.png` });
   await palette.getByRole('combobox').fill('rekap');
-  await expect(palette.getByRole('option', { name: /Rekap dan ekspor/ })).toBeVisible();
+  await expect(palette.getByRole('option', { name: /Rekap dan unduhan/ })).toBeVisible();
   await expect(palette.getByRole('option', { name: /Jadwal pelajaran/ })).toHaveCount(0);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/rekap$/);

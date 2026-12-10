@@ -44,14 +44,14 @@ test('SMK: DUDI dan penempatan, check-in di lokasi dikonfirmasi pembimbing indus
   // Humas PKL work (here the admin): the DUDI with its gate point and today's hours.
   const opening = openingSoon();
   await page.goto('/pkl');
-  await page.getByRole('link', { name: 'Mitra DUDI' }).click();
+  await page.getByRole('link', { name: 'Tempat PKL (DUDI)' }).click();
   await page.getByRole('button', { name: 'Tambah DUDI' }).click();
   await page.getByLabel('Nama DUDI').fill('PT Maju Jaya');
   await page.getByLabel('Alamat').fill('Jl. Industri 12, Bekasi');
   await page.getByLabel('Titik lokasi').fill(`${DUDI.latitude}, ${DUDI.longitude}`);
   const today = page.getByRole('checkbox', { name: opening.day, exact: true });
   if (!(await today.isChecked())) await today.check();
-  await page.getByLabel(`Mulai ${opening.day}`).fill(opening.startsAt);
+  await pickDate(page.getByLabel(`Mulai ${opening.day}`), opening.startsAt);
   await pickDate(page.getByLabel(`Selesai ${opening.day}`), '23:59');
   await page.getByRole('button', { name: 'Simpan DUDI' }).click();
   await expect(page.getByRole('row', { name: /PT Maju Jaya/ })).toContainText('150 m');
@@ -77,7 +77,7 @@ test('SMK: DUDI dan penempatan, check-in di lokasi dikonfirmasi pembimbing indus
   const adityaPhone = await phoneAt(browser, DUDI);
   await otpLogin(adityaPhone, aditya, '/portal/pkl');
   await expect(adityaPhone.getByText('PT Maju Jaya')).toBeVisible();
-  await adityaPhone.getByRole('button', { name: 'Check-in sekarang' }).click();
+  await adityaPhone.getByRole('button', { name: 'Absen datang sekarang' }).click();
   await expect(adityaPhone.getByRole('status').filter({ hasText: /^Datang/ })).toContainText('Menunggu pembimbing industri');
   await adityaPhone.getByLabel('Kegiatan').fill('Memasang kabel LAN di lantai 2 bersama teknisi.');
   await adityaPhone.getByLabel('Foto atau PDF (boleh kosong)').setInputFiles({ name: 'kerja.png', mimeType: 'image/png', buffer: TINY_PNG });
@@ -87,7 +87,7 @@ test('SMK: DUDI dan penempatan, check-in di lokasi dikonfirmasi pembimbing indus
   // Bunga presses check-in 900 m away: it goes to the guru pembimbing, not the industry supervisor.
   const bungaPhone = await phoneAt(browser, FAR);
   await otpLogin(bungaPhone, bunga, '/portal/pkl');
-  await bungaPhone.getByRole('button', { name: 'Check-in sekarang' }).click();
+  await bungaPhone.getByRole('button', { name: 'Absen datang sekarang' }).click();
   await expect(bungaPhone.getByRole('status').filter({ hasText: /^Datang/ })).toContainText('di luar radius');
 
   // Pak Hendra (WhatsApp OTP) sees statuses only and confirms Aditya with one tap, then the journal.
@@ -147,5 +147,5 @@ async function createSchoolWithStudents(page: Page) {
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 }

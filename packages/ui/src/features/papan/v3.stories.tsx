@@ -81,7 +81,7 @@ export const Normal: Story = {
           <TrendBarChart data={TREND} target={0.95} caption="Januari 2027" />
         </BoardSection>
         <div className="flex flex-col gap-4">
-          <BoardSection title="Perlu perhatian" subtitle="Peringatan dini dari pola kehadiran" count="3 siswa" state="ready">
+          <BoardSection title="Perlu perhatian" subtitle="Dilihat dari pola kehadiran" count="3 siswa" state="ready">
             <ListCardList>
               <ListCardRow lead={<Avatar name="Fajar Nugroho" seed="fn" />} title="Fajar Nugroho" tags={<Chip tone="alpa">Alpa</Chip>} detail="Alpa 3 hari berturut-turut" />
               <ListCardRow lead={<Avatar name="Salsa Amelia" seed="sa" />} title="Salsa Amelia" tags={<Chip tone="telat">Cek jam</Chip>} detail="Masuk gerbang 06.55, tidak ada di jam ke-2" />
@@ -93,7 +93,7 @@ export const Normal: Story = {
               items={[
                 { key: '1', at: '2027-01-25T09:42:00+07:00', timeLabel: '09.42', icon: Bell, title: 'Pengingat terkirim', detail: 'WhatsApp ke Bu Ratna' },
                 { key: '2', at: '2027-01-25T09:31:00+07:00', timeLabel: '09.31', icon: ClipboardCheck, title: 'Presensi jam ke-2 terisi' },
-                { key: '3', at: '2027-01-25T08:41:00+07:00', timeLabel: '08.41', icon: ScanLine, title: 'Kios gerbang tersinkron' },
+                { key: '3', at: '2027-01-25T08:41:00+07:00', timeLabel: '08.41', icon: ScanLine, title: 'Alat scan gerbang tersinkron' },
                 { key: '4', at: '2027-01-25T08:30:00+07:00', timeLabel: '08.30', icon: Utensils, title: 'Porsi dikirim ke PIC' },
                 { key: '5', at: '2027-01-25T07:45:00+07:00', timeLabel: '07.45', icon: MessageCircle, title: 'Izin diajukan' },
               ]}

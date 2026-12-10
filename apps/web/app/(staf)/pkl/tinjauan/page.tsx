@@ -72,19 +72,19 @@ export default function PklReviewPage() {
               </p>
               {item.checkIn ? (
                 <p>
-                  Check-in {clockIn(item.checkIn.recordedAt, timezone)}
+                  Absen datang {clockIn(item.checkIn.recordedAt, timezone)}
                   {item.checkIn.late && ' (terlambat)'} · {item.checkIn.distanceM} m dari titik DUDI
                   {item.checkIn.accuracyM !== null && ` (akurasi GPS ±${item.checkIn.accuracyM} m)`} · {CONFIRM_LABELS[item.checkIn.confirmStatus]}
                   {item.checkIn.reviewReasons.length > 0 && `: ${item.checkIn.reviewReasons.map((r) => REASON_LABELS[r]).join(', ')}`}
                   {item.checkIn.disputeReason && (
                     <>
                       <br />
-                      Sanggahan pembimbing industri: {item.checkIn.disputeReason}
+                      Keberatan pembimbing industri: {item.checkIn.disputeReason}
                     </>
                   )}
                 </p>
               ) : (
-                <p>Tidak ada check-in.{item.status && ` Status sekarang: ${STATUS_WORDS[item.status]}.`}</p>
+                <p>Tidak ada absen datang.{item.status && ` Status sekarang: ${STATUS_WORDS[item.status]}.`}</p>
               )}
               <div className={ui.choices} role="group" aria-label="Putuskan status">
                 {STATUSES.map((s) => (

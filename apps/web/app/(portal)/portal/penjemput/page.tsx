@@ -31,7 +31,7 @@ export default function PortalPenjemput() {
 
   return (
     <main className={styles.main}>
-      <Link href="/portal">← Portal</Link>
+      <Link href="/portal">← Beranda</Link>
       <h1 className={styles.title}>Penjemput anak</h1>
       <IfCap name="gate.pickup" fallback={<p>Sekolah belum memakai penjemputan resmi.</p>}>
         {!isParent && <p>Halaman ini untuk orang tua.</p>}

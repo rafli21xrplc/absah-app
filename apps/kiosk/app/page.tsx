@@ -15,7 +15,7 @@ export default function KioskHome() {
   if (state.phase === 'loading') {
     return (
       <main className={styles.screen}>
-        <p className={styles.hint}>Memuat kios…</p>
+        <p className={styles.hint}>Memuat alat scan…</p>
       </main>
     );
   }

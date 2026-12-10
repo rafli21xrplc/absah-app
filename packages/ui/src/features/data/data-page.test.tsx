@@ -10,7 +10,7 @@ describe('DataHeader', () => {
   it('names the page, says one line about it and lists only the actions it was given', async () => {
     const { container } = render(
       <main>
-        <DataHeader title="Siswa" subtitle="36 rombel" actions={<a href="#i">Import dari Dapodik</a>} />
+        <DataHeader title="Siswa" subtitle="36 rombel" actions={<a href="#i">Ambil data dari Dapodik</a>} />
       </main>,
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Siswa' })).toBeTruthy();

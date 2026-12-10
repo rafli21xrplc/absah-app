@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createSchool, onboardAdmin } from './helpers';
 
-test('Catatan rilis: halaman /rilis menampilkan rilis terbaru dari berkas Markdown (PLT-08)', async ({ page }) => {
+test('Apa yang baru: halaman /rilis menampilkan rilis terbaru dari berkas Markdown (PLT-08)', async ({ page }) => {
   const { inviteUrl, email } = createSchool('SD Negeri Rilis E2E', 'sd');
   await onboardAdmin(page, inviteUrl, email);
 

@@ -12,7 +12,7 @@ async function schoolWithRoster(browser: Browser, name: string): Promise<Page> {
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   return page;
 }
 
@@ -21,7 +21,7 @@ async function openPortalFor(page: Page, student: string, guardian: string, phon
   await page.goto('/siswa');
   await page.getByRole('link', { name: `Kontak WhatsApp ${student}` }).click();
   await page.getByRole('textbox', { name: new RegExp(`^Ibu: ${guardian}`) }).fill(phone);
-  await page.getByRole('checkbox', { name: new RegExp(`Akses portal: ${guardian}`) }).check();
+  await page.getByRole('checkbox', { name: new RegExp(`Boleh masuk aplikasi: ${guardian}`) }).check();
   await page.getByRole('button', { name: 'Simpan kontak' }).click();
   await expect(page.getByText('Kontak tersimpan.')).toBeVisible();
 }

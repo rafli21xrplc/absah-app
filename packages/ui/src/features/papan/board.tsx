@@ -51,7 +51,7 @@ export type SectionState = 'loading' | 'ready' | 'empty' | 'error' | 'offline';
 export interface BoardSectionProps {
   /** The section's own name; it is the h2 and the region's label. */
   title: string;
-  /** Small line next to the title ("6 sesi", "Peringatan dini dari pola kehadiran"). */
+  /** Small line next to the title ("6 sesi", "Dilihat dari pola kehadiran"). */
   aside?: ReactNode;
   /** v3: a line under the title ("Diurutkan dari yang paling lama terlewat"). */
   subtitle?: ReactNode;

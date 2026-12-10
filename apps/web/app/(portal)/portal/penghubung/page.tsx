@@ -12,7 +12,7 @@ export default function PortalPenghubung() {
   const timezone = me.schools.find((s) => s.id === schoolId)?.timezone ?? 'Asia/Jakarta';
   return (
     <main className={styles.main}>
-      <Link href="/portal">← Portal</Link>
+      <Link href="/portal">← Beranda</Link>
       <h1 className={styles.title}>Buku penghubung</h1>
       <IfCap name="portal.liaison" fallback={<p>Buku penghubung belum diaktifkan sekolah.</p>}>
         {schoolId && <LiaisonThreads schoolId={schoolId} timezone={timezone} base="/portal/penghubung" empty="Belum ada anak yang terdaftar." />}

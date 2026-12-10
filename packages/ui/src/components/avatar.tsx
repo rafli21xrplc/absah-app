@@ -10,6 +10,15 @@ const PAIRS = [
   'bg-avatar-5 text-on-avatar-5',
 ] as const;
 
+/**
+ * One steady tint per ID for things that are not people (a mapel in the week grid). The red pair is left out: on a big surface
+ * it reads as an error.
+ */
+export function tintClasses(seed: string): string {
+  const calm = PAIRS.filter((p) => !p.startsWith('bg-avatar-4'));
+  return calm[hash(seed) % calm.length] as string;
+}
+
 export type AvatarSize = 30 | 36 | 38 | 40;
 
 const SIZE: Record<AvatarSize, string> = {
@@ -19,14 +28,18 @@ const SIZE: Record<AvatarSize, string> = {
   40: 'size-10 text-small',
 };
 
-/** 0..4, stable for one seed (FNV-1a). Seeded by an ID, not the row index, so a person keeps their colour across lists. */
-export function avatarPair(seed: string): number {
+function hash(seed: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) {
     h ^= seed.charCodeAt(i);
     h = Math.imul(h, 0x01000193);
   }
-  return (h >>> 0) % PAIRS.length;
+  return h >>> 0;
+}
+
+/** 0..4, stable for one seed (FNV-1a). Seeded by an ID, not the row index, so a person keeps their colour across lists. */
+export function avatarPair(seed: string): number {
+  return hash(seed) % PAIRS.length;
 }
 
 export interface AvatarProps {

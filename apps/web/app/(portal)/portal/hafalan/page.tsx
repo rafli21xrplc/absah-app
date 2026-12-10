@@ -25,7 +25,7 @@ export default function PortalHafalan() {
 
   return (
     <main className={styles.main}>
-      <Link href="/portal">← Portal</Link>
+      <Link href="/portal">← Beranda</Link>
       <h1 className={styles.title}>Hafalan Al-Qur&apos;an</h1>
       <IfCap name="religious.memorization" fallback={<p>Sekolah belum mencatat hafalan di Absah.</p>}>
         {error && <p role="alert">{error}</p>}

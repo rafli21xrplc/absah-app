@@ -64,12 +64,12 @@ export default function TracerPage() {
 
   const years = [...new Set(recap?.rows.map((r) => r.graduationYear) ?? [])];
   return (
-    <IfCap name="pkl.tracer" fallback={<p className={styles.main}>Tracer study belum diaktifkan.</p>}>
+    <IfCap name="pkl.tracer" fallback={<p className={styles.main}>Penelusuran alumni belum diaktifkan.</p>}>
       <main className={styles.main}>
         <Link className={styles.back} href="/pkl">
           ← PKL
         </Link>
-        <h1 className={styles.title}>Tracer study alumni</h1>
+        <h1 className={styles.title}>Penelusuran alumni</h1>
         {error && <p role="alert">{error}</p>}
 
         <section className={styles.section} aria-labelledby="rekap">

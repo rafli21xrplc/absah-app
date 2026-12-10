@@ -20,7 +20,7 @@ test('Dapodik import: preview, apply, re-import changes, settle calon keluar', a
   await expect(counts(page)).toContainText('10Siswa baru');
   await expect(page.getByRole('region', { name: 'Siswa baru' })).toContainText('FAJAR NUGROHO');
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click();
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   await page.goto('/rombel');
   const rows = page.getByRole('row');
@@ -33,6 +33,16 @@ test('Dapodik import: preview, apply, re-import changes, settle calon keluar', a
   const changed = page.getByRole('region', { name: 'Berubah' });
   await expect(changed).toContainText('Rombel: VII A → VII B');
   await expect(page.getByRole('region', { name: 'Calon keluar' })).toContainText('BUNGA LESTARI');
+  // A count is also a filter, and the search narrows by name.
+  await counts(page).getByRole('button', { name: /Calon keluar/ }).click();
+  await expect(changed).toHaveCount(0);
+  await page.getByRole('button', { name: 'Tampilkan semua jenis' }).click();
+  await page.getByLabel('Cari nama atau NISN').fill('bunga');
+  await expect(changed).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Calon keluar' })).toContainText('BUNGA LESTARI');
+  // Left before applying: the checked upload is taken up again from the history.
+  await page.reload();
+  await page.getByRole('button', { name: 'Lanjutkan daftar-pd-perubahan.xlsx' }).click();
   await page.getByRole('button', { name: 'Terapkan 5 perubahan' }).click();
   await page.getByRole('link', { name: 'Tindak lanjuti 1 calon keluar' }).click();
 

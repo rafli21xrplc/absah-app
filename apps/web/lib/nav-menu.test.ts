@@ -87,9 +87,9 @@ describe('staff menu by capability, never by level', () => {
     for (const g of visibleMenu(menuContext(['admin'], off))) for (const i of g.items) expect(Object.keys(i)).not.toContain('disabled');
   });
 
-  it('a madrasah (EMIS) says Impor EMIS, a Dapodik school says Impor Dapodik', () => {
-    expect(labels(['admin'], presetCapabilities('smp', true))).toContain('Impor EMIS');
-    expect(labels(['admin'], { ...presetCapabilities('smp', false), 'data.source': 'dapodik' } as typeof sd)).toContain('Impor Dapodik');
+  it('a madrasah (EMIS) says Ambil data EMIS, a Dapodik school says Ambil data Dapodik', () => {
+    expect(labels(['admin'], presetCapabilities('smp', true))).toContain('Ambil data EMIS');
+    expect(labels(['admin'], { ...presetCapabilities('smp', false), 'data.source': 'dapodik' } as typeof sd)).toContain('Ambil data Dapodik');
   });
 
   it('without any capability (no school yet) only the entries that need none show', () => {

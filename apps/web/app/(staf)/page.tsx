@@ -85,11 +85,14 @@ export default function StafHome() {
       <nav className={styles.list} aria-label="Menu">
         {hasRole(...DASHBOARD_READERS) && (
           <Link className={styles.card} href="/dasbor">
-            Dasbor sekolah
+            Pantauan sekolah
           </Link>
         )}
         <Link className={styles.card} href="/hari-ini">
           Presensi hari ini
+        </Link>
+        <Link className={styles.card} href="/panduan">
+          Panduan pemakaian
         </Link>
         <Link className={styles.card} href="/izin">
           Izin siswa
@@ -106,7 +109,7 @@ export default function StafHome() {
           Kegiatan
         </Link>
         <Link className={styles.card} href="/rilis">
-          Catatan rilis
+          Apa yang baru
         </Link>
         <IfCap name="pkl.enabled">
           <Link className={styles.card} href="/pkl">
@@ -150,13 +153,13 @@ export default function StafHome() {
         )}
         {hasRole(...STUDENT_MANAGERS) && (dataSource === 'dapodik' || dataSource === 'emis') && (
           <Link className={styles.card} href="/import">
-            Import {dataSource === 'emis' ? 'EMIS' : 'Dapodik'}
+            Ambil data {dataSource === 'emis' ? 'EMIS' : 'Dapodik'}
           </Link>
         )}
         {hasRole(...GATE_VIEWERS) && (
           <IfCap name="gate.enabled">
             <Link className={styles.card} href="/gerbang">
-              Gerbang
+              Kedatangan siswa
             </Link>
           </IfCap>
         )}
@@ -200,7 +203,7 @@ export default function StafHome() {
         {hasRole(...EARLY_WARNING_READERS) && (
           <IfCap name="student.early_warning">
             <Link className={styles.card} href="/peringatan-dini">
-              Peringatan dini
+              Siswa perlu perhatian
             </Link>
           </IfCap>
         )}
@@ -279,13 +282,13 @@ export default function StafHome() {
         </Link>
         {isAdmin && (
           <Link className={styles.card} href="/ekspor-data">
-            Ekspor data sekolah
+            Unduh data sekolah
           </Link>
         )}
         {isAdmin && (
           <IfCap name="platform.openApi">
             <Link className={styles.card} href="/integrasi">
-              Integrasi (API dan webhook)
+              Hubungkan aplikasi lain
             </Link>
           </IfCap>
         )}

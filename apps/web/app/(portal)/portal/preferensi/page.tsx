@@ -70,7 +70,7 @@ export default function PortalPreferensi() {
 
   return (
     <main className={styles.main}>
-      <Link href="/portal">← Portal</Link>
+      <Link href="/portal">← Beranda</Link>
       <h1 className={styles.title}>Pesan WhatsApp</h1>
       {schoolName && <p className={styles.eyebrow}>{schoolName}</p>}
       {!isParent ? (

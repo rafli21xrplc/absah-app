@@ -73,8 +73,8 @@ export const Lengkap: Story = {
           <p className="m-0 text-body text-tinta-muted">Senin, 25 Januari 2027 · semester genap 2026/2027 · diperbarui 09.42</p>
         </div>
         <nav aria-label="Pintasan" className="flex gap-2">
-          <Button variant="secondary" size="48">Papan kedatangan</Button>
-          <Button variant="secondary" size="48">Rekap dan ekspor</Button>
+          <Button variant="secondary" size="48">Pantau kedatangan</Button>
+          <Button variant="secondary" size="48">Rekap dan unduhan</Button>
         </nav>
       </header>
       <StatusBoard items={BOXES} />
@@ -98,7 +98,7 @@ export const Lengkap: Story = {
         </BoardSection>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <BoardSection title="Perlu perhatian" aside="Peringatan dini dari pola kehadiran" state="ready">
+        <BoardSection title="Perlu perhatian" aside="Dilihat dari pola kehadiran" state="ready">
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             <AlertRow code="A" title="Fajar Nugroho · XI-6" detail="Alpa berturut-turut · terakhir 25 Jan" actions={<a href="#w" className="text-body-strong text-papan">Lihat detail</a>} />
             <AlertRow code="T" title="Bima Saputra · XII-2" detail="Terlambat berulang · terakhir 25 Jan" actions={<a href="#w" className="text-body-strong text-papan">Lihat detail</a>} />

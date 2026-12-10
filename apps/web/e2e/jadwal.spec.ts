@@ -11,7 +11,7 @@ test('Jadwal: jam pelajaran, wali kelas, lesson with clash check, Excel template
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   // The home menu sends unfinished schools to /setup, so open the page directly.
   await page.goto('/jadwal');
@@ -49,7 +49,7 @@ test('Jadwal: jam pelajaran, wali kelas, lesson with clash check, Excel template
   await expect(page.getByRole('button', { name: 'Senin jam 1: kosong' })).toBeVisible();
 
   // Download the template (it holds the current lessons) and import it back.
-  await page.getByRole('tab', { name: 'Import Excel' }).click();
+  await page.getByRole('tab', { name: 'Unggah Excel' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unduh template' }).click();
   const file = testInfo.outputPath('template-jadwal.xlsx');
@@ -59,4 +59,18 @@ test('Jadwal: jam pelajaran, wali kelas, lesson with clash check, Excel template
   await expect(page.getByRole('region', { name: 'Pratinjau jadwal' })).toContainText('1 pelajaran untuk 1 rombel (VII A).');
   await page.getByRole('button', { name: 'Terapkan jadwal' }).click();
   await expect(page.getByText('Jadwal diterapkan: 1 pelajaran untuk VII A.')).toBeVisible();
+
+  // A double lesson: one save fills two jam, and the mapel brings its usual teacher along.
+  await page.getByRole('tab', { name: 'Jadwal pelajaran' }).click();
+  await choose(page.getByLabel('Rombel'), { label: 'VII A' });
+  await page.getByRole('button', { name: 'Selasa jam 1: kosong' }).click();
+  await choose(page.getByLabel('Mapel'), { label: 'Matematika' });
+  await choose(page.getByLabel('Sampai jam ke'), { index: 1 });
+  await page.getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Tersimpan: Selasa jam 1–2, Matematika.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Selasa jam 1: Matematika' })).toContainText('Admin E2E');
+  await expect(page.getByRole('button', { name: 'Selasa jam 2: Matematika' })).toContainText('Admin E2E');
+  // The view is in the address: a reload opens the same rombel.
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Selasa jam 2: Matematika' })).toBeVisible();
 });

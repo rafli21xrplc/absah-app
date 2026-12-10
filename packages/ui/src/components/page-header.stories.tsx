@@ -16,7 +16,7 @@ export const Normal: Story = {
       <>
         <Button variant="outline">
           <Monitor aria-hidden className="size-4" />
-          Papan kedatangan
+          Pantau kedatangan
         </Button>
         <Button>
           <Download aria-hidden className="size-4" />

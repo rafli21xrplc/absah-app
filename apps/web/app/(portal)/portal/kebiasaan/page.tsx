@@ -29,7 +29,7 @@ export default function PortalKebiasaan() {
 
   return (
     <main className={styles.main}>
-      <Link href="/portal">← Portal</Link>
+      <Link href="/portal">← Beranda</Link>
       <h1 className={styles.title}>7 Kebiasaan Anak Indonesia Hebat</h1>
       {mode === 'off' && <p>Sekolah belum memakai jurnal 7 kebiasaan.</p>}
       {error && <p role="alert">{error}</p>}

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { acceptInvite, choose, createSchool, onboardAdmin } from './helpers';
+import { acceptInvite, createSchool, onboardAdmin } from './helpers';
 
 test('Kesiswaan: aturan, poin melewati ambang, tugas tindak lanjut, pembatalan, catatan BK', async ({ page, browser }) => {
   const { schoolId, inviteUrl, email } = createSchool('SMP Kesiswaan E2E', 'smp');
@@ -11,21 +11,24 @@ test('Kesiswaan: aturan, poin melewati ambang, tugas tindak lanjut, pembatalan, 
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   // The admin writes a rule and a threshold.
   await page.goto('/poin/aturan');
   await expect(page.getByText('Belum ada aturan poin.')).toBeVisible();
+  await page.getByRole('button', { name: 'Aturan baru' }).click();
   await page.getByLabel('Kategori', { exact: true }).fill('Kedisiplinan');
   await page.getByLabel('Nama aturan').fill('Membolos');
   await page.getByLabel('Jumlah poin').fill('30');
   await page.getByRole('button', { name: 'Tambah aturan' }).click();
-  await expect(page.getByRole('listitem', { name: 'Membolos' })).toContainText('-30');
+  await expect(page.getByRole('row', { name: /Membolos/ })).toContainText('-30');
+  await page.getByRole('button', { name: /^Ambang/ }).first().click();
+  await page.getByRole('button', { name: 'Ambang baru' }).click();
   await page.getByLabel('Mulai dari (poin)').fill('25');
   await page.getByLabel('Nama tingkat').fill('Peringatan 1');
   await page.getByLabel('Tindak lanjut', { exact: true }).fill('Panggil orang tua');
   await page.getByRole('button', { name: 'Tambah ambang' }).click();
-  await expect(page.getByRole('listitem', { name: 'Peringatan 1' })).toContainText('25 poin');
+  await expect(page.getByRole('row', { name: /Peringatan 1/ })).toContainText('25 poin');
 
   // Recording a pelanggaran asks first, then crosses the threshold.
   await page.goto('/poin');
@@ -33,11 +36,11 @@ test('Kesiswaan: aturan, poin melewati ambang, tugas tindak lanjut, pembatalan, 
   await page.getByRole('button', { name: 'ADITYA PRATAMA · VII A' }).click();
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page.getByText('Pilih aturannya.')).toBeVisible();
-  await choose(page.getByRole('combobox'), { label: 'Kedisiplinan · Membolos (-30)' });
+  await page.getByRole('radio', { name: /Membolos/ }).check();
   await page.getByLabel('Catatan (boleh dikosongkan)').fill('Tidak masuk setelah istirahat');
-  page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Simpan' }).click();
-  await expect(page.getByText(/Tersimpan: ADITYA PRATAMA, Membolos/)).toBeVisible();
+  await page.getByRole('button', { name: 'Ya, catat' }).click();
+  await expect(page.getByText(/ADITYA PRATAMA, Membolos/)).toBeVisible();
 
   await page.getByRole('link', { name: 'Lihat poin siswa' }).click();
   await expect(page.getByRole('heading', { name: 'ADITYA PRATAMA' })).toBeVisible();
@@ -49,19 +52,19 @@ test('Kesiswaan: aturan, poin melewati ambang, tugas tindak lanjut, pembatalan, 
   const task = page.getByRole('listitem', { name: 'ADITYA PRATAMA Peringatan 1' });
   await expect(task).toBeVisible({ timeout: 30_000 });
   await task.getByRole('button', { name: 'Selesaikan' }).click();
-  await task.getByLabel('Yang sudah dilakukan (boleh dikosongkan)').fill('Orang tua dipanggil Senin');
-  await task.getByRole('button', { name: 'Tandai selesai' }).click();
+  await page.getByLabel('Yang sudah dilakukan (boleh dikosongkan)').fill('Orang tua dipanggil Senin');
+  await page.getByRole('button', { name: 'Tandai selesai' }).click();
   await expect(page.getByText('Tidak ada tugas yang menunggu.')).toBeVisible();
-  await page.getByLabel('Selesai', { exact: true }).check();
+  await page.getByRole('button', { name: /^Selesai\b/ }).click();
   await expect(page.getByRole('listitem', { name: 'ADITYA PRATAMA Peringatan 1' })).toContainText('Orang tua dipanggil Senin');
 
   // A wrong entry is reversed, never deleted.
   await page.goto('/poin');
   await page.getByLabel('Cari siswa').fill('aditya');
   await page.getByRole('button', { name: 'ADITYA PRATAMA · VII A' }).click();
-  await choose(page.getByRole('combobox'), { label: 'Kedisiplinan · Membolos (-30)' });
-  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('radio', { name: /Membolos/ }).check();
   await page.getByRole('button', { name: 'Simpan' }).click();
+  await page.getByRole('button', { name: 'Ya, catat' }).click();
   await page.getByRole('link', { name: 'Lihat poin siswa' }).click();
   await page.getByRole('button', { name: 'Batalkan', exact: true }).first().click();
   await page.getByRole('button', { name: 'Batalkan catatan' }).click();
@@ -88,19 +91,19 @@ test('Kesiswaan: aturan, poin melewati ambang, tugas tindak lanjut, pembatalan, 
   await bk.getByLabel('Cari siswa').fill('aditya');
   await bk.getByRole('button', { name: 'ADITYA PRATAMA · VII A' }).click();
   await bk.getByLabel('Catatan', { exact: true }).fill('Bicara soal sering bolos, ada masalah di rumah');
-  await bk.locator('form').getByRole('radio', { name: 'Tindak lanjut direncanakan' }).check();
+  await bk.locator('form').getByRole('button', { name: 'Tindak lanjut direncanakan' }).click();
   await bk.getByRole('button', { name: 'Simpan catatan' }).click();
-  await expect(bk.getByText('Tersimpan: catatan untuk ADITYA PRATAMA.')).toBeVisible();
+  await expect(bk.getByText(/Catatan untuk ADITYA PRATAMA sudah disimpan/)).toBeVisible();
   const planned = bk.getByRole('listitem').filter({ hasText: 'Bicara soal sering bolos' });
   await expect(planned).toContainText('Tindak lanjut direncanakan');
   await planned.getByRole('button', { name: 'Tandai tindak lanjut selesai' }).click();
-  await expect(bk.getByText('Tidak ada catatan.')).toBeVisible();
-  await bk.getByRole('group', { name: 'Tampilkan' }).getByLabel('Tindak lanjut selesai').check();
+  await expect(bk.getByText('Tidak ada tindak lanjut yang menunggu.')).toBeVisible();
+  await bk.getByRole('button', { name: /^Selesai\b/ }).click();
   await expect(bk.getByRole('listitem').filter({ hasText: 'Bicara soal sering bolos' })).toContainText('Tindak lanjut selesai');
   await context.close();
 
   await page.goto('/bk');
-  await page.getByRole('group', { name: 'Tampilkan' }).getByLabel('Semua').check();
+  await page.getByRole('button', { name: /^Semua\b/ }).click();
   await expect(page.getByRole('listitem').filter({ hasText: 'Bicara soal sering bolos' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Catatan baru' })).toHaveCount(0);
 });

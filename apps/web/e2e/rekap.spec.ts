@@ -11,7 +11,7 @@ test('Rekap: alpa hari ini masuk rekap rombel dan siswa, ekspor e-Rapor dibuat w
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   await page.goto('/jadwal');
   await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
   await expect(page.getByText('Wali kelas VII A: Admin E2E.')).toBeVisible();
@@ -33,6 +33,19 @@ test('Rekap: alpa hari ini masuk rekap rombel dan siswa, ekspor e-Rapor dibuat w
   await row.getByRole('link', { name: 'VII A' }).click();
   await expect(page.getByRole('heading', { name: 'Rekap VII A' })).toBeVisible();
   await expect(page.getByRole('row', { name: /ADITYA PRATAMA/ })).toContainText('0%');
+
+  // The quick filter and the sorted column go to the address; the search (a name) does not.
+  await page.getByRole('button', { name: /Pernah alpa/ }).click();
+  await expect(page).toHaveURL(/tampil=alpa/);
+  await expect(page.getByRole('row', { name: /ADITYA PRATAMA/ })).toBeVisible();
+  await page.getByRole('button', { name: /Semua siswa/ }).click();
+  await page.getByRole('button', { name: 'Alpa', exact: true }).click();
+  await expect(page).toHaveURL(/urut=-alpa/);
+  await expect(page.getByRole('table', { name: 'Rekap per siswa' }).getByRole('row').nth(1)).toContainText('ADITYA PRATAMA');
+  await page.getByLabel('Cari nama atau NISN').fill('tidak ada siswa ini');
+  await expect(page.getByText('Tidak ada siswa yang cocok.')).toBeVisible();
+  expect(page.url()).not.toContain('tidak');
+  await page.getByLabel('Cari nama atau NISN').fill('');
 
   // The worker builds the e-Rapor sheet; the browser saves it.
   const download = page.waitForEvent('download', { timeout: 60_000 });
@@ -59,6 +72,6 @@ test('Rekap: alpa hari ini masuk rekap rombel dan siswa, ekspor e-Rapor dibuat w
   await expect(page.getByRole('region', { name: 'Sesi belum diisi' })).toContainText(/1 dari \d+ sesi sudah diisi/);
   await expect(page.getByRole('region', { name: 'Rombel terendah hari ini' })).toBeVisible();
   await page.goto('/dasbor/yayasan');
-  await expect(page.getByRole('heading', { name: 'Dasbor yayasan' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pantauan yayasan' })).toBeVisible();
   await expect(page.getByText(/belum memimpin sekolah yang tergabung dalam yayasan/)).toBeVisible();
 });

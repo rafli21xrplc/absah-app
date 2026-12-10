@@ -1,13 +1,13 @@
 'use client';
 
 import { ExportDownload, ExportJob, type ClassStream, type ExportFormat } from '@absah/contracts';
-import { Button } from '@absah/ui';
+import { Button, Card, Spinner, cx } from '@absah/ui';
+import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { useCapability } from '@/lib/capabilities';
 import { STREAM_LABELS } from '@/lib/report';
 import { useWorkspace } from '@/lib/workspace';
-import styles from '../data.module.css';
 
 const POLL_MS = 2000;
 const TARGET_LABELS = { erapor: 'e-Rapor', rdm: 'RDM (uji coba)' } as const;
@@ -16,7 +16,7 @@ const TARGET_LABELS = { erapor: 'e-Rapor', rdm: 'RDM (uji coba)' } as const;
  * Semester rekap files (RKP-02, RKP-03): the worker builds them, this polls until done and then opens
  * the 5-minute download link. Without classId the file covers every rombel.
  */
-export function ExportButtons({ semesterId, classId, stream }: { semesterId: string; classId?: string; stream?: ClassStream }) {
+export function ExportButtons({ semesterId, classId, stream, note }: { semesterId: string; classId?: string; stream?: ClassStream; note?: string }) {
   const { schoolId } = useWorkspace();
   const target = useCapability('report.target') ?? 'erapor';
   const [busy, setBusy] = useState<ExportFormat | 'character' | null>(null);
@@ -59,27 +59,47 @@ export function ExportButtons({ semesterId, classId, stream }: { semesterId: str
     }
   }
 
+  const button = (format: ExportFormat | 'character', Icon: typeof FileText, label: string) => (
+    <Button variant="secondary" disabled={busy !== null} onClick={() => void run(format)}>
+      {busy === format ? <Spinner size={16} /> : <Icon aria-hidden strokeWidth={1.75} className="size-4" />}
+      {busy === format ? 'Menyiapkan…' : label}
+    </Button>
+  );
+
   return (
-    <section className={styles.section} aria-labelledby="ekspor">
-      <h2 id="ekspor">Ekspor semester{stream ? ` jurusan ${STREAM_LABELS[stream]}` : ''}</h2>
-      <div className={styles.rowActions}>
-        <Button variant="secondary" disabled={busy !== null} onClick={() => void run('xlsx')}>
-          {busy === 'xlsx' ? 'Menyiapkan…' : `Excel untuk ${TARGET_LABELS[target]}`}
-        </Button>
-        <Button variant="secondary" disabled={busy !== null} onClick={() => void run('pdf')}>
-          {busy === 'pdf' ? 'Menyiapkan…' : 'PDF arsip (tanda tangan)'}
-        </Button>
-        {classId && (
-          <Button variant="secondary" disabled={busy !== null} onClick={() => void run('character')}>
-            {busy === 'character' ? 'Menyiapkan…' : 'Rapor karakter (PDF)'}
-          </Button>
-        )}
+    <Card as="section" aria-labelledby="ekspor" className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-papan-soft text-papan">
+          <Download strokeWidth={1.75} className="size-5" />
+        </span>
+        <div className="flex flex-col">
+          <h2 id="ekspor" className="m-0 text-body-strong">
+            Unduh rekap semester{stream ? ` jurusan ${STREAM_LABELS[stream]}` : ''}
+          </h2>
+          {message ? (
+            <p role={message.ok ? 'status' : 'alert'} className={cx('m-0 text-small', message.ok ? 'text-tinta-muted' : 'font-semibold text-alpa')}>
+              {message.text}
+            </p>
+          ) : (
+            <p className="m-0 text-small text-tinta-muted">{note ?? (classId ? 'Berkas untuk rombel ini.' : stream ? 'Berkas untuk semua rombel jurusan ini.' : 'Berkas untuk semua rombel.')}</p>
+          )}
+        </div>
       </div>
-      {message && (
-        <p role={message.ok ? 'status' : 'alert'} className={message.ok ? styles.muted : undefined}>
-          {message.text}
-        </p>
-      )}
-    </section>
+      <div className="flex flex-wrap gap-2">
+        {button('xlsx', FileSpreadsheet, `Excel untuk ${TARGET_LABELS[target]}`)}
+        {button('pdf', FileText, 'PDF arsip (tanda tangan)')}
+        {classId && button('character', FileText, 'Rapor karakter (PDF)')}
+      </div>
+    </Card>
+  );
+}
+
+/** In place of the buttons when the period is a day or a range. */
+export function ExportHint() {
+  return (
+    <Card tone="muted" className="flex items-center gap-3 text-small text-tinta-muted">
+      <Download aria-hidden strokeWidth={1.75} className="size-5 shrink-0" />
+      Pilih semester untuk mengunduh berkas e-Rapor dan arsip PDF.
+    </Card>
   );
 }

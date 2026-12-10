@@ -37,7 +37,7 @@ export default function TwoFactorPage() {
           onSubmit={(e) => void run(e, async (d) => setEnrollment(await enableTwoFactor(String(d.get('password')))))}
         >
           <p className={styles.hint}>
-            Admin dan operator wajib memakai kode dari aplikasi autentikator (Google Authenticator, Authy, atau sejenisnya).
+            Akun admin dan operator memegang data semua siswa, jadi perlu kunci kedua: kode 6 angka dari HP Anda. Pasang dulu aplikasi Google Authenticator atau Authy di HP, lalu isi kata sandi Anda di bawah. Ini cukup dilakukan sekali.
           </p>
           <label className={styles.field}>
             <span className={styles.label}>Kata sandi Anda</span>

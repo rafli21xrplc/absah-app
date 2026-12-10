@@ -1,15 +1,13 @@
 'use client';
 
 import { ReportSemesterList, schoolDateAt } from '@absah/contracts';
-import type { z } from 'zod';
+import { DateInput, DateRangeInput, Field, Select } from '@absah/ui';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { z } from 'zod';
 import { api, ApiError } from '@/lib/api';
 import { periodFrom, semesterLabel, type Period } from '@/lib/report';
 import { useWorkspace } from '@/lib/workspace';
-import forms from '../../forms.module.css';
-import styles from '../data.module.css';
-import { DateInput, DateRangeInput, Select } from '@absah/ui';
 
 /** Semesters of the active year and the period chosen in the URL (null while loading). */
 export function usePeriod(): { period: Period | null; semesters: ReportSemesterList['items'] } {
@@ -49,21 +47,27 @@ export function useReport<S extends z.ZodType>(path: string | null, schema: S): 
 export function PeriodPicker({ period, semesters }: { period: Period; semesters: ReportSemesterList['items'] }) {
   const router = useRouter();
   const pathname = usePathname();
+  const params = useSearchParams();
   const [custom, setCustom] = useState(!period.semesterId && period.from !== period.to);
-  const go = (query: string) => router.replace(`${pathname}?${query}`);
+  /** Another period keeps the page's filters and sorting. */
+  const go = (patch: Record<string, string>) => {
+    const next = new URLSearchParams(params.toString());
+    for (const key of ['semester', 'from', 'to']) next.delete(key);
+    for (const [key, value] of Object.entries(patch)) next.set(key, value);
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  };
   const value = period.semesterId ?? (custom ? 'custom' : 'day');
 
   return (
-    <div className={styles.toolbar}>
-      <label className={forms.field}>
-        <span className={forms.label}>Periode</span>
+    <>
+      <Field label="Periode" className="w-64 max-w-full">
         <Select
           value={value}
           onChange={(e) => {
             const v = e.target.value;
             setCustom(v === 'custom');
-            if (v === 'day') go(`from=${period.to}&to=${period.to}`);
-            else if (v !== 'custom') go(`semester=${v}`);
+            if (v === 'day') go({ from: period.to, to: period.to });
+            else if (v !== 'custom') go({ semester: v });
           }}
         >
           {semesters.map((s) => (
@@ -74,19 +78,18 @@ export function PeriodPicker({ period, semesters }: { period: Period; semesters:
           <option value="day">Satu hari</option>
           <option value="custom">Rentang tanggal</option>
         </Select>
-      </label>
+      </Field>
       {!period.semesterId &&
         (custom ? (
-          <div className={forms.field}>
-            <span className={forms.label}>Rentang tanggal</span>
-            <DateRangeInput aria-label="Rentang tanggal" from={period.from} to={period.to} onChange={(from, to) => from && to && go(`from=${from}&to=${to}`)} />
+          <div className="flex flex-col gap-1">
+            <span className="text-small font-semibold text-tinta">Rentang tanggal</span>
+            <DateRangeInput aria-label="Rentang tanggal" from={period.from} to={period.to} onChange={(from, to) => from && to && go({ from, to })} />
           </div>
         ) : (
-          <label className={forms.field}>
-            <span className={forms.label}>Tanggal</span>
-            <DateInput type="date" value={period.from} onChange={(e) => e.target.value && go(`from=${e.target.value}&to=${e.target.value}`)} />
-          </label>
+          <Field label="Tanggal" className="w-48">
+            <DateInput type="date" value={period.from} onChange={(e) => e.target.value && go({ from: e.target.value, to: e.target.value })} />
+          </Field>
         ))}
-    </div>
+    </>
   );
 }

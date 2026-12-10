@@ -14,22 +14,23 @@ test('MA: import EMIS, ibadah berjamaah, setoran hafalan dilihat siswa, rekap pe
   expect(profile.ok()).toBe(true);
 
   await page.goto('/import');
-  await expect(page.getByRole('heading', { name: 'Import data siswa dari EMIS' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Masukkan data siswa dari EMIS' })).toBeVisible();
   await page.getByLabel('Berkas data siswa EMIS (.xlsx)').setInputFiles(path.join(EMIS_FIXTURES, 'data-siswa.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 6 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   // Sholat dzuhur berjamaah as an activity, attendance on the usual session screen.
   await page.goto('/kegiatan');
+  await page.getByRole('button', { name: 'Kegiatan baru' }).click();
   await page.getByLabel('Nama kegiatan').fill('Dzuhur berjamaah');
-  await choose(page.getByLabel('Jenis'), { label: 'Ibadah berjamaah' });
+  await choose(page.getByRole('dialog').getByLabel('Jenis'), { label: 'Ibadah berjamaah' });
   await page.getByRole('checkbox', { name: 'Sen' }).check();
   await page.getByRole('checkbox', { name: 'Admin E2E' }).check();
   await page.getByRole('button', { name: 'Simpan kegiatan' }).click();
   await page.getByRole('link', { name: /Dzuhur berjamaah/ }).click();
   await page.getByLabel('Tambah siswa').fill('ahmad');
-  await page.getByRole('button', { name: '+ AHMAD FAUZAN · X IPA 1' }).click();
+  await page.getByRole('button', { name: 'Tambah AHMAD FAUZAN · X IPA 1' }).click();
   await page.getByRole('button', { name: 'Simpan peserta' }).click();
   await expect(page.getByText('Peserta tersimpan.')).toBeVisible();
   await page.getByRole('button', { name: 'Presensi kegiatan hari ini' }).click();
@@ -82,7 +83,7 @@ test('MA: import EMIS, ibadah berjamaah, setoran hafalan dilihat siswa, rekap pe
   await choose(page.getByLabel('Jurusan'), { label: 'IPS' });
   await expect(page.getByRole('link', { name: 'X IPS 1' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'X IPA 1' })).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Ekspor semester jurusan IPS' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Unduh rekap semester jurusan IPS' })).toBeVisible();
   await page.getByRole('button', { name: 'Excel untuk RDM (uji coba)' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'masih uji coba' })).toBeVisible();
   releaseFlag(schoolId, 'rdm-export-beta');

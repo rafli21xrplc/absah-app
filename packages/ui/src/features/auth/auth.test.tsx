@@ -101,7 +101,7 @@ describe('RoleTabs and AuthShell', () => {
     expect(screen.getByRole('main')).toBeTruthy();
     const parts = screen.getByRole('list', { name: 'Yang terhubung di Absah' });
     expect(parts.querySelectorAll('li')).toHaveLength(8);
-    expect(parts.textContent).toContain('Kios gerbang');
+    expect(parts.textContent).toContain('Alat scan gerbang');
     const pause = screen.getByRole('button', { name: 'Jeda animasi panel' });
     await userEvent.click(pause);
     expect(container.querySelector('.auth-paused')).not.toBeNull();

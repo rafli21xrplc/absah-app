@@ -157,7 +157,7 @@ export function Webhooks({ schoolId }: { schoolId: string }) {
   }
 
   return (
-    <section className={styles.section} aria-labelledby="webhook">
+    <section className="flex flex-col gap-3 [&_h2]:m-0 [&_h2]:text-body-strong" aria-labelledby="webhook">
       <h2 id="webhook">Webhook</h2>
       <p className={styles.muted}>
         Absah mengirim kabar ke alamat Anda saat kejadian terpilih terjadi. Isinya hanya id dan jumlah, tanpa nama siswa; sistem Anda mengambil rinciannya lewat kunci API. Alamat harus https dan bisa

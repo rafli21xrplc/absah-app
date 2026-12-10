@@ -18,7 +18,7 @@ test('SMA: kelompok belajar lintas rombel, sesi kelompok, jam siswa, dan rekap k
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   // One jam pelajaran all day today and the mapel Fisika (the schedule UI has its own spec).
   const headers = { 'x-school-id': schoolId };
@@ -63,6 +63,14 @@ test('SMA: kelompok belajar lintas rombel, sesi kelompok, jam siswa, dan rekap k
   await expect(page.getByRole('columnheader', { name: 'Jam 1 · Fisika · Fisika A' })).toBeVisible();
   await expect(page.getByRole('row', { name: /ADITYA PRATAMA/ })).toContainText('Alpa');
   await expect(page.getByRole('row', { name: /BUNGA LESTARI/ })).toContainText('—');
+  // The rombel is in the address; the filter keeps only who was alpa; the lesson opens from its column.
+  await expect(page).toHaveURL(/rombel=/);
+  await page.getByRole('button', { name: /Pernah alpa/ }).click();
+  await expect(page).toHaveURL(/tampil=alpa/);
+  await expect(page.getByRole('row', { name: /ADITYA PRATAMA/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /BUNGA LESTARI/ })).toBeHidden();
+  await page.getByRole('link', { name: 'Buka sesi Jam 1 · Fisika · Fisika A' }).click();
+  await expect(page).toHaveURL(/\/sesi\//);
 
   // The rekap counts the group session in the home rombel: one A in VII A, none in VII B.
   await page.goto('/rekap');

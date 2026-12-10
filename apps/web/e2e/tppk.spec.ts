@@ -63,8 +63,8 @@ test('TPPK: admin menunjuk tim, laporan anonim hanya untuk anggota, kode lacak m
   await expect(page.getByRole('list', { name: 'Riwayat penanganan' })).toContainText('Memanggil siswa yang dilaporkan');
   await choose(page.getByLabel('Jenis'), { label: 'Tutup kasus' });
   await page.getByLabel('Hasil penanganan').fill('Mediasi selesai, grup kelas diawasi wali kelas.');
-  page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Tutup kasus' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, tutup kasus' }).click();
   await expect(page.getByRole('button', { name: 'Buka kembali' })).toBeVisible();
   await expect(await track()).toContainText('Selesai');
 

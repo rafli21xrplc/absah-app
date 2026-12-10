@@ -104,7 +104,7 @@ export default function DudiHome() {
                 {item.checkOut && ` · pulang ${clockIn(item.checkOut.recordedAt, timezone)}`}
               </>
             ) : (
-              'Belum check-in'
+              'Belum absen'
             )}
             {item.checkIn?.confirmStatus === 'pending' && disputing !== item.checkIn.id && (
               <div>
@@ -139,10 +139,12 @@ export default function DudiHome() {
           </li>
         ))}
       </ul>
-      <p>Check-in yang tidak disanggah dalam 24 jam dianggap benar.</p>
+      <p>Absen yang tidak disanggah dalam 24 jam dianggap benar.</p>
       <Link href="/dudi/jurnal">Jurnal siswa</Link>
       {' · '}
       <Link href="/dudi/penilaian">Penilaian siswa</Link>
+      {' · '}
+      <Link href="/dudi/panduan">Panduan pemakaian</Link>
     </main>
   );
 }

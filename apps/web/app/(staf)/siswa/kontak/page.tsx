@@ -1,17 +1,18 @@
 'use client';
 
 import { StudentContacts, type GuardianRelation } from '@absah/contracts';
-import { Button, Input, LoadingState } from '@absah/ui';
+import { Avatar, Banner, Button, buttonStyles, Card, Chip, cx, DataHeader, EmptyState, ErrorState, Field, Input, LoadingState, PageMain } from '@absah/ui';
+import { ArrowLeft, MessageCircle, Smartphone, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState, type FormEvent } from 'react';
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { normalizePhone } from '@/lib/auth';
 import { useWorkspace } from '@/lib/workspace';
-import forms from '../../../forms.module.css';
-import styles from '../../data.module.css';
 
 const RELATION_LABELS: Record<GuardianRelation, string> = { ayah: 'Ayah', ibu: 'Ibu', wali: 'Wali' };
+const linkButton = cx(buttonStyles({ variant: 'secondary' }), 'no-underline');
+const TICK = 'flex cursor-pointer items-start gap-2 text-small text-tinta [&>input]:mt-0.5 [&>input]:size-4 [&>input]:shrink-0 [&>input]:accent-papan';
 
 /**
  * WhatsApp numbers of one student (ORT-02, NTF): guardians receive messages and action links, and
@@ -22,17 +23,23 @@ function ContactsView() {
   const studentId = useSearchParams().get('id') ?? '';
   const { schoolId } = useWorkspace();
   const [contacts, setContacts] = useState<StudentContacts | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [unchanged, setUnchanged] = useState(false);
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(newIdempotencyKey);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     if (!schoolId || !studentId) return;
     api(`/students/${studentId}/contacts`, StudentContacts, { schoolId })
-      .then(setContacts)
-      .catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'Tidak bisa memuat kontak.'));
+      .then((c) => {
+        setLoadError(null);
+        setContacts(c);
+      })
+      .catch((err: unknown) => setLoadError(err instanceof ApiError ? err.message : 'Tidak bisa memuat kontak.'));
   }, [schoolId, studentId]);
+  useEffect(load, [load]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,6 +61,7 @@ function ContactsView() {
       return Object.keys(change).length > 1 ? [change] : [];
     });
     if (guardians.length) body.guardians = guardians;
+    setUnchanged(Object.keys(body).length === 0);
     if (Object.keys(body).length === 0) return;
     setBusy(true);
     setError(null);
@@ -64,74 +72,167 @@ function ContactsView() {
       setKey(newIdempotencyKey());
       form.reset();
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'VALIDATION_FAILED') setError('Periksa nomor WhatsApp: harus diawali 08 atau +628. Akses portal butuh nomor wali.');
+      if (err instanceof ApiError && err.code === 'VALIDATION_FAILED') setError('Periksa nomor WhatsApp: harus diawali 08 atau +628. Masuk aplikasi butuh nomor wali.');
       else setError(err instanceof ApiError ? err.message : 'Tidak tersimpan. Coba lagi.');
     } finally {
       setBusy(false);
     }
   }
 
+  const header = (subtitle?: string) => (
+    <DataHeader
+      title="Kontak WhatsApp"
+      {...(subtitle ? { subtitle } : {})}
+      actions={
+        <Link className={linkButton} href="/siswa">
+          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" /> Data siswa
+        </Link>
+      }
+    />
+  );
+
+  if (!studentId) {
+    return (
+      <PageMain width="full">
+        {header()}
+        <EmptyState kind="empty" title="Pilih siswa dulu.">Buka Data siswa, lalu pilih Kontak WhatsApp pada baris siswa.</EmptyState>
+      </PageMain>
+    );
+  }
+  if (!contacts) {
+    return (
+      <PageMain width="full">
+        {header()}
+        {loadError ? <ErrorState title={loadError} onRetry={load} /> : <LoadingState variant="detail" label="Memuat kontak" />}
+      </PageMain>
+    );
+  }
+
+  const withPhone = contacts.guardians.filter((g) => g.phone).length;
+  const withPortal = contacts.guardians.filter((g) => g.portal).length;
+
   return (
-    <main className={styles.main}>
-      <Link className={styles.back} href="/siswa">
-        ← Data siswa
-      </Link>
-      <h1 className={styles.title}>Kontak WhatsApp</h1>
-      {error && (
-        <p className={forms.error} role="alert">
-          {error}
-        </p>
-      )}
-      {!contacts && !error && <LoadingState />}
-      {contacts && (
-        <form className={forms.form} onSubmit={(e) => void save(e)} onChange={() => setKey(newIdempotencyKey())}>
-          <p>
-            <strong>{contacts.name}</strong> · {contacts.className ?? 'tanpa rombel'}
-          </p>
-          <fieldset className={styles.section}>
-            <legend>Orang tua dan wali (menerima pesan dan tautan)</legend>
-            {contacts.guardians.length === 0 && <p className={styles.muted}>Belum ada data wali. Wali ikut terisi dari import Dapodik.</p>}
-            {contacts.guardians.map((g) => (
-              // Keyed on the saved state: form.reset() must not bring back the previous portal tick.
-              <div key={`${g.id}:${String(g.portal)}`}>
-                <label className={forms.field}>
-                  <span className={forms.label}>
-                    {RELATION_LABELS[g.relation]}: {g.name} {g.phone ? `(sekarang ${g.phone})` : '(belum ada nomor)'}
+    <PageMain width="full">
+      {header(`${contacts.name} · ${contacts.className ?? 'tanpa rombel'}`)}
+
+      <ul aria-label="Ringkasan kontak" className="m-0 flex list-none flex-wrap gap-2 p-0">
+        <li>
+          <Chip tone={withPhone > 0 ? 'hadir' : 'alpa'} icon={MessageCircle}>
+            {withPhone > 0 ? `${withPhone} dari ${contacts.guardians.length} wali menerima pesan` : 'Belum ada wali yang menerima pesan'}
+          </Chip>
+        </li>
+        <li>
+          <Chip tone={withPortal > 0 ? 'papan' : 'neutral'} icon={UserRound}>
+            {withPortal > 0 ? `${withPortal} wali bisa masuk aplikasi` : 'Belum ada wali yang masuk aplikasi'}
+          </Chip>
+        </li>
+        <li>
+          <Chip tone={contacts.account.active ? 'papan' : 'neutral'} icon={Smartphone}>
+            {contacts.account.active ? 'Siswa bisa masuk aplikasi' : 'Siswa belum masuk aplikasi'}
+          </Chip>
+        </li>
+      </ul>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <form className="flex min-w-0 flex-col gap-4" onSubmit={(e) => void save(e)} onChange={() => {
+            setKey(newIdempotencyKey());
+            setUnchanged(false);
+          }}>
+          <Card as="section" className="flex flex-col gap-4" aria-labelledby="kontak-wali">
+            <div className="flex flex-col gap-1">
+              <h2 id="kontak-wali" className="m-0 text-body-strong">
+                Orang tua dan wali
+              </h2>
+              <p className="m-0 text-small text-tinta-muted">Menerima pesan dan tautan dari sekolah, misalnya saat anak alpa.</p>
+            </div>
+            {contacts.guardians.length === 0 && <EmptyState bare headingLevel="h3" kind="empty" title="Belum ada data wali.">Wali ikut terisi saat data Dapodik dimasukkan.</EmptyState>}
+            <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-2">
+              {contacts.guardians.map((g) => (
+                // Keyed on the saved state: form.reset() must not bring back the previous portal tick.
+                <li key={`${g.id}:${String(g.portal)}:${g.phone ?? ''}`} className="box-border flex min-w-0 flex-col gap-3 rounded-md border border-garis bg-kapur p-4">
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Avatar name={g.name} seed={g.id} />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-body-strong">{g.name}</span>
+                      <span className="text-small text-tinta-muted">{RELATION_LABELS[g.relation]}</span>
+                    </span>
+                    {g.portal && <Chip tone="papan">Masuk aplikasi</Chip>}
                   </span>
-                  <Input name={`guardian-${g.id}`} type="tel" inputMode="tel" placeholder="0812 3456 7890" autoComplete="off" />
-                </label>
-                <label>
-                  <input type="checkbox" name={`portal-${g.id}`} defaultChecked={g.portal} /> Akses portal: {g.name} masuk ke aplikasi Absah dengan nomor ini
-                </label>
-                {g.phone && (
-                  <label>
-                    <input type="checkbox" name={`clear-${g.id}`} /> Hapus nomor {g.name}
+                  <Field
+                    label={`${RELATION_LABELS[g.relation]}: ${g.name}`}
+                    hint={g.phone ? `Sekarang ${g.phone}. Kosongkan bila tidak berubah.` : 'Belum ada nomor.'}
+                  >
+                    <Input name={`guardian-${g.id}`} type="tel" inputMode="tel" placeholder="0812 3456 7890" autoComplete="off" />
+                  </Field>
+                  <label className={TICK}>
+                    <input type="checkbox" name={`portal-${g.id}`} defaultChecked={g.portal} />
+                    <span>Boleh masuk aplikasi: {g.name} masuk ke aplikasi Absah dengan nomor ini</span>
                   </label>
-                )}
-              </div>
-            ))}
-          </fieldset>
-          <fieldset className={styles.section}>
-            <legend>Nomor siswa (masuk ke aplikasi Absah)</legend>
-            <label className={forms.field}>
-              <span className={forms.label}>
-                WhatsApp siswa {contacts.account.phone ? `(sekarang ${contacts.account.phone}${contacts.account.active ? '' : ', tidak aktif'})` : '(belum ada)'}
-              </span>
+                  {g.phone && (
+                    <label className={TICK}>
+                      <input type="checkbox" name={`clear-${g.id}`} />
+                      <span>Hapus nomor {g.name}</span>
+                    </label>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card as="section" className="flex flex-col gap-4" aria-labelledby="kontak-siswa">
+            <div className="flex flex-col gap-1">
+              <h2 id="kontak-siswa" className="m-0 text-body-strong">
+                Nomor siswa
+              </h2>
+              <p className="m-0 text-small text-tinta-muted">Dipakai siswa untuk masuk ke aplikasi Absah dengan kode WhatsApp.</p>
+            </div>
+            <Field
+              label="WhatsApp siswa"
+              hint={contacts.account.phone ? `Sekarang ${contacts.account.phone}${contacts.account.active ? '' : ', tidak aktif'}. Kosongkan bila tidak berubah.` : 'Belum ada nomor.'}
+              className="lg:max-w-120"
+            >
               <Input name="student" type="tel" inputMode="tel" placeholder="0812 3456 7890" autoComplete="off" />
-            </label>
+            </Field>
             {contacts.account.active && (
-              <label>
-                <input type="checkbox" name="endStudent" /> Hentikan akses siswa ke aplikasi
+              <label className={TICK}>
+                <input type="checkbox" name="endStudent" />
+                <span>Hentikan akses siswa ke aplikasi</span>
               </label>
             )}
-          </fieldset>
-          {saved && <p role="status">Kontak tersimpan.</p>}
-          <Button type="submit" disabled={busy}>
-            Simpan kontak
-          </Button>
+          </Card>
+
+          {error && <Banner kind="error">{error}</Banner>}
+          {unchanged && (
+            <Banner kind="info" title="Belum ada perubahan">
+              Ketik nomor baru atau ubah centang, lalu simpan.
+            </Banner>
+          )}
+          <div className="card-surface flex flex-wrap items-center justify-end gap-3 rounded-kartu border border-hairline bg-kapur-raised px-4 py-3 lg:sticky lg:bottom-3 lg:z-30">
+            {saved && (
+              <p role="status" className="m-0 mr-auto text-small font-semibold text-hadir">
+                Kontak tersimpan.
+              </p>
+            )}
+            <Button type="submit" disabled={busy}>
+              {busy ? 'Menyimpan…' : 'Simpan kontak'}
+            </Button>
+          </div>
         </form>
-      )}
-    </main>
+
+        <aside aria-label="Tentang kontak">
+          <Card tone="muted" className="flex flex-col gap-2">
+            <h2 className="m-0 text-body-strong">Yang perlu diketahui</h2>
+            <ul className="m-0 flex flex-col gap-1 pl-5 text-small text-tinta-muted">
+              <li>Nomor diawali 08 atau +628. Spasi dan tanda hubung boleh.</li>
+              <li>Kolom kosong tidak mengubah nomor yang sudah ada.</li>
+              <li>Nomor hanya ditampilkan sebagian supaya tetap terlindungi.</li>
+              <li>Wali yang boleh masuk aplikasi memakai satu nomor untuk semua anaknya, juga di sekolah lain.</li>
+              <li>Menghapus nomor wali menghentikan pesan dan akses aplikasinya.</li>
+            </ul>
+          </Card>
+        </aside>
+      </div>
+    </PageMain>
   );
 }
 

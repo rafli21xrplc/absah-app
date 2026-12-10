@@ -13,8 +13,8 @@ const STEPS = [
 
 describe('Stepper', () => {
   it('marks the step on screen, writes skipped steps in words for a screen reader', async () => {
-    const { container } = render(<Stepper items={STEPS} current={1} label="Langkah setup" skippedText="dilewati" />);
-    const list = screen.getByRole('list', { name: 'Langkah setup' });
+    const { container } = render(<Stepper items={STEPS} current={1} label="Langkah pengaturan awal" skippedText="dilewati" />);
+    const list = screen.getByRole('list', { name: 'Langkah pengaturan awal' });
     const items = within(list).getAllByRole('listitem');
     expect(items.map((li) => li.getAttribute('aria-current'))).toEqual([null, 'step', null]);
     expect(items[2]?.textContent).toContain('dilewati');

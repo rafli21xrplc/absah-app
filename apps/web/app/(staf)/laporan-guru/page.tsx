@@ -1,155 +1,154 @@
 'use client';
 
-import { TeacherReport, type TeacherReportRow } from '@absah/contracts';
-import { Button, EmptyState, LoadingState } from '@absah/ui';
+import { TeacherReport } from '@absah/contracts';
+import { Banner, Button, DataHeader, DateInput, EmptyState, Field, IconButton, LoadingState, PageMain } from '@absah/ui';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { Suspense } from 'react';
 import { IfCap } from '@/lib/capabilities';
+import { monthFrom } from '@/lib/journal';
 import { todayIn } from '@/lib/leave';
-import { clockLabel, leaveDays, monthLabel, rateLabel, shiftMonth, TEACHER_DAY_LABELS, TEACHER_REPORT_READING } from '@/lib/teacher';
+import { percent } from '@/lib/report';
+import { dayLabel, leaveDays, leaveText, monthLabel, rateShare, shiftMonth, teacherDays, TEACHER_REPORT_READING } from '@/lib/teacher';
+import { useUrlState } from '@/lib/url-state';
 import { useWorkspace } from '@/lib/workspace';
-import forms from '../../forms.module.css';
-import styles from '../data.module.css';
+import { Figures } from '../rekap/parts';
+import { useReport } from '../rekap/period';
+import { TeacherDays } from './detail';
+import { TeacherTable } from './overview';
 
-/** Laporan kehadiran guru (GRU-04): for the kepala sekolah, one month at a time, with one teacher's days on request. */
-export default function LaporanGuruPage() {
+const number = (n: number) => n.toLocaleString('id-ID');
+
+/** Laporan kehadiran guru (GRU-04): for the kepala sekolah, one month at a time, with one teacher's days on request (?guru=). */
+function Laporan() {
   const { schoolId, me, hasRole } = useWorkspace();
   const timezone = me.schools.find((s) => s.id === schoolId)?.timezone ?? 'Asia/Jakarta';
   const thisMonth = todayIn(timezone).slice(0, 7);
-  const [month, setMonth] = useState(thisMonth);
-  const [teacherId, setTeacherId] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState<{ key: string; data: TeacherReport } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [params, setParams] = useUrlState();
+  const month = monthFrom(params.get('bulan'), thisMonth);
+  const teacherId = params.get('guru');
   const allowed = hasRole(...TEACHER_REPORT_READING);
 
-  const key = `${month}|${teacherId ?? ''}`;
-  useEffect(() => {
-    if (!schoolId || !allowed) return;
-    api(`/teacher-attendance/report?month=${month}${teacherId ? `&teacherId=${teacherId}` : ''}`, TeacherReport, { schoolId })
-      .then((data) => {
-        setLoaded({ key, data });
-        setError(null);
-      })
-      .catch(() => setError('Tidak bisa memuat laporan.'));
-  }, [schoolId, allowed, month, teacherId, key]);
-  // Only the answer to the current question counts; while the next one loads, show "Memuat…" instead of the old month.
-  const report = loaded?.key === key ? loaded.data : null;
+  // The month for everyone gives the figures and the neighbours; the teacher's own request adds the days.
+  const all = useReport(allowed ? `/teacher-attendance/report?month=${month}` : null, TeacherReport);
+  const single = useReport(allowed && teacherId ? `/teacher-attendance/report?month=${month}&teacherId=${teacherId}` : null, TeacherReport);
+  const report = all.data;
+  const one = teacherId ? single.data?.items[0] : undefined;
+  const error = all.error ?? single.error;
 
-  const pick = (m: string) => {
-    setTeacherId(null);
-    setMonth(m);
+  const index = teacherId && report ? report.items.findIndex((r) => r.teacher.id === teacherId) : -1;
+  const hrefOf = (guru: string | null) => {
+    const next = new URLSearchParams();
+    if (month !== thisMonth) next.set('bulan', month);
+    if (guru) next.set('guru', guru);
+    const query = next.toString();
+    return query ? `/laporan-guru?${query}` : '/laporan-guru';
   };
-  const one: TeacherReportRow | undefined = teacherId ? report?.items[0] : undefined;
+  const goMonth = (next: string) => setParams({ bulan: next === thisMonth ? null : next });
+  const goTeacher = (offset: -1 | 1) => {
+    const next = report?.items[index + offset];
+    if (next) setParams({ guru: next.teacher.id });
+  };
+
+  const days = report ? teacherDays(report) : 0;
+  const of = report && report.schoolDays === 0 ? 'belum ada hari sekolah' : `dari ${number(days)} hari-guru`;
+  const subtitle = [monthLabel(month), report ? (report.schoolDays === 0 ? 'belum ada hari sekolah' : `${report.schoolDays} hari sekolah${report.through ? ` sampai ${dayLabel(report.through)}` : ''}`) : null].filter(Boolean).join(' · ');
 
   return (
-    <IfCap name="teacher.attendance" fallback={<p className={styles.main}>Laporan guru belum diaktifkan.</p>}>
-      <main className={styles.main}>
-        <Link className={styles.back} href="/">
-          ← Beranda
-        </Link>
-        <h1 className={styles.title}>Kehadiran guru</h1>
+    <IfCap name="teacher.attendance" fallback={<PageMain width="full"><EmptyState kind="empty" title="Laporan guru belum diaktifkan." /></PageMain>}>
+      <PageMain width="full">
         {!allowed ? (
-          <EmptyState bare headingLevel="p" kind="noAccess" title="Peran Anda tidak membuka laporan guru." />
+          <>
+            <DataHeader title="Kehadiran guru" />
+            <EmptyState kind="noAccess" title="Peran Anda tidak membuka laporan guru." />
+          </>
         ) : (
           <>
-            <div className={styles.rowActions} role="group" aria-label="Bulan">
-              <Button variant="secondary" type="button" onClick={() => pick(shiftMonth(month, -1))}>
-                ← Bulan sebelumnya
-              </Button>
-              <strong aria-live="polite">{monthLabel(month)}</strong>
-              <Button variant="secondary" type="button" disabled={month >= thisMonth} onClick={() => pick(shiftMonth(month, 1))}>
-                Bulan berikutnya →
-              </Button>
+            <div className="flex flex-col gap-2">
+              {teacherId && (
+                <Link className="self-start text-small font-semibold text-tinta-muted no-underline hover:text-papan" href={hrefOf(null)}>
+                  ← Semua guru
+                </Link>
+              )}
+              <DataHeader title={teacherId ? (one?.teacher.name ?? report?.items[index]?.teacher.name ?? 'Kehadiran guru') : 'Kehadiran guru'} subtitle={subtitle} />
             </div>
-            {error && (
-              <p className={forms.error} role="alert">
-                {error}
-              </p>
-            )}
+
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+              <div className="flex flex-wrap items-end gap-2">
+                <Field label="Bulan" className="w-52">
+                  <DateInput type="month" value={month} max={thisMonth} onChange={(e) => e.target.value && goMonth(monthFrom(e.target.value, thisMonth))} />
+                </Field>
+                <IconButton variant="secondary" className="lg:size-9" label="Bulan sebelumnya" onClick={() => goMonth(shiftMonth(month, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+                <IconButton variant="secondary" className="lg:size-9" label="Bulan berikutnya" disabled={month >= thisMonth} onClick={() => goMonth(shiftMonth(month, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+                {month !== thisMonth && (
+                  <Button variant="secondary" onClick={() => goMonth(thisMonth)}>
+                    Bulan ini
+                  </Button>
+                )}
+              </div>
+              {report && index >= 0 && (
+                <div className="flex items-center gap-2">
+                  <IconButton variant="secondary" className="lg:size-9" label="Guru sebelumnya" disabled={index <= 0} onClick={() => goTeacher(-1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+                  <span className="text-small text-tinta-muted">
+                    Guru {index + 1} dari {report.items.length}
+                  </span>
+                  <IconButton variant="secondary" className="lg:size-9" label="Guru berikutnya" disabled={index >= report.items.length - 1} onClick={() => goTeacher(1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+                </div>
+              )}
+            </div>
+
+            {error && <Banner kind="error">{error}</Banner>}
             {!report && !error && <LoadingState variant="table" />}
-            {report && (
-              <p className={styles.muted}>
-                {report.schoolDays === 0 ? 'Belum ada hari sekolah pada bulan ini.' : `${report.schoolDays} hari sekolah${report.through ? ` sampai ${report.through}` : ''}.`} Hari tanpa absen dan tanpa izin ditulis “tanpa catatan”; sekolah
-                yang menanyakannya, sistem tidak menyebutnya alpa.
-              </p>
-            )}
+
             {report && !teacherId && (
               <>
-                <p role="status">
-                  Rata-rata kehadiran {rateLabel(report.totals.rate)} · terlambat {report.totals.late}× · izin {report.totals.leave} hari · tanpa catatan {report.totals.noRecord} hari
-                </p>
-                {report.items.length === 0 && <EmptyState bare headingLevel="p" kind="empty" title="Belum ada guru." />}
-                <div style={{ overflowX: 'auto' }}>
-                  <table>
-                    <caption className={styles.muted}>Kehadiran guru {monthLabel(month)}</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Guru</th>
-                        <th scope="col">Hadir</th>
-                        <th scope="col">Terlambat</th>
-                        <th scope="col">Izin</th>
-                        <th scope="col">Tanpa catatan</th>
-                        <th scope="col">Persen</th>
-                        <th scope="col">Mengganti</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {report.items.map((r) => (
-                        <tr key={r.teacher.id}>
-                          <th scope="row">
-                            <button type="button" onClick={() => setTeacherId(r.teacher.id)} aria-label={`Rincian ${r.teacher.name}`}>
-                              {r.teacher.name}
-                            </button>
-                          </th>
-                          <td>{r.present}</td>
-                          <td>{r.late}</td>
-                          <td title={`Sakit ${r.leave.sakit}, izin ${r.leave.izin}, dinas ${r.leave.dinas}`}>{leaveDays(r.leave)}</td>
-                          <td>{r.noRecord}</td>
-                          <td>{rateLabel(r.rate)}</td>
-                          <td>{r.substitutionsTaken}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {report.items.length === 0 ? (
+                  <EmptyState kind="empty" title="Belum ada guru." />
+                ) : (
+                  <>
+                    <Figures
+                      label="Ringkasan kehadiran guru"
+                      figures={[
+                        { label: 'Kehadiran', value: percent(rateShare(report.totals.rate)), note: report.schoolDays === 0 ? of : `${number(report.totals.present)} hari absen ${of}`, tone: 'papan' },
+                        { label: 'Terlambat', value: `${number(report.totals.late)}×`, note: `dari ${number(report.totals.present)} hari absen`, tone: 'telat' },
+                        { label: 'Izin', value: number(report.totals.leave), note: `hari, ${of}`, tone: 'izin' },
+                        { label: 'Tanpa catatan', value: number(report.totals.noRecord), note: `hari, ${of}`, tone: report.totals.noRecord > 0 ? 'alpa' : undefined },
+                      ]}
+                    />
+                    <TeacherTable report={report} month={monthLabel(month)} hrefOf={hrefOf} />
+                  </>
+                )}
               </>
             )}
-            {one && (
-              <section className={styles.section} aria-labelledby="rincian">
-                <h2 id="rincian">{one.teacher.name}</h2>
-                <Button variant="secondary" type="button" onClick={() => setTeacherId(null)}>
-                  ← Semua guru
-                </Button>
-                <p role="status">
-                  Hadir {one.present} · terlambat {one.late} · izin {leaveDays(one.leave)} (sakit {one.leave.sakit}, izin {one.leave.izin}, dinas {one.leave.dinas}) · tanpa catatan {one.noRecord} · {rateLabel(one.rate)}
-                </p>
-                <table>
-                  <caption className={styles.muted}>Rincian harian</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Tanggal</th>
-                      <th scope="col">Status</th>
-                      <th scope="col">Masuk</th>
-                      <th scope="col">Pulang</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {one.days?.map((d) => (
-                      <tr key={d.date}>
-                        <th scope="row">{d.date}</th>
-                        <td>{TEACHER_DAY_LABELS[d.status]}</td>
-                        <td>{d.checkedInAt ? clockLabel(d.checkedInAt, timezone) : '–'}</td>
-                        <td>{d.checkedOutAt ? clockLabel(d.checkedOutAt, timezone) : '–'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
+
+            {report && teacherId && !error && !one && <LoadingState variant="table" />}
+            {report && one && (
+              <>
+                <Figures
+                  label={`Ringkasan ${one.teacher.name}`}
+                  figures={[
+                    { label: 'Kehadiran', value: percent(rateShare(one.rate)), note: `${one.present} dari ${report.schoolDays} hari sekolah`, tone: 'papan' },
+                    { label: 'Terlambat', value: `${one.late}×`, note: `dari ${one.present} hari absen`, tone: 'telat' },
+                    { label: 'Izin', value: one.leave.sakit + one.leave.izin + one.leave.dinas, note: leaveDays(one.leave) === 0 ? `dari ${report.schoolDays} hari sekolah` : leaveText(one.leave), tone: 'izin' },
+                    { label: 'Tanpa catatan', value: one.noRecord, note: `dari ${report.schoolDays} hari sekolah`, tone: one.noRecord > 0 ? 'alpa' : undefined },
+                    { label: 'Mengganti', value: one.substitutionsTaken, note: 'sesi guru yang izin' },
+                  ]}
+                />
+                <TeacherDays days={one.days ?? []} timezone={timezone} />
+                <p className="m-0 text-small text-tinta-muted">“Tanpa catatan” berarti tidak absen dan tidak ada izin; sistem tidak menyebutnya alpa, jadi tanyakan dulu ke gurunya.</p>
+              </>
             )}
           </>
         )}
-      </main>
+      </PageMain>
     </IfCap>
+  );
+}
+
+export default function LaporanGuruPage() {
+  return (
+    <Suspense>
+      <Laporan />
+    </Suspense>
   );
 }

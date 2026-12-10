@@ -12,7 +12,7 @@ test('laptop: menu samping punya merek, sekolah, grup yang bisa dilipat, dan aku
   await expect(aside.getByText('Absah', { exact: true })).toBeVisible();
   await expect(aside.getByText('SMK Samping E2E')).toBeVisible();
   const menu = aside.getByRole('navigation', { name: 'Menu utama' });
-  await expect(menu.getByRole('link', { name: 'Dasbor sekolah' })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('link', { name: 'Pantauan sekolah' })).toHaveAttribute('aria-current', 'page');
 
   // Groups other than the one holding the current page start shut; a tap opens one, and a visit keeps it open.
   const data = menu.getByRole('button', { name: 'DATA SEKOLAH' });
@@ -32,7 +32,7 @@ test('laptop: menu samping punya merek, sekolah, grup yang bisa dilipat, dan aku
   const account = page.getByRole('dialog', { name: 'Menu akun' });
   await expect(account.getByText(email)).toBeVisible();
   await expect(account.getByRole('link', { name: 'Notifikasi di HP ini' })).toBeVisible();
-  await expect(account.getByRole('link', { name: 'Catatan rilis' })).toBeVisible();
+  await expect(account.getByRole('link', { name: 'Apa yang baru' })).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sidebar-laptop-${info.project.name}.png` });
   await account.getByRole('button', { name: 'Keluar' }).click();
   await expect(page).toHaveURL(/\/masuk/);

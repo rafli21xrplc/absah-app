@@ -15,7 +15,7 @@ function widescreen(wide: boolean) {
 const groups = (current: string): SideNavGroup[] => [
   { key: 'inti', items: [{ key: 'hari-ini', label: 'Presensi kelas', href: '/hari-ini', icon: <CalendarCheck className="size-5" />, current: current === 'hari-ini' }] },
   { key: 'data', title: 'DATA SEKOLAH', items: [{ key: 'siswa', label: 'Siswa', href: '/siswa', icon: <Users className="size-5" />, current: current === 'siswa' }] },
-  { key: 'laporan', title: 'LAPORAN', items: [{ key: 'rekap', label: 'Rekap dan ekspor', href: '/rekap', icon: <Users className="size-5" />, current: current === 'rekap' }] },
+  { key: 'laporan', title: 'LAPORAN', items: [{ key: 'rekap', label: 'Rekap dan unduhan', href: '/rekap', icon: <Users className="size-5" />, current: current === 'rekap' }] },
 ];
 
 beforeEach(() => widescreen(true));
@@ -30,7 +30,7 @@ describe('SideNav collapsible', () => {
     render(<SideNav groups={groups('siswa')} collapsible />);
     expect(screen.getByRole('link', { name: 'Presensi kelas' })).toBeTruthy(); // untitled group: always there
     expect(screen.getByRole('link', { name: 'Siswa' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Rekap dan ekspor' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Rekap dan unduhan' })).toBeNull();
     expect(screen.getByRole('button', { name: 'LAPORAN' }).getAttribute('aria-expanded')).toBe('false');
     expect(screen.getByRole('button', { name: 'DATA SEKOLAH' }).getAttribute('aria-expanded')).toBe('true');
   });
@@ -38,10 +38,10 @@ describe('SideNav collapsible', () => {
   it('opens a group on a tap, and remembers it after a reload of the page', async () => {
     const first = render(<SideNav groups={groups('hari-ini')} collapsible />);
     await userEvent.click(screen.getByRole('button', { name: 'LAPORAN' }));
-    expect(screen.getByRole('link', { name: 'Rekap dan ekspor' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Rekap dan unduhan' })).toBeTruthy();
     first.unmount();
     render(<SideNav groups={groups('hari-ini')} collapsible />);
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Rekap dan ekspor' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Rekap dan unduhan' })).toBeTruthy());
     expect(screen.queryByRole('link', { name: 'Siswa' })).toBeNull();
   });
 

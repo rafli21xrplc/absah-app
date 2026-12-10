@@ -1,16 +1,36 @@
 'use client';
 
 import { MbgDaily, MbgSettings } from '@absah/contracts';
-import { Button, DateInput, Input, LoadingState } from '@absah/ui';
-import Link from 'next/link';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  Banner,
+  Button,
+  Card,
+  Chip,
+  DataHeader,
+  DateInput,
+  Dialog,
+  EmptyState,
+  Field,
+  Input,
+  LoadingState,
+  PageMain,
+  StatCard,
+  Table,
+  TableBody,
+  TableHead,
+  TableRow,
+  Td,
+  Th,
+} from '@absah/ui';
+import { Clock, Send, Utensils } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { normalizePhone } from '@/lib/auth';
+import { timeIn } from '@/lib/gate';
 import { clock, MBG_MANAGERS, mbgStatusLine } from '@/lib/mbg';
 import { useWorkspace } from '@/lib/workspace';
+import { Rate } from '../rekap/parts';
 import { MbgForecastSection } from './forecast';
-import forms from '../../forms.module.css';
-import styles from '../data.module.css';
 
 /**
  * Jumlah hadir MBG (RKP-08): today's present students per rombel, sent to the PIC at the cutoff.
@@ -23,10 +43,12 @@ export default function MbgPage() {
   const [daily, setDaily] = useState<MbgDaily | null>(null);
   const [settings, setSettings] = useState<MbgSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [reloads, setReloads] = useState(0);
 
-  const load = useCallback(() => {
+  useEffect(() => {
     if (!schoolId) return;
     Promise.all([api('/mbg/daily', MbgDaily, { schoolId }), api('/mbg/settings', MbgSettings, { schoolId })])
       .then(([d, s]) => {
@@ -34,8 +56,7 @@ export default function MbgPage() {
         setSettings(s);
       })
       .catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'Tidak bisa memuat data MBG.'));
-  }, [schoolId]);
-  useEffect(load, [load]);
+  }, [schoolId, reloads]);
 
   async function recount() {
     if (!schoolId || !daily) return;
@@ -45,11 +66,12 @@ export default function MbgPage() {
       const next = await api('/mbg/daily/recount', MbgDaily, { method: 'POST', schoolId, idempotencyKey: newIdempotencyKey() });
       const changed = JSON.stringify(next.classes) !== JSON.stringify(daily.classes);
       setDaily(next);
-      setNotice(changed ? 'Koreksi tersimpan dan dikirim ke PIC.' : 'Angka tidak berubah. Tidak ada koreksi yang dikirim.');
+      setNotice({ text: changed ? 'Koreksi tersimpan dan dikirim ke PIC.' : 'Angka tidak berubah. Tidak ada koreksi yang dikirim.', ok: true });
     } catch (err) {
-      setNotice(err instanceof ApiError ? err.message : 'Koreksi gagal. Coba lagi.');
+      setNotice({ text: err instanceof ApiError ? err.message : 'Koreksi gagal. Coba lagi.', ok: false });
     } finally {
       setBusy(false);
+      setAsking(false);
     }
   }
 
@@ -70,113 +92,173 @@ export default function MbgPage() {
     setNotice(null);
     try {
       setSettings(await api('/mbg/settings', MbgSettings, { method: 'PUT', schoolId, idempotencyKey: newIdempotencyKey(), body }));
-      setNotice('Pengaturan MBG tersimpan.');
+      setNotice({ text: 'Pengaturan MBG tersimpan.', ok: true });
       form.reset();
-      load();
+      setReloads((n) => n + 1);
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'VALIDATION_FAILED') setNotice('Periksa jam (HH.MM) dan nomor WhatsApp (diawali 08 atau +628).');
-      else setNotice(err instanceof ApiError ? err.message : 'Tidak tersimpan. Coba lagi.');
+      const text =
+        err instanceof ApiError && err.code === 'VALIDATION_FAILED'
+          ? 'Periksa jam (HH.MM) dan nomor WhatsApp (diawali 08 atau +628).'
+          : err instanceof ApiError
+            ? err.message
+            : 'Tidak tersimpan. Coba lagi.';
+      setNotice({ text, ok: false });
     } finally {
       setBusy(false);
     }
   }
 
+  const share = daily && daily.total.enrolled > 0 ? daily.total.present / daily.total.enrolled : null;
+
   return (
-    <main className={styles.main}>
-      <Link className={styles.back} href="/">
-        ← Beranda
-      </Link>
-      <h1 className={styles.title}>Jumlah hadir MBG</h1>
-      {error && <p role="alert">{error}</p>}
-      {!daily && !error && <LoadingState variant="cards" />}
-      {notice && <p role="status">{notice}</p>}
-      {daily && (
-        <>
-          <div className={styles.counts} aria-label="Hari ini">
-            <p className={styles.count}>
-              <strong>{daily.total.present}</strong> siswa hadir
-            </p>
-            <p className={styles.count}>
-              <strong>{daily.total.enrolled}</strong> siswa aktif
-            </p>
-            {daily.total.unrecorded > 0 && (
-              <p className={styles.count}>
-                <strong>{daily.total.unrecorded}</strong> belum diisi
-              </p>
-            )}
-          </div>
-          <p className={styles.muted}>{mbgStatusLine(daily, timezone)}</p>
-          {daily.classes.length > 0 && (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Rombel</th>
-                    <th className={styles.num}>Hadir</th>
-                    <th className={styles.num}>Siswa</th>
-                    <th className={styles.num}>Belum diisi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {daily.classes.map((c) => (
-                    <tr key={c.classId}>
-                      <td>
-                        {c.name} {c.corrected && <span className={styles.badgeWarn}>dikoreksi</span>}
-                      </td>
-                      <td className={styles.num}>{c.present}</td>
-                      <td className={styles.num}>{c.enrolled}</td>
-                      <td className={styles.num}>{c.unrecorded || '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+    <PageMain width="full">
+      <DataHeader title="Jumlah hadir MBG" subtitle={daily ? mbgStatusLine(daily, timezone) : 'Siswa yang hadir hari ini, untuk porsi Makan Bergizi Gratis.'} />
+      {error && <Banner kind="error">{error}</Banner>}
+      {notice &&
+        (notice.ok ? (
+          <Banner kind="info" title="Tersimpan">
+            {notice.text}
+          </Banner>
+        ) : (
+          <Banner kind="error">{notice.text}</Banner>
+        ))}
+      {!daily && !error && <LoadingState variant="cards" label="Memuat jumlah hadir MBG" />}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+        <div className="flex min-w-0 flex-col gap-6">
+          {daily && (
+            <>
+              <div role="group" aria-label="Hari ini" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <StatCard
+                  title="Porsi hari ini"
+                  tone="hadir"
+                  icon={Utensils}
+                  value={daily.total.present}
+                  unit={`dari ${daily.total.enrolled} siswa aktif`}
+                  meter={share}
+                  note="Siswa hadir dan terlambat"
+                />
+                <StatCard
+                  title="Belum diisi"
+                  tone={daily.total.unrecorded > 0 ? 'telat' : 'netral'}
+                  icon={Clock}
+                  value={daily.total.unrecorded}
+                  unit="siswa"
+                  note={daily.total.unrecorded > 0 ? 'Presensinya belum masuk' : 'Semua presensi masuk'}
+                />
+                <StatCard
+                  title="Kirim ke PIC"
+                  tone="papan"
+                  icon={Send}
+                  value={clock(daily.cutoffTime)}
+                  className="col-span-2 sm:col-span-1"
+                  note={daily.sentAt ? `Terkirim pukul ${timeIn(timezone, daily.sentAt)}` : daily.status === 'counted' ? 'Tidak dikirim: belum ada nomor PIC' : 'Jam batas hari ini'}
+                />
+              </div>
+              {daily.status === 'not_school_day' ? (
+                <EmptyState kind="offDay" title="Bukan hari sekolah.">
+                  Tidak ada laporan MBG hari ini.
+                </EmptyState>
+              ) : daily.classes.length === 0 ? (
+                <EmptyState kind="empty" title="Belum ada rombel dengan siswa aktif." />
+              ) : (
+                <Table caption="Jumlah hadir per rombel" sticky dense>
+                  <TableHead>
+                    <TableRow>
+                      <Th>Rombel</Th>
+                      <Th className="text-right">Hadir</Th>
+                      <Th className="text-right">Siswa</Th>
+                      <Th className="text-right">Belum diisi</Th>
+                      <Th>Persen hadir</Th>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {daily.classes.map((c) => (
+                      <TableRow key={c.classId}>
+                        <Td>
+                          <span className="flex flex-wrap items-center gap-2">
+                            <Chip square tone="papan">
+                              {c.name}
+                            </Chip>
+                            {c.corrected && <Chip tone="stabilo">Dikoreksi</Chip>}
+                          </span>
+                        </Td>
+                        <Td className="text-right font-semibold tabular-nums">{c.present}</Td>
+                        <Td className="text-right tabular-nums">{c.enrolled}</Td>
+                        <Td className="text-right tabular-nums">{c.unrecorded ? <span className="font-semibold text-telat">{c.unrecorded}</span> : '–'}</Td>
+                        <Td>
+                          <Rate value={c.enrolled > 0 ? c.present / c.enrolled : null} />
+                        </Td>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </>
           )}
-          {manager && daily.status === 'counted' && (
-            <section className={styles.section} aria-labelledby="koreksi">
-              <h2 id="koreksi">Koreksi</h2>
-              <p className={styles.muted}>Bila presensi berubah setelah jam batas, kirim angka terbaru ke PIC. Angka yang sudah terkirim tetap tercatat.</p>
-              <Button variant="secondary" disabled={busy} onClick={() => void recount()}>
+          {schoolId && daily && <MbgForecastSection schoolId={schoolId} timezone={timezone} />}
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-4" aria-label="Pengaturan dan koreksi MBG">
+          {settings && (
+            <Card as="section" aria-labelledby="pengaturan" className="flex flex-col gap-4">
+              <h2 id="pengaturan" className="m-0 text-body-strong">
+                Pengaturan
+              </h2>
+              {manager ? (
+                <form className="flex flex-col gap-3" onSubmit={(e) => void saveSettings(e)}>
+                  <Field label="Jam batas" hint="Angka hadir dihitung dan dikirim ke PIC pada jam ini.">
+                    <DateInput name="cutoffTime" type="time" required defaultValue={settings.cutoffTime} />
+                  </Field>
+                  <Field label="Nama PIC MBG" optional>
+                    <Input name="picName" className="w-full" defaultValue={settings.picName ?? ''} maxLength={100} autoComplete="off" />
+                  </Field>
+                  <Field label={`WhatsApp PIC ${settings.picPhone ? `(sekarang ${settings.picPhone})` : '(belum ada)'}`} hint="Kosongkan untuk memakai nomor yang tersimpan.">
+                    <Input name="picPhone" className="w-full" type="tel" inputMode="tel" placeholder="0812 3456 7890" autoComplete="off" />
+                  </Field>
+                  {settings.picPhone && (
+                    <label className="flex items-start gap-2 text-isi">
+                      <input type="checkbox" name="clearPhone" className="mt-0.5" /> Hapus nomor PIC (angka tetap dihitung, tidak dikirim)
+                    </label>
+                  )}
+                  <Button type="submit" loading={busy && !asking} disabled={busy} className="self-start">
+                    Simpan pengaturan
+                  </Button>
+                </form>
+              ) : (
+                <dl className="m-0 grid grid-cols-[7rem_minmax(0,1fr)] gap-y-2 text-isi">
+                  <dt className="text-tinta-muted">Jam batas</dt>
+                  <dd className="m-0">{clock(settings.cutoffTime)}</dd>
+                  <dt className="text-tinta-muted">PIC</dt>
+                  <dd className="m-0">{settings.picName ?? 'Belum diisi'}</dd>
+                </dl>
+              )}
+            </Card>
+          )}
+          {manager && daily?.status === 'counted' && (
+            <Card as="section" aria-labelledby="koreksi" className="flex flex-col gap-3">
+              <h2 id="koreksi" className="m-0 text-body-strong">
+                Koreksi
+              </h2>
+              <p className="m-0 text-isi text-tinta-muted">Bila presensi berubah setelah jam batas, kirim angka terbaru ke PIC. Angka yang sudah terkirim tetap tercatat.</p>
+              <Button variant="secondary" disabled={busy} className="self-start" onClick={() => setAsking(true)}>
                 Hitung ulang dan kirim koreksi
               </Button>
-            </section>
+            </Card>
           )}
-        </>
-      )}
-      {schoolId && <MbgForecastSection schoolId={schoolId} timezone={timezone} />}
-      {settings && (
-        <section className={styles.section} aria-labelledby="pengaturan">
-          <h2 id="pengaturan">Pengaturan</h2>
-          {manager ? (
-            <form className={forms.form} onSubmit={(e) => void saveSettings(e)}>
-              <label className={forms.field}>
-                <span className={forms.label}>Jam batas</span>
-                <DateInput name="cutoffTime" type="time" required defaultValue={settings.cutoffTime} />
-              </label>
-              <label className={forms.field}>
-                <span className={forms.label}>Nama PIC MBG</span>
-                <Input name="picName" defaultValue={settings.picName ?? ''} maxLength={100} autoComplete="off" />
-              </label>
-              <label className={forms.field}>
-                <span className={forms.label}>WhatsApp PIC {settings.picPhone ? `(sekarang ${settings.picPhone})` : '(belum ada)'}</span>
-                <Input name="picPhone" type="tel" inputMode="tel" placeholder="0812 3456 7890" autoComplete="off" />
-              </label>
-              {settings.picPhone && (
-                <label>
-                  <input type="checkbox" name="clearPhone" /> Hapus nomor PIC (angka tetap dihitung, tidak dikirim)
-                </label>
-              )}
-              <Button type="submit" disabled={busy}>
-                Simpan pengaturan
-              </Button>
-            </form>
-          ) : (
-            <p>
-              Jam batas {clock(settings.cutoffTime)} · PIC {settings.picName ?? 'belum diisi'}
-            </p>
-          )}
-        </section>
-      )}
-    </main>
+        </aside>
+      </div>
+      <Dialog
+        open={asking}
+        onOpenChange={(open) => !busy && setAsking(open)}
+        alert
+        title="Hitung ulang jumlah hadir?"
+        description="Rombel yang angkanya berubah dikirim ulang ke PIC sebagai koreksi. Bila tidak ada yang berubah, tidak ada pesan."
+        actions={
+          <Button loading={busy} onClick={() => void recount()}>
+            Ya, hitung ulang
+          </Button>
+        }
+      />
+    </PageMain>
   );
 }

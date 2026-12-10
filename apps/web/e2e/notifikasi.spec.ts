@@ -7,6 +7,6 @@ test('Admin membuka status notifikasi WhatsApp', async ({ page }) => {
   // The home page sends a new admin back to the wizard; the dashboard itself opens directly.
   await page.goto('/notifikasi');
   await expect(page.getByRole('heading', { name: 'Notifikasi WhatsApp' })).toBeVisible();
-  await expect(page.getByLabel('Hari ini')).toContainText('0 gagal');
+  await expect(page.getByRole('group', { name: 'Hari ini' }).getByRole('region', { name: 'Gagal' })).toContainText(/Gagal\s*0\s*pesan/);
   await expect(page.getByText('Tidak ada pesan gagal.')).toBeVisible();
 });

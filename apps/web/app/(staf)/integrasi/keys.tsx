@@ -89,7 +89,7 @@ export function Keys({ schoolId, timezone }: { schoolId: string; timezone: strin
   }
 
   return (
-    <section className={styles.section} aria-labelledby="kunci">
+    <section className="flex flex-col gap-3 [&_h2]:m-0 [&_h2]:text-body-strong" aria-labelledby="kunci">
       <h2 id="kunci">Kunci API</h2>
       <p className={styles.muted}>
         Untuk sistem lain yang membaca presensi harian sekolah, misalnya dasbor dinas atau aplikasi sekolah. Kunci hanya memberi id dan status, tanpa nama siswa, dan dikirim dari server ke server:

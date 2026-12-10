@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Clock,
   CircleAlert,
+  CircleHelp,
   DoorOpen,
   Download,
   FileSpreadsheet,
@@ -110,9 +111,9 @@ export const STAFF_MENU: readonly MenuGroup[] = [
   {
     key: 'inti',
     items: [
-      { key: 'dasbor', label: 'Dasbor sekolah', href: '/dasbor', icon: LayoutDashboard, visible: (c) => c.hasRole(...DASHBOARD_READERS) },
+      { key: 'dasbor', label: 'Pantauan sekolah', href: '/dasbor', icon: LayoutDashboard, visible: (c) => c.hasRole(...DASHBOARD_READERS) },
       { key: 'hari-ini', label: 'Presensi kelas', href: '/hari-ini', icon: CalendarCheck },
-      { key: 'gerbang', label: 'Gerbang', href: '/gerbang', icon: DoorOpen, visible: (c) => c.hasRole(...GATE_VIEWERS) && on(c, 'gate.enabled') },
+      { key: 'gerbang', label: 'Kedatangan siswa', href: '/gerbang', icon: DoorOpen, visible: (c) => c.hasRole(...GATE_VIEWERS) && on(c, 'gate.enabled') },
       { key: 'izin', label: 'Izin siswa', href: '/izin', icon: FileText },
       { key: 'kegiatan', label: 'Kegiatan', href: '/kegiatan', icon: Sparkles },
       { key: 'mbg', label: 'Makan Bergizi Gratis', href: '/mbg', icon: UtensilsCrossed, visible: (c) => c.hasRole(...MBG_READERS) && on(c, 'mbg.enabled') },
@@ -129,7 +130,7 @@ export const STAFF_MENU: readonly MenuGroup[] = [
       { key: 'jadwal', label: (c) => (c.cap('attendance.mode') === 'daily' ? 'Wali kelas dan jadwal' : 'Jadwal pelajaran'), href: '/jadwal', icon: CalendarDays, visible: (c) => c.hasRole(...SCHEDULE_PAGE_READERS) },
       {
         key: 'impor',
-        label: (c) => `Impor ${c.cap('data.source') === 'emis' ? 'EMIS' : 'Dapodik'}`,
+        label: (c) => `Ambil data ${c.cap('data.source') === 'emis' ? 'EMIS' : 'Dapodik'}`,
         href: '/import',
         icon: Download,
         visible: (c) => c.hasRole(...STUDENT_MANAGERS) && (c.cap('data.source') === 'dapodik' || c.cap('data.source') === 'emis'),
@@ -140,7 +141,7 @@ export const STAFF_MENU: readonly MenuGroup[] = [
     key: 'laporan',
     title: 'LAPORAN',
     items: [
-      { key: 'rekap', label: 'Rekap dan ekspor', href: '/rekap', icon: FileSpreadsheet, visible: (c) => c.hasRole(...RECAP_READERS) },
+      { key: 'rekap', label: 'Rekap dan unduhan', href: '/rekap', icon: FileSpreadsheet, visible: (c) => c.hasRole(...RECAP_READERS) },
       { key: 'jam-siswa', label: 'Jam siswa', href: '/jam-siswa', icon: Clock, visible: (c) => c.hasRole(...RECAP_READERS) && perPeriod(c) },
       { key: 'jurnal', label: 'Jurnal mengajar', href: '/jurnal', icon: Notebook, visible: (c) => c.hasRole(...JOURNAL_VIEWERS) && perPeriod(c) },
       { key: 'koreksi', label: (c) => (c.hasRole(...CORRECTION_DECIDERS) ? 'Koreksi presensi' : 'Koreksi saya'), href: '/koreksi', icon: PenLine },
@@ -160,7 +161,7 @@ export const STAFF_MENU: readonly MenuGroup[] = [
     items: [
       { key: 'poin', label: 'Poin kesiswaan', href: '/poin', icon: Star, visible: (c) => c.hasRole(...POINT_RECORDERS) && on(c, 'student.points') },
       { key: 'tindak-lanjut', label: 'Tindak lanjut', href: '/tindak-lanjut', icon: ClipboardCheck, visible: (c) => c.hasRole(...FOLLOWUP_READERS) && on(c, 'student.points') },
-      { key: 'peringatan-dini', label: 'Peringatan dini', href: '/peringatan-dini', icon: CircleAlert, visible: (c) => c.hasRole(...EARLY_WARNING_READERS) && on(c, 'student.early_warning') },
+      { key: 'peringatan-dini', label: 'Siswa perlu perhatian', href: '/peringatan-dini', icon: CircleAlert, visible: (c) => c.hasRole(...EARLY_WARNING_READERS) && on(c, 'student.early_warning') },
       { key: 'bk', label: 'Catatan BK', href: '/bk', icon: ShieldAlert, visible: (c) => c.hasRole(...BK_READERS) && on(c, 'student.counseling') },
       { key: 'uks', label: 'UKS', href: '/uks', icon: Stethoscope, visible: (c) => c.hasRole(...UKS_STAFF) && on(c, 'student.uks') },
       { key: 'hafalan', label: 'Setoran hafalan', href: '/hafalan', icon: BookOpenCheck, visible: (c) => c.hasRole(...MEMORIZATION_WRITERS) && on(c, 'religious.memorization') },
@@ -198,9 +199,10 @@ export const STAFF_MENU: readonly MenuGroup[] = [
   {
     key: 'pengaturan',
     items: [
+      { key: 'panduan', label: 'Panduan', href: '/panduan', icon: CircleHelp },
       { key: 'setup', label: 'Pengaturan sekolah', href: '/setup', icon: Settings, visible: (c) => c.isAdmin },
-      { key: 'ekspor-data', label: 'Ekspor data sekolah', href: '/ekspor-data', icon: Download, visible: (c) => c.isAdmin },
-      { key: 'integrasi', label: 'Integrasi', href: '/integrasi', icon: Plug, visible: (c) => c.isAdmin && on(c, 'platform.openApi') },
+      { key: 'ekspor-data', label: 'Unduh data sekolah', href: '/ekspor-data', icon: Download, visible: (c) => c.isAdmin },
+      { key: 'integrasi', label: 'Aplikasi lain', href: '/integrasi', icon: Plug, visible: (c) => c.isAdmin && on(c, 'platform.openApi') },
     ],
   },
 ];
@@ -211,7 +213,7 @@ export const STAFF_MENU: readonly MenuGroup[] = [
  */
 export const ACCOUNT_LINKS: readonly { key: string; label: string; href: string; icon: LucideIcon }[] = [
   { key: 'notif-hp', label: 'Notifikasi di HP ini', href: '/pengaturan', icon: Smartphone },
-  { key: 'rilis', label: 'Catatan rilis', href: '/rilis', icon: HeartPulse },
+  { key: 'rilis', label: 'Apa yang baru', href: '/rilis', icon: HeartPulse },
 ];
 
 export interface VisibleItem {

@@ -14,7 +14,7 @@ test('Ujian: admin membuat ujian hari ini, menata ruang, mengisi rombel dan menc
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   const enabled = await page.request.put('/api/v1/school/capabilities', {
     headers: { 'x-school-id': schoolId, 'idempotency-key': randomUUID() },
     data: { values: { 'exam.enabled': true } },
@@ -37,10 +37,10 @@ test('Ujian: admin membuat ujian hari ini, menata ruang, mengisi rombel dan menc
   await expect(page.getByText(/10 dari 10 siswa boleh ujian/)).toBeVisible();
 
   // A room, filled with a whole rombel.
-  await page.getByRole('link', { name: 'Ruang ujian →' }).click();
+  await page.getByRole('navigation', { name: 'Halaman ujian' }).getByRole('link', { name: 'Ruang ujian' }).click();
   await page.getByLabel('Nama ruang').fill('R1');
   await page.getByRole('button', { name: 'Tambah ruang' }).click();
-  await expect(page.getByRole('listitem', { name: 'R1' })).toContainText('pengawas: belum ada');
+  await expect(page.getByRole('listitem', { name: 'R1' })).toContainText('Pengawas: belum ada');
   await choose(page.getByLabel('Isi R1 dengan rombel'), { label: 'VII A' });
   await expect(page.getByText(/R1: \d+ siswa ditambahkan/)).toBeVisible();
 

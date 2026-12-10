@@ -96,6 +96,7 @@ export default function PortalHome() {
         <Cards schoolId={schoolId} only={parent ? selected?.studentId : undefined} />
       </IfCap>
       <nav aria-label="Menu portal" className="flex flex-col gap-2">
+        <LinkRow linkAs={Link} href="/portal/panduan" title={messages.guide.title} detail={t.linkGuideBody} />
         {kaih && kaih !== 'off' && <LinkRow linkAs={Link} href="/portal/kebiasaan" title={t.linkHabits} detail={t.linkHabitsBody} />}
         {hasRole('siswa') && (
           <IfCap name="pkl.enabled">

@@ -21,7 +21,7 @@ const POLL_WAITING_MS = 10_000;
 export default function PortalTagihan() {
   return (
     <main className={styles.main}>
-      <Link href="/portal">← Portal</Link>
+      <Link href="/portal">← Beranda</Link>
       <h1 className={styles.title}>Tagihan sekolah</h1>
       <IfCap name="student.billing" fallback={<p>Sekolah belum memakai tagihan online.</p>}>
         <Bills />

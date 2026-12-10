@@ -17,7 +17,7 @@ import styles from '../../portal.module.css';
 export default function PortalUjian() {
   return (
     <main className={styles.main}>
-      <Link href="/portal">← Portal</Link>
+      <Link href="/portal">← Beranda</Link>
       <h1 className={styles.title}>Kartu ujian</h1>
       <IfCap name="exam.enabled" fallback={<p>Sekolah belum memakai kartu ujian.</p>}>
         <Exams />

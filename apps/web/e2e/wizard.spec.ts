@@ -65,11 +65,11 @@ for (const c of cases) {
 
     // 4. Import (skipped; the import flow arrives in prompt 2.1)
     await expect(page.getByRole('heading', { name: 'Data siswa' })).toBeVisible();
-    await expect(page.getByText('Import dari Dapodik')).toBeVisible();
+    await expect(page.getByText('Ambil data dari Dapodik')).toBeVisible();
     await page.getByRole('button', { name: 'Lewati dulu' }).click();
 
     // 5. Gate
-    await expect(page.getByRole('heading', { name: 'Presensi gerbang' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Scan kedatangan di gerbang' })).toBeVisible();
     await page.getByRole('radio', { name: 'Tidak' }).check();
     await page.getByRole('button', { name: 'Simpan dan lanjut' }).click();
 

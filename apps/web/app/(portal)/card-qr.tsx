@@ -44,7 +44,7 @@ export function CardQr({ keys, name }: { keys: CardDeviceKeys; name: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element -- a data URL, nothing to optimize */}
       {qr?.src ? <img className={styles.qr} src={qr.src} alt={`Kartu ${name}`} data-testid="card-qr" /> : <p role="status">Menyiapkan kartu…</p>}
       <p className={styles.muted}>
-        Tunjukkan ke kios gerbang. Kode berganti dalam {secondsLeft(now)} detik. Berlaku tanpa internet sampai {lastKeyDate(keys) ?? '-'}.
+        Tunjukkan ke tablet scan di gerbang. Kode berganti dalam {secondsLeft(now)} detik. Berlaku tanpa internet sampai {lastKeyDate(keys) ?? '-'}.
       </p>
     </div>
   );

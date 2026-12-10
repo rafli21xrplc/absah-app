@@ -15,11 +15,17 @@ async function violations(page: Page) {
 // Admin pages of a SMK (per-period attendance shows Mapel and Jadwal too). Opened right after onboarding: setup is not required to view them.
 const ADMIN_PAGES: [string, string][] = [
   ['/setup', 'Profil sekolah'],
+  ['/panduan', 'Panduan pemakaian'],
   ['/dasbor', 'Hari ini'],
   ['/siswa', 'Siswa'],
   ['/rombel', 'Rombel'],
   ['/mapel', 'Mata pelajaran'],
   ['/jadwal', 'Jadwal'],
+  ['/import', 'Masukkan data siswa dari Dapodik'],
+  ['/rekap', 'Rekap kehadiran'],
+  ['/jam-siswa', 'Jam siswa'],
+  ['/jurnal', 'Jurnal mengajar'],
+  ['/koreksi', 'Koreksi yang saya ajukan'],
   ['/staf', 'Guru dan staf'],
 ];
 

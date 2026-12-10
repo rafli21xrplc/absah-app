@@ -43,7 +43,7 @@ export function ChangelogNotice() {
         >
           Mengerti
         </Button>
-        <Link href="/rilis">Lihat semua rilis</Link>
+        <Link href="/rilis">Lihat semua pembaruan</Link>
       </div>
     </section>
   );

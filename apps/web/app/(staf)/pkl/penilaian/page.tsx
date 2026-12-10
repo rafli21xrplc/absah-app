@@ -13,7 +13,7 @@ import { useWorkspace } from '@/lib/workspace';
 import styles from '../../data.module.css';
 import { AspectsEditor } from './aspects-editor';
 
-/** Penilaian DUDI (PKL-04): the aspects (managers) and the results the caller may see, as a table and as Excel or PDF. */
+/** Nilai dari tempat PKL (PKL-04): the aspects (managers) and the results the caller may see, as a table and as Excel or PDF. */
 export default function PklPenilaianPage() {
   const { schoolId, hasRole } = useWorkspace();
   const manager = hasRole(...PKL_MANAGERS);
@@ -59,7 +59,7 @@ export default function PklPenilaianPage() {
         <Link className={styles.back} href="/pkl">
           ← PKL
         </Link>
-        <h1 className={styles.title}>Penilaian DUDI</h1>
+        <h1 className={styles.title}>Nilai dari tempat PKL</h1>
         {error && <p role="alert">{error}</p>}
         {manager && schoolId && aspects && <AspectsEditor schoolId={schoolId} aspects={aspects} onSaved={load} />}
 

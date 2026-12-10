@@ -17,7 +17,7 @@ async function setGuardianPhone(page: Page, student: string, guardian: string, p
   await page.goto('/siswa');
   await page.getByRole('link', { name: `Kontak WhatsApp ${student}` }).click();
   await page.getByRole('textbox', { name: new RegExp(`^Ibu: ${guardian}`) }).fill(phone);
-  if (portal) await page.getByRole('checkbox', { name: new RegExp(`Akses portal: ${guardian}`) }).check();
+  if (portal) await page.getByRole('checkbox', { name: new RegExp(`Boleh masuk aplikasi: ${guardian}`) }).check();
   await page.getByRole('button', { name: 'Simpan kontak' }).click();
   await expect(page.getByText('Kontak tersimpan.')).toBeVisible();
 }
@@ -30,7 +30,7 @@ test('SD: sesi harian dan WA alpa, orang tua mendaftarkan penjemput, kios Pulang
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   await page.goto('/jadwal');
   await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
   await expect(page.getByText('Wali kelas VII A: Admin E2E.')).toBeVisible();
@@ -87,14 +87,14 @@ test('SD: sesi harian dan WA alpa, orang tua mendaftarkan penjemput, kios Pulang
     return card;
   };
   await page.goto('/gerbang/kios');
-  await page.getByRole('button', { name: 'Buat kode pasang' }).click();
+  await page.getByRole('button', { name: 'Buat kode sambung' }).click();
   const pairingCode = (await page.getByTestId('pairing-code').textContent())?.trim() ?? '';
   const kioskContext = await browser.newContext({ serviceWorkers: 'block', permissions: ['camera'] });
   const kiosk = await kioskContext.newPage();
   await kiosk.goto(KIOSK_URL);
-  await kiosk.getByLabel('Kode pasang').fill(pairingCode);
-  await kiosk.getByLabel('Nama kios').fill('Gerbang depan');
-  await kiosk.getByRole('button', { name: 'Pasang', exact: true }).click();
+  await kiosk.getByLabel('Kode sambung').fill(pairingCode);
+  await kiosk.getByLabel('Nama alat (contoh: Gerbang depan)').fill('Gerbang depan');
+  await kiosk.getByRole('button', { name: 'Hubungkan', exact: true }).click();
   const status = kiosk.getByTestId('kiosk-status');
   await expect(status).toHaveText('Tersambung');
   await kiosk.getByRole('button', { name: 'Pulang' }).click();
@@ -107,7 +107,7 @@ test('SD: sesi harian dan WA alpa, orang tua mendaftarkan penjemput, kios Pulang
   await expect(kiosk.getByRole('img', { name: 'Foto Pak Darto', exact: true })).toBeVisible(); // the stored photo, not the placeholder
   await kiosk.getByRole('button', { name: 'Konfirmasi' }).click();
   await expect(kiosk.getByTestId('kiosk-feedback')).toContainText('Hati-hati di jalan');
-  await expect(status).toContainText('antrean 1');
+  await expect(status).toContainText('1 belum terkirim');
   await kioskContext.setOffline(false);
   await expect(status).toHaveText('Tersambung', { timeout: 30_000 });
 
@@ -145,7 +145,7 @@ test('SD: sesi harian dan WA alpa, orang tua mendaftarkan penjemput, kios Pulang
 
   // Today's check-outs: both, attendance untouched (Bunga stays alpa in the morning session).
   await page.goto('/penjemputan');
-  const today = page.getByRole('region', { name: 'Check-out hari ini' });
+  const today = page.getByRole('region', { name: 'Siswa yang sudah dijemput hari ini' });
   await expect(today).toContainText('Pak Darto');
   await expect(today).toContainText('Om Joko');
   await kioskContext.close();

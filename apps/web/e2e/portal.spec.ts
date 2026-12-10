@@ -11,7 +11,7 @@ test('Orang tua membuka tautan aksi, mengajukan izin, wali kelas menyetujui, sta
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   await page.goto('/jadwal');
   await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
   await expect(page.getByText('Wali kelas VII A: Admin E2E.')).toBeVisible();
@@ -23,7 +23,7 @@ test('Orang tua membuka tautan aksi, mengajukan izin, wali kelas menyetujui, sta
   await page.getByRole('textbox', { name: /^Ibu:/ }).fill(parentPhone);
   await page.getByRole('button', { name: 'Simpan kontak' }).click();
   await expect(page.getByText('Kontak tersimpan.')).toBeVisible();
-  await expect(page.getByText(/Ibu: .*\(sekarang \+62812\*\*\*\*/)).toBeVisible();
+  await expect(page.getByText(/Sekarang \+62812\*\*\*\*/)).toBeVisible();
 
   // Alpa in today's session -> the worker queues a WhatsApp message with an action link.
   generateSessions(schoolId);

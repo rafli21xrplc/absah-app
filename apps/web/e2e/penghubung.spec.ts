@@ -10,7 +10,7 @@ test('Buku penghubung: wali kelas menulis ke orang tua, menarik pesan dalam 15 m
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   await page.goto('/jadwal');
   await page.getByRole('tab', { name: 'Wali kelas' }).click();
   await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
@@ -32,8 +32,8 @@ test('Buku penghubung: wali kelas menulis ke orang tua, menarik pesan dalam 15 m
   await page.getByRole('button', { name: 'Kirim' }).click();
   const messages = page.getByRole('list', { name: 'Pesan' });
   await expect(messages).toContainText('Aditya lupa membawa buku paket hari ini.');
-  page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Tarik pesan' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, tarik' }).click();
   await expect(messages).toContainText('Pesan ditarik');
   await expect(messages).not.toContainText('buku paket');
   await page.getByLabel('Tulis pesan').fill('Mohon besok dibawa ya, Bu.');
@@ -41,6 +41,6 @@ test('Buku penghubung: wali kelas menulis ke orang tua, menarik pesan dalam 15 m
   await expect(messages).toContainText('Mohon besok dibawa ya, Bu.');
   await expect(page.getByLabel('Tulis pesan')).toHaveValue('');
 
-  await page.getByRole('link', { name: '← Buku penghubung' }).click();
+  await page.getByRole('link', { name: 'Semua percakapan' }).click();
   await expect(page.getByRole('list', { name: 'Buku penghubung' })).toContainText('ADITYA PRATAMA');
 });

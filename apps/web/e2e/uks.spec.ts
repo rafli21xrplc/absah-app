@@ -11,7 +11,7 @@ test('UKS: petugas mencatat siswa dipulangkan; admin tidak membaca catatan UKS',
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   // The admin invites the school nurse (petugas UKS).
   const petugasEmail = `e2e-uks-${randomUUID()}@test.local`;
@@ -35,10 +35,10 @@ test('UKS: petugas mencatat siswa dipulangkan; admin tidak membaca catatan UKS',
   await petugas.getByRole('button', { name: 'Simpan kunjungan' }).click();
   await expect(petugas.getByText('Tulis keluhan siswa.')).toBeVisible();
   await petugas.getByLabel('Keluhan').fill('Demam 38,5');
-  await petugas.getByLabel('Tindakan (boleh dikosongkan)').fill('Kompres, hubungi orang tua');
+  await petugas.getByLabel('Tindakan').fill('Kompres, hubungi orang tua');
   await petugas.getByLabel('Dipulangkan').check();
-  petugas.once('dialog', (d) => void d.accept());
   await petugas.getByRole('button', { name: 'Simpan kunjungan' }).click();
+  await petugas.getByRole('alertdialog').getByRole('button', { name: 'Ya, pulangkan' }).click();
   await expect(petugas.getByText(/ADITYA PRATAMA dicatat dipulangkan/)).toBeVisible();
   const visit = petugas.getByRole('listitem', { name: 'Kunjungan ADITYA PRATAMA' });
   await expect(visit).toContainText('Demam 38,5');
