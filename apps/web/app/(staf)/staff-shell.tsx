@@ -5,11 +5,11 @@ import { LogOut, Monitor, Moon, Search, Sun, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
-import { useCapabilities } from '@/lib/capabilities';
 import { LEVEL_LABELS } from '@/lib/levels';
 import { arrangeMenu, togglePin, useMenuPrefs } from '@/lib/menu-prefs';
-import { ACCOUNT_LINKS, currentBarKey, currentItemKey, menuContext, TEACHER_BAR, usesTeacherBar, visibleMenu, type BarItem } from '@/lib/nav-menu';
+import { ACCOUNT_LINKS, currentBarKey, currentItemKey, TEACHER_BAR, usesTeacherBar, visibleMenu, type BarItem } from '@/lib/nav-menu';
 import { ROLE_LABELS } from '@/lib/roles';
+import { StaffMenuProvider, useLoadStaffMenu } from '@/lib/staff-menu';
 import { STUDENT_READERS } from '@/lib/student-access';
 import { useWorkspace } from '@/lib/workspace';
 import { MenuCustomizer } from './menu-customizer';
@@ -29,7 +29,7 @@ const FOCUS_SCREENS = ['/sesi/'];
 
 /**
  * The staff frame: side menu (240 px, 1024 px and up) or a top bar with a menu sheet (below). What the menu holds comes from
- * lib/nav-menu.ts: roles in the active school and its capabilities, never the level. Without a chosen school there is nothing
+ * lib/nav-menu.ts: roles in the active school, its capabilities and TPPK membership, never the level. Without a chosen school there is nothing
  * to navigate yet, so the home page's own picker shows alone.
  */
 export function StaffShell({ children }: { children: ReactNode }) {
@@ -42,14 +42,13 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState('');
   const togglePalette = useCallback(() => setPaletteOpen((o) => !o), []);
   useCommandShortcut(togglePalette);
-  const capabilities = useCapabilities();
   const pathname = usePathname();
   // The sheet is open for the page it was opened on: any change of page (a menu link, the back button) closes it, no effect needed.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const open = openedOn === pathname;
   const setOpen = (next: boolean) => setOpenedOn(next ? pathname : null);
 
-  const ctx = useMemo(() => menuContext(roles, capabilities), [roles, capabilities]);
+  const ctx = useLoadStaffMenu();
   const groups = useMemo(() => visibleMenu(ctx), [ctx]);
   const current = currentItemKey(groups, pathname);
   // Header crumbs: Beranda › group › page. Pages outside the menu (a session, an exam) show the menu entry they belong to.
@@ -124,7 +123,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
   }, [groups, me.schools, schoolId, router, setTheme, askSignOut, selectSchool, canSearchStudents, students.items]);
 
   const school = me.schools.find((s) => s.id === schoolId);
-  if (!school) return <>{children}</>;
+  if (!school) return <StaffMenuProvider menu={ctx}>{children}</StaffMenuProvider>;
 
   const label = <WorkspaceLabel name={school.name} detail={LEVEL_LABELS[school.level]} />;
   const roleLine = roles.map((r) => ROLE_LABELS[r]).join(', ');
@@ -247,7 +246,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
         )
       }
     >
-      {children}
+      <StaffMenuProvider menu={ctx}>{children}</StaffMenuProvider>
       {/* Admin pages are made for a laptop: under 500 px they are covered, with Keluar as the way out (V10). */}
       {ctx.hasRole('admin') && (
         <NarrowScreenGuard

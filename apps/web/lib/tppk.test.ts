@@ -1,6 +1,6 @@
 import { TPPK_REPORT_CATEGORIES, TPPK_REPORT_STATUSES, TPPK_REPORTER_RELATIONS } from '@absah/contracts';
 import { describe, expect, it } from 'vitest';
-import { CATEGORIES, formatCode, RELATIONS, reportUrl, STATUS_LABELS } from './tppk';
+import { CATEGORIES, formatCode, RELATIONS, reportUrl, STATUS_LABELS, isTppkMember } from './tppk';
 
 describe('TPPK labels', () => {
   it('cover every value the API knows', () => {
@@ -34,5 +34,14 @@ describe('staffCandidates', () => {
       { userId: 'a', name: 'Ani' },
       { userId: 'b', name: 'Budi' },
     ]);
+  });
+});
+
+describe('isTppkMember', () => {
+  it('knows membership by user id only', () => {
+    const team = { items: [{ userId: 'saya' }] };
+    expect(isTppkMember(team, 'saya')).toBe(true);
+    expect(isTppkMember(team, 'lain')).toBe(false);
+    expect(isTppkMember({ items: [] }, 'saya')).toBe(false);
   });
 });

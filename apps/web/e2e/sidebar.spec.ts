@@ -15,7 +15,7 @@ test('laptop: menu samping punya merek, sekolah, grup yang bisa dilipat, dan aku
   await expect(menu.getByRole('link', { name: 'Pantauan sekolah' })).toHaveAttribute('aria-current', 'page');
 
   // Groups other than the one holding the current page start shut; a tap opens one, and a visit keeps it open.
-  const data = menu.getByRole('button', { name: 'DATA SEKOLAH' });
+  const data = menu.getByRole('button', { name: 'DATA SEKOLAH', exact: true });
   await expect(data).toHaveAttribute('aria-expanded', 'false');
   await expect(menu.getByRole('link', { name: 'Siswa', exact: true })).toHaveCount(0);
   await data.click();
@@ -23,7 +23,7 @@ test('laptop: menu samping punya merek, sekolah, grup yang bisa dilipat, dan aku
   await menu.getByRole('link', { name: 'Siswa', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Siswa' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Siswa', exact: true })).toHaveAttribute('aria-current', 'page');
-  await expect(menu.getByRole('button', { name: 'DATA SEKOLAH' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu.getByRole('button', { name: 'DATA SEKOLAH', exact: true })).toHaveAttribute('aria-expanded', 'true');
 
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sidebar-menu-${info.project.name}.png` });
 

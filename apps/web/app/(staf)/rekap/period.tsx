@@ -29,18 +29,24 @@ export function usePeriod(): { period: Period | null; semesters: ReportSemesterL
 }
 
 /** GET one report for the current path; a new path shows "loading" again instead of stale data. */
-export function useReport<S extends z.ZodType>(path: string | null, schema: S): { data: z.infer<S> | null; error: string | null } {
+export function useReport<S extends z.ZodType>(path: string | null, schema: S): { data: z.infer<S> | null; error: string | null; retry: () => void } {
   const { schoolId } = useWorkspace();
   const [result, setResult] = useState<{ path: string; data: z.infer<S> | null; error: string | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!schoolId || !path) return;
     api(path, schema, { schoolId })
       .then((data) => setResult({ path, data, error: null }))
       .catch((err: unknown) => setResult({ path, data: null, error: err instanceof ApiError ? err.message : 'Tidak bisa memuat laporan.' }));
-  }, [schoolId, path, schema]);
+  }, [schoolId, path, schema, attempt]);
 
-  return result?.path === path ? { data: result.data, error: result.error } : { data: null, error: null };
+  // "Coba lagi" shows the loading shape again, then the answer.
+  const retry = () => {
+    setResult(null);
+    setAttempt((n) => n + 1);
+  };
+  return result?.path === path ? { data: result.data, error: result.error, retry } : { data: null, error: null, retry };
 }
 
 /** Semester, today, or a date range; the choice lives in the URL so links and reloads keep it. */

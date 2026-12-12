@@ -1,7 +1,7 @@
 'use client';
 
-import { Card, StackBar, Th, cx } from '@absah/ui';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { StackBar, StatCard, Th, cx } from '@absah/ui';
+import { ArrowDown, ArrowUp, ArrowUpDown, CircleCheck, CircleX, Clock, FileText, Thermometer, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { nextSort, percent, type Sort } from '@/lib/report';
 
@@ -38,7 +38,18 @@ export function SortTh({
 }
 
 /** A share with a thin bar under it, so rows can be compared at a glance. The number is the information; the bar is decoration. */
-export function Rate({ value }: { value: number | null }) {
+export function Rate({ value, inline = false }: { value: number | null; inline?: boolean }) {
+  // inline: the number and the bar side by side, one line, so a dense row stays 36 px (UIX-01 K1).
+  if (inline) {
+    return (
+      <span className="flex items-center gap-2">
+        <span className="w-14 font-bold tabular-nums">{percent(value)}</span>
+        <span aria-hidden className="block h-1 w-16 overflow-hidden rounded-full bg-track">
+          {value !== null && <span className="block h-full rounded-full bg-papan" style={{ width: `${value * 100}%` }} />}
+        </span>
+      </span>
+    );
+  }
   return (
     <span className="flex w-24 flex-col gap-1">
       <span className="font-bold tabular-nums">{percent(value)}</span>
@@ -61,17 +72,23 @@ export interface Figure {
   tone?: 'papan' | 'telat' | 'izin' | 'sakit' | 'alpa';
 }
 
-const TONE = { papan: 'text-papan', telat: 'text-telat', izin: 'text-izin', sakit: 'text-sakit', alpa: 'text-alpa' };
+/** The icon of a tone: a figure that is not "hadir" always has its own symbol next to its word (never colour alone). */
+const TONE_ICON: Record<NonNullable<Figure['tone']>, LucideIcon> = { papan: CircleCheck, telat: Clock, izin: FileText, sakit: Thermometer, alpa: CircleX };
 
+/** The numbers of a page as a row of StatCards (UIX-01 K3: one KPI component, at most five in a row). */
 export function Figures({ label, figures }: { label: string; figures: Figure[] }) {
   return (
-    <div role="group" aria-label={label} className={cx('grid grid-cols-2 gap-3', figures.length === 4 ? 'xl:grid-cols-4' : 'md:grid-cols-3 xl:grid-cols-5')}>
+    <div role="group" aria-label={label} className={cx('grid grid-cols-2 gap-4 lg:gap-6', figures.length === 4 ? 'xl:grid-cols-4' : 'md:grid-cols-3 xl:grid-cols-5')}>
       {figures.map((f, i) => (
-        <Card key={f.label} className={cx('flex flex-col gap-1', i === 0 && figures.length % 2 === 1 && 'col-span-2 md:col-span-1')}>
-          <span className="text-small font-semibold text-tinta-muted">{f.label}</span>
-          <strong className={cx('text-h1 tabular-nums', f.tone ? TONE[f.tone] : undefined)}>{f.value}</strong>
-          {f.note && <span className="text-mini text-tinta-muted">{f.note}</span>}
-        </Card>
+        <StatCard
+          key={f.label}
+          title={f.label}
+          tone={f.tone ?? 'netral'}
+          {...(f.tone ? { icon: TONE_ICON[f.tone] } : {})}
+          value={f.value}
+          {...(f.note ? { note: f.note } : {})}
+          className={cx(i === 0 && figures.length % 2 === 1 && 'col-span-2 md:col-span-1')}
+        />
       ))}
     </div>
   );
@@ -84,11 +101,11 @@ export function AttendanceSummary({ total }: { total: { counts: Record<'H' | 'T'
   const { counts, days } = total;
   const of = days === 0 ? 'belum ada hari tercatat' : `dari ${number(days)} hari-siswa`;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4 lg:gap-6">
       <Figures
         label="Ringkasan kehadiran"
         figures={[
-          { label: 'Kehadiran', value: percent(total.presentRate), note: days === 0 ? of : `${number(counts.H + counts.T)} ${of}`, tone: 'papan' },
+          { label: 'Kehadiran', value: percent(total.presentRate), note: days === 0 ? of : `${number(counts.H + counts.T)} dari ${number(days)}`, tone: 'papan' },
           { label: 'Terlambat', value: number(counts.T), note: of, tone: 'telat' },
           { label: 'Sakit', value: number(counts.S), note: of, tone: 'sakit' },
           { label: 'Izin', value: number(counts.I), note: of, tone: 'izin' },

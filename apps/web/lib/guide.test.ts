@@ -23,6 +23,19 @@ describe('panduan pemakaian', () => {
     expect(tasks(['admin']).map((t) => t.key)).toContain('setup');
   });
 
+  it('explains TPPK only to those whose menu has it', () => {
+    const caps = { ...presetCapabilities('smk', false), 'student.tppk': true } as ReturnType<typeof presetCapabilities>;
+    const keys = (roles: Role[], tppkMember: boolean) =>
+      staffGuide(menuContext(roles, caps, { tppkMember }))
+        .flatMap((s) => s.topics.map((t) => t.key))
+        .filter((k) => k.startsWith('tppk'));
+    expect(keys(['guru'], true)).toEqual(['tppk']);
+    expect(keys(['admin'], false)).toEqual(['tppk-tim']);
+    expect(keys(['admin'], true)).toEqual(['tppk', 'tppk-tim']);
+    expect(keys(['guru'], false)).toEqual([]);
+    expect(keys(['kepsek'], false)).toEqual([]);
+  });
+
   it('gives each topic its own key (React list keys) and at least one step', () => {
     const all = tasks(['admin']);
     expect(new Set(all.map((t) => t.key)).size).toBe(all.length);

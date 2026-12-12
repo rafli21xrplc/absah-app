@@ -1,10 +1,11 @@
 'use client';
 
 import { SessionDetail, TodayResponse, type SessionSummary } from '@absah/contracts';
-import { Banner, Button, buttonStyles, cx, EmptyState, ErrorState, GreetingHeader, PageHeader, PageMain, percentText, ProgressBar, SegmentedControl, SessionGroup, SessionHero, SessionItem, SkeletonRows, SummaryCard, messages } from '@absah/ui';
+import { Banner, Button, buttonStyles, cx, EmptyState, ErrorState, GreetingHeader, PageHeader, PageMain, percentText, SegmentedControl, SessionGroup, SessionHero, SessionItem, SkeletonRows, StatCard, messages } from '@absah/ui';
 import { CircleCheck, ClipboardList, Clock, Hourglass } from 'lucide-react';
 import { SchoolGlance } from './school-glance';
-import { AllSessionsTable, FILTERS, type AllSessionsView, type Filter, type RowState } from './all-sessions';
+import { metaOf, timeOf, titleOf } from './session-text';
+import { AllSessionsList, AllSessionsTable, FILTERS, type AllSessionsView, type Filter, type RowState } from './all-sessions';
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
@@ -21,30 +22,6 @@ const longDate = (date: string) =>
   new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
 const GREETING = { morning: t.greetingMorning, noon: t.greetingNoon, afternoon: t.greetingAfternoon, night: t.greetingNight } as const;
-
-/** "08:30" -> "08.30", as the design writes lesson times. */
-const dotted = (hhmm: string) => hhmm.replace(':', '.');
-const timeOf = (s: SessionSummary) => (s.period ? `${dotted(s.period.startsAt)}–${dotted(s.period.endsAt)}` : undefined);
-
-/** The mode only changes the title of a card, never the layout: a lesson names its subject, a day or an activity says what it is. */
-const titleOf = (s: SessionSummary) => (s.subject ? `${s.owner.name} · ${s.subject.name}` : s.mode === 'daily' ? `${s.owner.name} · Presensi harian` : s.owner.name);
-
-/**
- * What a card says under the title. Numbers are the API's own: the screen never works out a status itself. A sent session says
- * how many were not there; the per-status split ("Hadir 24 · Izin 1") needs a field the API does not send yet (see the PR).
- */
-function metaOf(s: SessionSummary, showTeacher: boolean): string {
-  const parts: string[] = [];
-  if (s.status === 'open' || s.status === 'missed') {
-    if (s.period) parts.push(`Jam ke-${s.period.number}`);
-    if (showTeacher) parts.push(s.teacher?.name ?? 'Belum ada guru');
-    parts.push(`${s.counts.students} siswa`);
-    return parts.join(' · ');
-  }
-  parts.push(t.sent, `${s.counts.students} siswa`);
-  if (s.counts.absent > 0) parts.push(`${s.counts.absent} tidak hadir`);
-  return parts.join(' · ');
-}
 
 export default function HariIniPage() {
   return (
@@ -157,6 +134,31 @@ function HariIniView() {
   const doneCount = groups?.done.filter((s) => s.status !== 'missed').length ?? 0;
   const missedCount = groups?.done.filter((s) => s.status === 'missed').length ?? 0;
   const fillCount = (hero ? 1 : 0) + inProgress.length + toFill.length;
+  const nextGroup =
+    groups && groups.next.length > 0 ? (
+      <SessionGroup title={t.next}>
+        {groups.next.map((s) => (
+          <SessionItem key={s.id} variant="next" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
+        ))}
+      </SessionGroup>
+    ) : null;
+  const doneGroup =
+    groups && groups.done.length > 0 ? (
+      <SessionGroup title={t.done}>
+        {groups.done.map((s) => (
+          <SessionItem
+            key={s.id}
+            variant={s.status === 'missed' ? 'missed' : s.status === 'locked' ? 'locked' : 'done'}
+            time={timeOf(s)}
+            title={titleOf(s)}
+            meta={metaOf(s, showTeacher)}
+            href={link(s)}
+            linkAs={Link}
+          />
+        ))}
+      </SessionGroup>
+    ) : null;
+  const mainEmpty = waiting.length === 0 && !hero && inProgress.length === 0 && toFill.length === 0;
   const total = data?.sessions.length ?? 0;
   const allRows = useMemo<{ session: SessionSummary; state: RowState }[]>(
     () =>
@@ -245,33 +247,37 @@ function HariIniView() {
       {empty && scope === 'mine' && canSeeAll && schoolId && <SchoolGlance schoolId={schoolId} nowMinutes={nowMinutes} />}
       {data && !empty && groups && (
         // Laptop only: on a phone the teacher's screen stays one decision (the card in progress).
-        <ul aria-label={t.summary} className="m-0 hidden list-none grid-cols-2 gap-4 p-0 lg:grid xl:grid-cols-4">
+        <ul aria-label={t.summary} className="m-0 hidden list-none grid-cols-2 gap-6 p-0 lg:grid xl:grid-cols-4">
           <li className="flex">
-            <SummaryCard
+            <StatCard
+              className="flex-1"
               title={t.statDone}
+              tone="papan"
               icon={CircleCheck}
               value={String(filled)}
               unit={t.statOf.replace('{n}', String(total))}
-              bar={<ProgressBar bare label={t.statDone} value={filled} max={Math.max(total, 1)} unit={t.sessionsUnit} />}
               note={total > 0 ? t.statShare.replace('{pct}', percentText(filled / total)) : t.statNoNext}
             />
           </li>
           <li className="flex">
-            <SummaryCard title={t.statToFill} icon={Clock} iconTone="telat" value={String(fillCount)} unit={t.sessionsUnit} note={missedCount > 0 ? t.statMissed.replace('{n}', String(missedCount)) : t.statToFillNote} />
+            <StatCard className="flex-1" title={t.statToFill} tone="telat" icon={Clock} value={String(fillCount)} unit={t.sessionsUnit} note={missedCount > 0 ? t.statMissed.replace('{n}', String(missedCount)) : t.statToFillNote} />
           </li>
           <li className="flex">
-            <SummaryCard
+            <StatCard
+              className="flex-1"
               title={t.statNext}
+              tone="izin"
               icon={Hourglass}
-              iconTone="izin"
               value={String(groups.next.length)}
               unit={t.sessionsUnit}
               note={groups.next[0]?.period ? t.statNextAt.replace('{time}', groups.next[0].period.startsAt.replace(':', '.')) : t.statNoNext}
             />
           </li>
           <li className="flex">
-            <SummaryCard
+            <StatCard
+              className="flex-1"
               title={t.statTotal}
+              tone="netral"
               icon={ClipboardList}
               value={String(total)}
               unit={t.sessionsUnit}
@@ -281,60 +287,58 @@ function HariIniView() {
         </ul>
       )}
       {table && groups && !empty && (
-        <div className="hidden lg:block">
-          <AllSessionsTable rows={allRows} view={view} onView={onView} />
+        <>
+          <div className="hidden lg:block">
+            <AllSessionsTable rows={allRows} view={view} onView={onView} />
+          </div>
+          <div className="lg:hidden">
+            <AllSessionsList rows={allRows} view={view} onView={onView} />
+          </div>
+        </>
+      )}
+      {!table && (
+        // The teacher's own day: what to do now on the left, what comes and what is done on the right (3 to 2). When nothing is
+        // left to do, the two lists share the width instead of leaving the left empty. 24 px between columns (W6).
+        <div className={cx('grid grid-cols-1 items-start gap-4 lg:gap-6', mainEmpty ? 'lg:grid-cols-2' : 'lg:grid-cols-[3fr_2fr]')}>
+          {!mainEmpty && (
+            <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+              {waiting.length > 0 && (
+                <SessionGroup title={t.waitingGroup}>
+                  {waiting.map((s) => (
+                    <SessionItem key={s.id} variant="waiting" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
+                  ))}
+                </SessionGroup>
+              )}
+              {hero && <SessionHero time={timeOf(hero)} title={titleOf(hero)} meta={metaOf(hero, false)} href={link(hero)} actionLabel={`${t.fill} ${titleOf(hero)}`} linkAs={Link} />}
+              {inProgress.length > 0 && (
+                <SessionGroup title={t.current}>
+                  {inProgress.map((s) => (
+                    <SessionItem key={s.id} variant="unfilled" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
+                  ))}
+                </SessionGroup>
+              )}
+              {toFill.length > 0 && (
+                <SessionGroup title={t.unfilled}>
+                  {toFill.map((s) => (
+                    <SessionItem key={s.id} variant="unfilled" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
+                  ))}
+                </SessionGroup>
+              )}
+            </div>
+          )}
+          {mainEmpty ? (
+            <>
+              {nextGroup}
+              {doneGroup}
+            </>
+          ) : (
+            <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+              {nextGroup}
+              {doneGroup}
+            </div>
+          )}
         </div>
       )}
-      <div className={`grid grid-cols-1 items-start gap-5 lg:grid-cols-[3fr_2fr] ${table ? 'lg:hidden' : ''}`}>
-      <div className="flex min-w-0 flex-col gap-5">
-      {waiting.length > 0 && (
-        <SessionGroup title={t.waitingGroup}>
-          {waiting.map((s) => (
-            <SessionItem key={s.id} variant="waiting" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
-          ))}
-        </SessionGroup>
-      )}
-      {hero && <SessionHero time={timeOf(hero)} title={titleOf(hero)} meta={metaOf(hero, false)} href={link(hero)} actionLabel={`${t.fill} ${titleOf(hero)}`} linkAs={Link} />}
-      {inProgress.length > 0 && (
-        <SessionGroup title={t.current}>
-          {inProgress.map((s) => (
-            <SessionItem key={s.id} variant="unfilled" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
-          ))}
-        </SessionGroup>
-      )}
-      {toFill.length > 0 && (
-        <SessionGroup title={t.unfilled}>
-          {toFill.map((s) => (
-            <SessionItem key={s.id} variant="unfilled" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
-          ))}
-        </SessionGroup>
-      )}
-      </div>
-      <div className="flex min-w-0 flex-col gap-5">
-      {groups && groups.next.length > 0 && (
-        <SessionGroup title={t.next}>
-          {groups.next.map((s) => (
-            <SessionItem key={s.id} variant="next" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
-          ))}
-        </SessionGroup>
-      )}
-      {groups && groups.done.length > 0 && (
-        <SessionGroup title={t.done}>
-          {groups.done.map((s) => (
-            <SessionItem
-              key={s.id}
-              variant={s.status === 'missed' ? 'missed' : s.status === 'locked' ? 'locked' : 'done'}
-              time={timeOf(s)}
-              title={titleOf(s)}
-              meta={metaOf(s, showTeacher)}
-              href={link(s)}
-              linkAs={Link}
-            />
-          ))}
-        </SessionGroup>
-      )}
-      </div>
-      </div>
     </PageMain>
   );
 }

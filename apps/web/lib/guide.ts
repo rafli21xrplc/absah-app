@@ -272,6 +272,20 @@ const STAFF: readonly StaffTopic[] = [
     'Hasil penilaian dari tempat PKL bisa diunduh.',
     'Di halaman PKL, pilih "Berjalan", "Akan datang", "Selesai", atau "Batal", dan cari siswa atau tempat PKL. Ketuk "Ubah" untuk tanggal selesai dan pembimbing industri.',
   ]),
+  t(
+    'tppk',
+    'Menangani laporan TPPK',
+    'Laporan kekerasan dan kasusnya, hanya untuk anggota tim.',
+    ['Buka "Laporan baru", lalu pilih satu laporan untuk membaca ceritanya.', 'Tulis "Ringkasan kasus", lalu ketuk "Buat kasus".', 'Catat tiap langkah penanganan di kasus itu.', 'Selesai ditangani? Pilih "Tutup kasus".'],
+    ['Setiap kali laporan dibuka, sistem mencatatnya. Jangan membagikan isinya di luar tim.'],
+  ),
+  t(
+    'tppk-tim',
+    'Mengatur tim TPPK',
+    'Siapa yang menerima dan menangani laporan kekerasan.',
+    ['Centang guru atau staf yang masuk tim, lalu ketuk "Simpan tim".', 'Pastikan tiap anggota punya nomor WhatsApp agar mendapat pemberitahuan.', 'Cetak poster kode QR dan tempel di tempat yang mudah dilihat siswa.'],
+    ['Tim perlu paling sedikit 3 orang. Admin yang bukan anggota tidak bisa membaca laporan.'],
+  ),
   t('penghubung', 'Buku penghubung', 'Pesan antara sekolah dan orang tua.', ['Ketuk "Tulis ke orang tua" dan cari siswa yang Anda ajar.', 'Tulis pesan, lalu kirim.', 'Salah kirim? Gunakan "Tarik pesan".']),
   t('ujian', 'Menyelenggarakan ujian', 'Syarat ikut ujian, ruang, dan daftar hadir.', [
     'Wakasek atau admin membuat ujian beserta syaratnya (kehadiran dan tagihan).',

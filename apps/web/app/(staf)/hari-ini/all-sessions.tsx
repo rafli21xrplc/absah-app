@@ -1,10 +1,11 @@
 'use client';
 
 import type { SessionSummary } from '@absah/contracts';
-import { Avatar, BoardSection, buttonStyles, Chip, CountList, cx, messages, Pagination, SearchBox, SegmentedControl, Table, TableBody, TableHead, TableRow, Td, Th, type ChipTone } from '@absah/ui';
+import { Avatar, BoardSection, buttonStyles, Chip, CountList, cx, messages, PageColumns, Pagination, SearchBox, SegmentedControl, SessionItem, Table, TableBody, TableHead, TableRow, Td, Th, type ChipTone, type SessionItemVariant } from '@absah/ui';
 import { CircleCheck, CircleDashed, CircleDot, Clock, Hourglass, Lock, Smartphone, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { dotted, metaOf, timeOf, titleOf } from './session-text';
 
 const t = messages.today;
 const PAGE = 10;
@@ -23,21 +24,16 @@ const STATE: Record<RowState, { label: string; tone: ChipTone; icon: LucideIcon;
   waiting: { label: t.rowWaiting, tone: 'izin', icon: Smartphone, filter: 'done' },
 };
 
-const dotted = (hhmm: string) => hhmm.replace(':', '.');
-
 export interface AllSessionsView {
   filter: Filter;
   query: string;
   page: number;
 }
 
-/**
- * "Semua sesi" on a laptop (PG2, v3 DataTable in V5): toolbar, a table with a sticky head and first column, pages of ten.
- * Filter, search and page live in the URL (the page passes them in). The state of each row comes from the page's own grouping
- * (groupToday on the server clock), never worked out again here. One row per session: the API has no per-student daily list
- * with jam masuk/pulang yet (TODO(api), docs/ui-v3-audit.md item 7).
- */
-export function AllSessionsTable({ rows, view, onView }: { rows: { session: SessionSummary; state: RowState }[]; view: AllSessionsView; onView: (patch: Partial<AllSessionsView>) => void }) {
+const FILTER_LABEL: Record<Filter, string> = { todo: t.filterTodo, next: t.filterNext, done: t.filterDone, all: t.filterAll };
+
+/** The rows a view shows, the count per filter and the current page: shared by the laptop table and the phone list. */
+function useView(rows: { session: SessionSummary; state: RowState }[], view: AllSessionsView) {
   const q = view.query.trim().toLowerCase();
   const count = (f: Filter) => (f === 'all' ? rows.length : rows.filter((r) => STATE[r.state].filter === f).length);
   const shown = useMemo(
@@ -52,6 +48,57 @@ export function AllSessionsTable({ rows, view, onView }: { rows: { session: Sess
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE));
   const page = Math.min(Math.max(1, view.page), pageCount);
   const slice = shown.slice((page - 1) * PAGE, page * PAGE);
+  return { count, shown, pageCount, page, slice };
+}
+
+/** Filter and search on ONE row (UIX-01 K4): the filter on the left, the search on the right; they wrap under each other on a phone. */
+function Toolbar({ view, onView, count }: { view: AllSessionsView; onView: (patch: Partial<AllSessionsView>) => void; count: (f: Filter) => number }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <SegmentedControl label={t.allFilter} value={view.filter} onChange={(f) => onView({ filter: f, page: 1 })} options={FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f], count: count(f) }))} />
+      <SearchBox label={t.allSearch} value={view.query} onChange={(v) => onView({ query: v, page: 1 })} className="w-full sm:w-56" />
+    </div>
+  );
+}
+
+const ITEM_VARIANT: Record<RowState, SessionItemVariant> = { now: 'unfilled', fill: 'unfilled', next: 'next', done: 'done', missed: 'missed', locked: 'locked', waiting: 'waiting' };
+
+/**
+ * "Semua sesi" on a phone (B8): the same filter, search and pages of ten as the laptop table, as cards. Before, 101 cards came
+ * down in one 11,000 px list and the filter was missing.
+ */
+export function AllSessionsList({ rows, view, onView }: { rows: { session: SessionSummary; state: RowState }[]; view: AllSessionsView; onView: (patch: Partial<AllSessionsView>) => void }) {
+  const { count, shown, pageCount, page, slice } = useView(rows, view);
+  return (
+    <BoardSection title={t.allTitle} subtitle={t.allSubtitle} count={t.allAside.replace('{n}', String(shown.length))} state="ready">
+      <Toolbar view={view} onView={onView} count={count} />
+      {shown.length === 0 ? (
+        <p className="m-0 text-isi text-tinta-muted">{t.allPhoneEmpty}</p>
+      ) : (
+        <ul aria-label={t.allTitle} className="m-0 flex list-none flex-col gap-2 p-0">
+          {slice.map(({ session: s, state }) => (
+            <SessionItem key={s.id} variant={ITEM_VARIANT[state]} time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, true)} href={`/sesi/${s.id}`} linkAs={Link} />
+          ))}
+        </ul>
+      )}
+      <Pagination page={page} pageCount={pageCount} total={shown.length} size={PAGE} onPage={(p) => onView({ page: p })} />
+    </BoardSection>
+  );
+}
+
+/**
+ * "Semua sesi" on a laptop (PG2, v3 DataTable in V5): toolbar on one row, a table with a sticky head and first column, pages of ten,
+ * every row one line of 36 px. Filter, search and page live in the URL (the page passes them in). The state of each row comes from
+ * the page's own grouping (groupToday on the server clock), never worked out again here. One row per session: the API has no
+ * per-student daily list with jam masuk/pulang yet (TODO(api), docs/ui-v3-audit.md item 7).
+ *
+ * Status and Tindakan must be in view without scrolling the table sideways, at every laptop width and with a 200-letter subject
+ * (UIX-01 V1). Two things make that so: the table has a FIXED layout (the numbers, status and action columns keep their own width, and
+ * the two text columns share what is left and cut their text with "…" and a title), and the side column stays under the table until
+ * 1536 px, because at 1440 px next to a 288 px column the table would have 773 px for seven columns.
+ */
+export function AllSessionsTable({ rows, view, onView }: { rows: { session: SessionSummary; state: RowState }[]; view: AllSessionsView; onView: (patch: Partial<AllSessionsView>) => void }) {
+  const { count, shown, pageCount, page, slice } = useView(rows, view);
 
   // Per jam ke-n: how many of its sessions are in (sent, locked, or waiting on a phone). Sessions without a period are "Harian".
   const perPeriod = useMemo(() => {
@@ -76,30 +123,41 @@ export function AllSessionsTable({ rows, view, onView }: { rows: { session: Sess
   );
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_18rem]">
-      <BoardSection
-        title={t.allTitle}
-        subtitle={t.allSubtitle}
-        count={t.allAside.replace('{n}', String(shown.length))}
-        state="ready"
-        action={<SearchBox label={t.allSearch} value={view.query} onChange={(v) => onView({ query: v, page: 1 })} className="w-64" />}
-      >
-        <SegmentedControl
-          label={t.allFilter}
-          value={view.filter}
-          onChange={(f) => onView({ filter: f, page: 1 })}
-          options={FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f], count: count(f) }))}
-        />
+    <PageColumns
+      from="2xl"
+      aside={
+        <>
+          <BoardSection title={t.perPeriodTitle} subtitle={t.perPeriodAside} state="ready">
+            <CountList label={t.perPeriodTitle} rows={perPeriod} tone="hadir" />
+          </BoardSection>
+          <BoardSection title={t.mostAbsentTitle} state={mostAbsent.length > 0 ? 'ready' : 'empty'} emptyText={t.mostAbsentNone}>
+            <CountList label={t.mostAbsentTitle} rows={mostAbsent} tone="alpa" />
+          </BoardSection>
+        </>
+      }
+    >
+      <BoardSection title={t.allTitle} subtitle={t.allSubtitle} count={t.allAside.replace('{n}', String(shown.length))} state="ready">
+        <Toolbar view={view} onView={onView} count={count} />
         {shown.length === 0 ? (
           <p className="m-0 text-isi text-tinta-muted">{t.allEmpty}</p>
         ) : (
-          <Table bare dense sticky caption={t.allTable} className="min-w-160">
+          <Table bare dense sticky caption={t.allTable} className="min-w-160 table-fixed">
+            <colgroup>
+              <col />
+              <col className="w-38" />
+              <col />
+              <col className="w-17" />
+              <col className="w-25" />
+              <col className="w-35" />
+              <col className="w-21" />
+            </colgroup>
             <TableHead>
               <TableRow>
                 <Th>{t.colClassSubject}</Th>
                 <Th>{t.colTime}</Th>
                 <Th>{t.colTeacher}</Th>
                 <Th className="text-right">{t.colPresent}</Th>
+                <Th className="text-right">{t.colAbsent}</Th>
                 <Th>{t.colStatus}</Th>
                 <Th>
                   <span className="sr-only">{t.colAction}</span>
@@ -113,23 +171,28 @@ export function AllSessionsTable({ rows, view, onView }: { rows: { session: Sess
                 const st = STATE[state];
                 return (
                   <TableRow key={s.id}>
-                    <Td className="max-w-56">
+                    <Td>
                       <span className="flex min-w-0 items-center gap-2">
-                        <Chip tone="papan" square className="min-w-12 justify-center">
+                        <Chip tone="papan" square className="min-w-12 shrink-0 justify-center">
                           {s.owner.name}
                         </Chip>
-                        <span title={subject} className="truncate text-isi-strong">
+                        <span title={s.topic ? `${subject} · ${t.topicLine.replace('{topic}', s.topic)}` : subject} className="truncate text-isi-strong">
                           {subject}
+                          {s.topic && <span className="font-normal text-tinta-muted">{` · ${t.topicLine.replace('{topic}', s.topic)}`}</span>}
                         </span>
                       </span>
                     </Td>
                     <Td className="whitespace-nowrap">
                       <span className="text-isi-strong">{s.period ? `Jam ${s.period.number}` : '–'}</span>
-                      {s.period && <span className="block text-mini text-tinta-muted">{`${dotted(s.period.startsAt)}–${dotted(s.period.endsAt)}`}</span>}
+                      {s.period && <span className="text-mini text-tinta-muted">{` · ${dotted(s.period.startsAt)}–${dotted(s.period.endsAt)}`}</span>}
                     </Td>
-                    <Td className="max-w-56">
+                    <Td>
                       <span className="flex min-w-0 items-center gap-2">
-                        {s.teacher && <Avatar name={s.teacher.name} seed={s.teacher.name} size={30} />}
+                        {s.teacher && (
+                          <span className="hidden shrink-0 xl:flex">
+                            <Avatar name={s.teacher.name} seed={s.teacher.name} size={24} />
+                          </span>
+                        )}
                         <span title={s.teacher?.name ?? t.noTeacher} className="truncate text-isi">
                           {s.teacher?.name ?? t.noTeacher}
                         </span>
@@ -138,19 +201,24 @@ export function AllSessionsTable({ rows, view, onView }: { rows: { session: Sess
                     <Td className="whitespace-nowrap text-right text-isi-strong tabular-nums">
                       {state === 'done' || state === 'locked' ? `${s.counts.students - s.counts.absent}/${s.counts.students}` : `–/${s.counts.students}`}
                     </Td>
+                    <Td className="whitespace-nowrap text-right text-isi tabular-nums">
+                      {(state === 'done' || state === 'locked') && s.counts.absent > 0 ? <span className="font-semibold">{s.counts.absent}</span> : <span className="text-tinta-muted">–</span>}
+                    </Td>
                     <Td className="whitespace-nowrap">
                       <Chip tone={st.tone} icon={st.icon}>
                         {st.label}
                       </Chip>
                     </Td>
-                    <Td className="text-right">
-                      <Link
-                        href={`/sesi/${s.id}`}
-                        aria-label={`${fillable ? t.fill : t.view} ${s.owner.name}${s.subject ? ` · ${s.subject.name}` : ''}`}
-                        className={cx(buttonStyles({ variant: fillable ? 'soft' : 'outline', size: '36' }), 'whitespace-nowrap no-underline')}
-                      >
-                        {fillable ? t.fillShort : t.view}
-                      </Link>
+                    <Td className="!py-0 text-right">
+                      <span className="flex justify-end">
+                        <Link
+                          href={`/sesi/${s.id}`}
+                          aria-label={`${fillable ? t.fill : t.view} ${s.owner.name}${s.subject ? ` · ${s.subject.name}` : ''}`}
+                          className={cx(buttonStyles({ variant: fillable ? 'soft' : 'outline', size: '36' }), 'whitespace-nowrap no-underline')}
+                        >
+                          {fillable ? t.fillShort : t.view}
+                        </Link>
+                      </span>
                     </Td>
                   </TableRow>
                 );
@@ -160,16 +228,6 @@ export function AllSessionsTable({ rows, view, onView }: { rows: { session: Sess
         )}
         <Pagination page={page} pageCount={pageCount} total={shown.length} size={PAGE} onPage={(p) => onView({ page: p })} />
       </BoardSection>
-      <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2 2xl:grid-cols-1">
-        <BoardSection title={t.perPeriodTitle} subtitle={t.perPeriodAside} state="ready">
-          <CountList label={t.perPeriodTitle} rows={perPeriod} tone="hadir" />
-        </BoardSection>
-        <BoardSection title={t.mostAbsentTitle} state={mostAbsent.length > 0 ? 'ready' : 'empty'} emptyText={t.mostAbsentNone}>
-          <CountList label={t.mostAbsentTitle} rows={mostAbsent} tone="alpa" />
-        </BoardSection>
-      </div>
-    </div>
+    </PageColumns>
   );
 }
-
-const FILTER_LABEL: Record<Filter, string> = { todo: t.filterTodo, next: t.filterNext, done: t.filterDone, all: t.filterAll };

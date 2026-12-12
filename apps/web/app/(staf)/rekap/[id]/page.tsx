@@ -1,7 +1,7 @@
 'use client';
 
 import { ClassRecapDetail, ClassRecapList } from '@absah/contracts';
-import { Avatar, Banner, Chip, DataHeader, EmptyState, Input, LoadingState, PageMain, SegmentedControl, Table, TableBody, TableHead, TableRow, Td, Th, buttonStyles, cx } from '@absah/ui';
+import { Avatar, Banner, Chip, DataHeader, EmptyState, Input, LoadingState, PageMain, PROSE_WIDTH, SegmentedControl, Table, TableBody, TableHead, TableRow, Td, Th, buttonStyles, cx } from '@absah/ui';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, use, useState } from 'react';
@@ -183,7 +183,7 @@ function RekapRombel({ id }: { id: string }) {
                   </tfoot>
                 </Table>
               )}
-              <p className="m-0 text-small text-tinta-muted">Angka dalam hari sekolah. Kehadiran = hadir + terlambat dibagi semua hari tercatat.</p>
+              <p className={cx('m-0 text-small text-tinta-muted', PROSE_WIDTH)}>Angka dalam hari sekolah. Kehadiran = hadir + terlambat dibagi semua hari tercatat.</p>
             </section>
           )}
         </>

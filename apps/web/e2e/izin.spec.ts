@@ -36,6 +36,7 @@ test('Izin dari wali kelas mengisi sesi; dibatalkan, siswa kembali bisa dipilih'
   await page.getByRole('button', { name: 'Semua' }).click();
   const card = page.getByRole('row', { name: 'Izin ADITYA PRATAMA' });
   await card.getByRole('button', { name: 'Batalkan izin' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, batalkan izin' }).click();
   await expect(card).toContainText('Dibatalkan');
 
   // The worker processes leave.cancelled; the student is a normal choice again.

@@ -29,12 +29,14 @@ import {
   ScrollText,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Star,
   Stethoscope,
   UserCheck,
   UserRound,
+  UserRoundCheck,
   UserRoundCog,
   Users,
   UsersRound,
@@ -63,17 +65,20 @@ import { UKS_STAFF } from './uks';
 import { VISITOR_VIEWERS } from './visitors';
 
 /**
- * What decides whether a menu entry shows: the user's roles in the active school and the school's capabilities.
- * Never the school level: a level only matters through the capabilities it switches on (CLAUDE.md rule 1).
+ * What decides whether a menu entry shows: the user's roles in the active school, the school's capabilities, and whether the
+ * user is on its TPPK team. Never the school level: a level only matters through the capabilities it switches on (CLAUDE.md rule 1).
  */
 export interface MenuContext {
   hasRole: (...roles: Role[]) => boolean;
   isAdmin: boolean;
   cap: <K extends CapabilityKey>(key: K) => CapabilityValues[K] | undefined;
+  /** On the active school's TPPK team. Membership is not a role: only GET /tppk/members knows it (lib/staff-menu.tsx). */
+  tppkMember: boolean;
 }
 
-export function menuContext(roles: readonly Role[], capabilities: Partial<CapabilityValues>): MenuContext {
+export function menuContext(roles: readonly Role[], capabilities: Partial<CapabilityValues>, { tppkMember = false }: { tppkMember?: boolean } = {}): MenuContext {
   return {
+    tppkMember,
     hasRole: (...wanted) => wanted.some((r) => roles.includes(r)),
     isAdmin: roles.includes('admin'),
     cap: (key) => capabilities[key],
@@ -104,8 +109,10 @@ const perPeriod = (ctx: MenuContext) => ctx.cap('attendance.mode') === 'per_peri
  * apart. Order and groups follow the Main board (a titled DATA SEKOLAH and LAPORAN, Pengaturan last); features the board does
  * not draw yet sit in their own groups so nothing the app can do becomes unreachable.
  *
- * Not here on purpose: Mata pelajaran, Guru dan staf and Tahun ajaran (no page yet, they come with U6c and U6e: a link to
- * nothing is worse than no link) and TPPK (access is membership of the team, which only the API knows: it stays a home card).
+ * Not here on purpose: Tahun ajaran (no page yet, it comes with U6e: a link to nothing is worse than no link).
+ *
+ * TPPK has two entries (UIX-01 11a): the reports and cases for members of the team only (not even the admin or kepsek otherwise),
+ * and the team itself for the admin, who must be able to set it up whatever its size. No counts or badges on either.
  */
 export const STAFF_MENU: readonly MenuGroup[] = [
   {
@@ -163,6 +170,8 @@ export const STAFF_MENU: readonly MenuGroup[] = [
       { key: 'tindak-lanjut', label: 'Tindak lanjut', href: '/tindak-lanjut', icon: ClipboardCheck, visible: (c) => c.hasRole(...FOLLOWUP_READERS) && on(c, 'student.points') },
       { key: 'peringatan-dini', label: 'Siswa perlu perhatian', href: '/peringatan-dini', icon: CircleAlert, visible: (c) => c.hasRole(...EARLY_WARNING_READERS) && on(c, 'student.early_warning') },
       { key: 'bk', label: 'Catatan BK', href: '/bk', icon: ShieldAlert, visible: (c) => c.hasRole(...BK_READERS) && on(c, 'student.counseling') },
+      { key: 'tppk', label: 'TPPK: laporan dan kasus', href: '/tppk', icon: ShieldCheck, visible: (c) => c.tppkMember && on(c, 'student.tppk') },
+      { key: 'tppk-tim', label: 'Tim TPPK', href: '/tppk/tim', icon: UserRoundCheck, visible: (c) => c.isAdmin && on(c, 'student.tppk') },
       { key: 'uks', label: 'UKS', href: '/uks', icon: Stethoscope, visible: (c) => c.hasRole(...UKS_STAFF) && on(c, 'student.uks') },
       { key: 'hafalan', label: 'Setoran hafalan', href: '/hafalan', icon: BookOpenCheck, visible: (c) => c.hasRole(...MEMORIZATION_WRITERS) && on(c, 'religious.memorization') },
       { key: 'tamu', label: 'Buku tamu', href: '/tamu', icon: ClipboardList, visible: (c) => c.hasRole(...VISITOR_VIEWERS) && on(c, 'gate.enabled') && on(c, 'gate.visitors') },

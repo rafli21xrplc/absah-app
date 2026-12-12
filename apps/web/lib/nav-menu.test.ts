@@ -106,6 +106,50 @@ describe('staff menu by capability, never by level', () => {
   });
 });
 
+describe('TPPK in the menu (UIX-01 11a)', () => {
+  const caps = { ...presetCapabilities('smp', false), 'student.tppk': true } as ReturnType<typeof presetCapabilities>;
+  const off = { ...caps, 'student.tppk': false } as typeof caps;
+  const tppk = (roles: Role[], tppkMember: boolean, c = caps) =>
+    visibleMenu(menuContext(roles, c, { tppkMember }))
+      .flatMap((g) => g.items)
+      .filter((i) => i.href.startsWith('/tppk'))
+      .map((i) => [i.label, i.href]);
+  const reports = ['TPPK: laporan dan kasus', '/tppk'];
+  const team = ['Tim TPPK', '/tppk/tim'];
+
+  it('a member of the team gets the reports and cases, whatever their role', () => {
+    for (const role of ['guru', 'wali_kelas', 'kepsek', 'guru_bk'] as Role[]) expect(tppk([role], true), role).toEqual([reports]);
+  });
+
+  it('an admin who is not a member sets up the team but cannot open the reports', () => {
+    expect(tppk(['admin'], false)).toEqual([team]);
+  });
+
+  it('an admin who is also a member has both', () => {
+    expect(tppk(['admin'], true)).toEqual([reports, team]);
+  });
+
+  it('everyone else sees nothing, kepsek included', () => {
+    for (const role of ['guru', 'wali_kelas', 'kepsek', 'wakasek', 'operator', 'guru_bk'] as Role[]) expect(tppk([role], false), role).toEqual([]);
+  });
+
+  it('is gone for everyone when the school has no TPPK', () => {
+    expect(tppk(['admin'], true, off)).toEqual([]);
+    expect(tppk(['guru'], true, off)).toEqual([]);
+  });
+
+  it('is not a member until the API has said so', () => {
+    expect(menuContext(['guru'], caps).tppkMember).toBe(false);
+  });
+
+  it('sits under KESISWAAN, and the team page marks its own entry, not the reports', () => {
+    const groups = visibleMenu(menuContext(['admin'], caps, { tppkMember: true }));
+    expect(groups.find((g) => g.items.some((i) => i.key === 'tppk'))?.title).toBe('KESISWAAN');
+    expect(currentItemKey(groups, '/tppk/tim')).toBe('tppk-tim');
+    expect(currentItemKey(groups, '/tppk/kasus/abc')).toBe('tppk');
+  });
+});
+
 describe('menu shape', () => {
   const all = STAFF_MENU.flatMap((g) => g.items);
 
