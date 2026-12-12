@@ -44,7 +44,8 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - Colors only through tokens in @absah/ui/tokens.css (light + dark).
 
 ## UI v3 (V0–V6, docs/ui-v3-audit.md, design/reference/*-v3.png)
-- Staff pages on a laptop use `PageMain width="full"` (max 1440 px), `PageHeader` (title, `DateSwitcher`, "Diperbarui", actions) or `DataHeader` on data pages, and cards from `@absah/ui`: `BoardSection` (title, subtitle, count badge), `StatGroupCard`, `HeroRingCard`, `SummaryCard`, `TrendBarChart`, `ListCardRow`. Card radius `rounded-kartu`, tile `rounded-ubin`, control `rounded-kontrol`; surface `bg-latar-app`, tiles `bg-ubin`, lines `border-hairline`.
+- Staff pages on a laptop use `PageMain width="full"` (no maximum width from 1024 px), `PageHeader` (title, `DateSwitcher`, "Diperbarui", actions) or `DataHeader` on data pages, and cards from `@absah/ui`: `BoardSection` (title, subtitle, count badge), `StatGroupCard`, `HeroRingCard`, `SummaryCard`, `TrendBarChart`, `ListCardRow`. Card radius `rounded-kartu`, tile `rounded-ubin`, control `rounded-kontrol`; surface `bg-latar-app`, tiles `bg-ubin`, lines `border-hairline`.
+- Spacing (UIX-01 W1, W2): `PageMain` keeps 16 px between blocks below 1024 px and 24 px from 1024 px; `PageSection` (titled part) adds 8 px on top, so 24 / 32. The shared cards (Card, StatCard, SummaryCard, DataCard, BoardSection, StatGroupCard) take their shell from components/card-shell.ts (radius 20, padding 16 then 20 px, shadow-kartu); a page does not restate radius or padding on them. `PageColumns` = main + 288 px side column from 1280 px (`from="2xl"`: 1536 px, used by /izin and "Semua sesi"). Some older pages still set their own `gap-4` grids inside PageMain. Long helper text uses `PROSE_WIDTH` (70ch).
 - Every number has a denominator or comparison ("130 dari 308 sesi", "+2,1 poin"). People get an `Avatar` (seed = a stable ID), rombel a square `Chip tone="papan"`, status a `Chip` with icon or `StatusChip` (never colour alone). Row actions are `soft`/`outline` buttons at size 36/40; the page keeps one primary.
 - Long lists: `Table sticky` (head and first column stay), `Pagination` ("Menampilkan a–b dari n"), and filter/search/page in the URL via `lib/url-state.ts` (`useUrlState`, page wrapped in `<Suspense>`).
 - A board block whose data the API does not send stays out of the page (no fixture, no dead button). Its component lives in `@absah/ui` with a story, and the need is listed as TODO(api) in docs/ui-v3-audit.md.
@@ -164,7 +165,7 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - Never show or log full phone numbers; the API already masks them.
 
 ## MBG page (apps/web/app/(staf)/mbg, RKP-08)
-- Home card "MBG hari ini" (MbgCard) and /mbg for MBG_READERS (admin, operator, kepsek, wakasek;
+- Menu entry and /mbg (the staff home has no MBG card, UIX-01) for MBG_READERS (admin, operator, kepsek, wakasek;
   lib/mbg.ts) when mbg.enabled. GET /mbg/daily: pending = live numbers until the cutoff, counted =
   what the PIC received (rows marked "dikoreksi" after a correction), not_school_day.
 - "Prakiraan porsi (H-3)" (mbg/forecast.tsx, RKP-09): GET /mbg/forecast?date (default today + 3):
@@ -344,8 +345,9 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   credentials 'omit', so not even the session cookie travels. The tracking code is shown once
   (formatCode: XXXXX-XXXXX) and kept nowhere in the browser; the story is cleared after sending.
 - /lapor/lacak: GET /tppk/reports/track/{code} (status only: STATUS_LABELS). 429 has its own message.
-- Staff side (app/(staf)/tppk): TppkCards on home (behind student.tppk) fetch GET /tppk/members and
-  show "TPPK: laporan dan kasus" to members and "Tim TPPK" (with the below-3 warning) to the admin.
+- Staff side (app/(staf)/tppk), behind student.tppk: the menu entry "TPPK: laporan dan kasus" is for team members (lib/staff-menu.tsx
+  asks GET /tppk/members) and "Tim TPPK" for the admin; the home page only shows the team-below-3 row to the admin and never calls
+  /tppk/reports (ADR 0001 in the parent docs folder: every read is audited).
   /tppk board (new reports = status diterima, open and closed cases), /tppk/laporan/[id] (story,
   reporter or "Anonim", Buat kasus), /tppk/kasus/[id] (events, langkah/catatan, close with confirm,
   reopen; one Idempotency-Key per write until it went through). /tppk/tim: admin picks active staff
@@ -947,7 +949,7 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
 
 - Komponen `packages/ui` bertahap diganti dengan sumber shadcn/ui (registry `new-york-v4`, diambil dengan `pnpm dlx shadcn@latest view <nama>`), TETAPI warna, radius, dan ukuran dipetakan ke token Absah: `bg-popover` = `kapur-raised`, `border` = `garis`, `bg-accent` = `papan-soft`, radius `lg`, baris 44 px. Jangan menjalankan `shadcn add` langsung: ia menulis kelas tema bawaan (`bg-popover`, `text-muted-foreground`, `animate-in`) yang tidak ada di sini. `cx` menggantikan `cn` (tailwind-merge tidak mengenal ukuran teks token).
 - Sudah: `Popover`, `Command` (cmdk), dan `Select`. Popover dan Command SENGAJA tidak diekspor dari barrel `@absah/ui`: barrel tidak ter-tree-shake, dan keduanya (Radix popover, cmdk, floating-ui, sekitar 35 kB) akan masuk muatan pertama semua halaman. `Select` memuatnya lazy (`select-popover.tsx`) hanya di layar lebar, setelah mount; impor dari berkas komponen bila perlu. `Select` punya props dan anak `<option>` yang sama dengan `<select>`, jadi halaman tidak berubah. Mulai 1024 px ia tampil sebagai popover (pencarian bila 8 pilihan atau lebih); di bawahnya tetap pilihan bawaan peramban (paling mudah di HP Android murah). `<select>` asli tetap ada di halaman (tersembunyi) sebagai pembawa `name`, `required`, dan event `change`, jadi `onChange` menerima event sungguhan. Anak `<option>` yang tidak bisa dibaca (komponen yang merender option) jatuh ke `<select>` bawaan.
-- Popover muncul tanpa animasi: dropdown bukan salah satu dari 12 gerak papan Motion-UI. Bayangan lembut dari `.popover-surface` di `base.css` (tidak ada token bayangan).
+- Popover muncul tanpa animasi: dropdown bukan salah satu dari 12 gerak papan Motion-UI. Bayangan lembut dari `.popover-surface` di `base.css` (popover belum punya token sendiri; token bayangan yang ada: `shadow-kartu`, `shadow-hero`, `shadow-aksi`).
 - E2E memilih lewat `choose(locator, opsi)` di `e2e/helpers.ts` (bekerja untuk `<select>` dan popover); jangan memanggil `selectOption` langsung. `popover.spec.ts` mengklik popover sungguhan.
 - Kolom teks tetap `<input>` biasa (keputusan: popover di atas kolom ketik mengganggu keyboard HP).
 
@@ -972,7 +974,7 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
 
 - Palet: lihat "Tata letak CMS (CMS1)". Versi 3 (hijau terang `#0B7A52`) sudah digantikan palet CMS di versi 4.
 - Warna HANYA lewat token. Ganti warna merek = ubah `tokens.json` lalu `pnpm tokens:build`; tes e2e dan kode tidak boleh menulis hex (`e2e/tema.spec.ts` membacanya dari `@absah/ui/tokens`).
-- Tata letak: laptop punya strip atas (`AppShell header`) berisi kolom Cari; HP punya tombol Cari di bilah atas. `PageMain` memberi jarak 16, 24, lalu 32 px menurut lebar layar dan jarak antarblok 20 px. Kartu `BoardSection` berjudul `text-body-strong`; keadaan kosongnya `EmptyState bare` (tulisan saja, tanpa kotak di dalam kotak). Angka besar papan memakai `text-angka`.
+- Tata letak: laptop punya strip atas (`AppShell header`) berisi kolom Cari; HP punya tombol Cari di bilah atas. `PageMain` memberi tepi 16, 24, lalu 32 px menurut lebar layar dan jarak antarblok 16 px (HP) atau 24 px (mulai 1024 px). Kartu `BoardSection` berjudul `text-body-strong`; keadaan kosongnya `EmptyState bare` (tulisan saja, tanpa kotak di dalam kotak). Angka besar papan memakai `text-angka`.
 - Pencarian Ctrl+K (Cmd+K di Mac): `CommandPalette` (cmdk dalam dialog Radix) dimuat lazy saat pertama dibuka, dan `SearchTrigger` mulai mengunduhnya saat disorot. Isinya: Halaman (persis menu yang boleh dilihat orang itu + tautan akun), Tindakan (Tampilan terang, gelap, sistem; Keluar), Pindah sekolah, dan Siswa (hanya bila boleh membaca siswa; dua huruf atau lebih, jeda 250 ms, enam hasil lewat `GET /students?q=`, dibuka sebagai `/siswa?q=nama`). Kelompok dari server memakai `remote` supaya tidak disaring ulang. Palet tanpa animasi masuk (bukan satu dari 12 gerak Motion-UI).
 - Tambah isi palet = tambah `CommandAction` di `paletteGroups` (`staff-shell.tsx`); jangan menulis palet kedua.
 
@@ -998,13 +1000,15 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
 
 ### Halaman CMS bergaya kartu (PG1, ringkas PG2)
 
-- Dasbor sekolah, Presensi kelas, Izin siswa, dan Kegiatan memakai satu pola dari `packages/ui/src/features/dashboard/dashboard-parts.tsx`: baris `StatCard` ringkas (chip ikon + judul, angka, meter tipis opsional, satu baris rincian; sekitar 120 px, lima muat sebaris), lalu `DataCard` (judul kiri; `SearchBox`, filter `Select`, `SegmentedControl` dengan `count` di kanan) berisi `Table bare` atau grid kartu, dan `Pagination` (`usePaged`) di kaki.
+- Dasbor sekolah, Presensi kelas, Izin siswa, dan Kegiatan memakai satu pola dari `packages/ui/src/features/dashboard/dashboard-parts.tsx`: baris `StatCard` ringkas (chip ikon 24 px + judul, angka, meter tipis opsional, satu baris rincian dengan `title`; sekitar 120 px, lima muat sebaris; memuat = `StatCardSkeleton`), lalu `DataCard` (judul kiri; `SearchBox`, filter `Select`, `SegmentedControl` dengan `count` di kanan) berisi `Table bare` atau grid kartu, dan `Pagination` (`usePaged`) di kaki.
 - Dasbor (v3, V4; atas ke bawah, urutan board Hari-ini-v3): `PageHeader` | `HeroRingCard` (rate API, persen bagian dari `days`, sparkline dari `trend`) + `StatGroupCard` Masuk sekolah (H, T, tercatat; rombel telat terbanyak) + `StatGroupCard` Tidak hadir (I, S, A; rombel alpa terbanyak) | tren 14 hari (`TrendBarChart`, disembunyikan bila belum ada 2 hari rekap) + rombel terendah | sesi belum diisi + izin menunggu (kiri) dan MBG, perlu perhatian, guru belum mengisi (kanan). Blok tanpa data API (delta per status, histogram, pulang awal, per tingkat, aktivitas, target, Ingatkan) tidak tampil: daftar TODO(api) di `docs/ui-v3-audit.md`.
 - Angka di kartu hanya dari API atau hitungan atas daftar yang sudah dimuat (jumlah per status, per guru, persen bagian H/T/I/S/A dari `days`). Klien tidak menghitung rekap.
 - Presensi kelas: HP dan "Sesi saya" tetap kartu (satu keputusan). "Semua sesi" di laptop = `AllSessionsTable` (`hari-ini/all-sessions.tsx`) dengan filter Perlu diisi / Belum mulai / Selesai / Semua; status baris dari `groupToday`.
 - Izin: dimuat sekali `status=all`; status (dengan jumlah), jenis, waktu (hari ini / akan datang / lewat), dan cari menyaring di klien. Pembukaan: Menunggu bila ada yang menunggu, selain itu Semua.
 - Kegiatan: chip hari Sen–Min per kartu, penanda "Hari ini" (`meetsOn`), filter Aktif/Tidak aktif/Semua; subjudul dan teks kosong mengikuti `ACTIVITY_OVERSEERS`, bukan hanya pengelola.
-- PG3 (padat): di laptop setiap halaman = KPI, lalu grid `lg:grid-cols-[minmax(0,1fr)_18rem]`: tabel/grid utama kiri, kolom samping 288 px berisi ringkasan `CountList` (Dasbor: Perlu tindakan, rombel terendah, guru belum mengisi; Presensi: progres per jam, tidak hadir terbanyak; Izin: siswa izin hari ini, izin per rombel; Kegiatan: jadwal pekan ini, peserta terbanyak). Di HP kolom samping ikut menumpuk; di Dasbor "Perlu tindakan" naik ke atas (`order-first`). Tabel CMS memakai `Table dense` (baris `py-2`, kepala kolom tidak membungkus); tombol aksi di tabel berlabel pendek dengan `aria-label` lengkap ("Setujui izin {nama}").
+- PG3 (padat): di laptop setiap halaman = KPI, lalu tabel/grid utama dengan kolom samping 288 px (`PageColumns`; Izin dan "Semua sesi" baru berdampingan mulai 1536 px, Kegiatan masih grid `lg`, Dasbor grid sendiri) berisi ringkasan `CountList` (Dasbor: Perlu tindakan, rombel terendah, guru belum mengisi; Presensi: progres per jam, tidak hadir terbanyak; Izin: siswa izin hari ini, izin per rombel; Kegiatan: jadwal pekan ini, peserta terbanyak). Di HP kolom samping ikut menumpuk; di Dasbor "Perlu tindakan" naik ke atas (`order-first`). Tabel CMS memakai `Table dense` (baris 36 px: sel minimal 36 px dengan padding 4 px, kepala kolom tidak membungkus); tombol aksi di tabel berlabel pendek dengan `aria-label` berisi nama. Aksi baris memakai `RowActions` (36 px di laptop, 44 di HP).
+- Izin (UIX-01): tabel mulai 1280 px, di bawahnya kartu. Kolom Tindakan paling banyak 2 tombol (`leaveActionKeys`); lampiran dibuka lewat ikon klip di kolom Alasan. Tolak dan Batalkan izin lewat `DecisionDialog` (catatan Tolak opsional, maks 300).
+- Beranda staf (UIX-01): "Perlu tindakan" (beranda/needs-action.tsx), maksimal 6 "Pintasan", dan di bawah 1024 px "Semua halaman". Tidak ada lagi kartu tautan per fitur: "Home card" di bagian lain dokumen ini berarti entri menu.
 - `Table` membungkus tabel dengan `relative overflow-x-auto`: tanpa `relative`, teks `sr-only` (absolute) di dalam sel lolos dari kotak gulir dan melebarkan halaman HP. `SegmentedControl` menggulir ke samping bila tidak muat.
 
 ### Selesai berarti
