@@ -91,6 +91,12 @@ input[type='radio'] {
 .card-surface {
   box-shadow: var(--shadow-kartu);
 }
+/* The same shadow from 1024 px only: the session screen is one full-width column on a phone and separate cards on a laptop. */
+@media (min-width: 1024px) {
+  .lg-card-surface {
+    box-shadow: var(--shadow-kartu);
+  }
+}
 
 /* Sign-in (MA1): white that is not flat. The form side has a faint green sheen from the top; the panel beside it is a dot grid
    with a soft green glow behind the diagram. Background only, never behind text that needs the contrast. */

@@ -2,6 +2,7 @@ import { CircleAlert, Info, TriangleAlert, WifiOff, type LucideIcon } from 'luci
 import type { ReactNode } from 'react';
 import { messages } from '../../messages/id';
 import { cx } from '../cx';
+import { PROSE_WIDTH } from './card-shell';
 
 export type BannerKind = 'info' | 'warning' | 'offline' | 'error';
 
@@ -33,7 +34,7 @@ export function Banner({ kind = 'info', title, children, icon, action, className
   return (
     <div role={k.role} className={cx('motion-banner-in flex items-start gap-3 rounded-md border px-4 py-3 text-body text-tinta', k.box, className)}>
       <Icon aria-hidden strokeWidth={1.75} className={cx('mt-px size-5 shrink-0', k.title)} />
-      <p className="m-0 min-w-0 flex-1">
+      <p className={cx('m-0 min-w-0 flex-1', PROSE_WIDTH)}>
         <b className={cx('font-bold', k.title)}>{title ?? messages.banner[kind]}.</b> {children}
       </p>
       {action && <div className="shrink-0">{action}</div>}

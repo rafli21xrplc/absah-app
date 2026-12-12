@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ElementType, ReactNode } from 'react';
 import { messages } from '../../../messages/id';
 import { cx } from '../../cx';
+import { CARD_SHELL } from '../../components/card-shell';
 import { DeltaPill, type DeltaPillProps } from '../../components/delta-pill';
 import type { StackTone } from '../../components/stack-bar';
 
@@ -74,7 +75,7 @@ export interface StatGroupCardProps {
 export function StatGroupCard({ title, icon, iconTone = 'papan', aside, stats, bar, footer, footerEnd, children, className }: StatGroupCardProps) {
   const id = `stat-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
-    <section aria-labelledby={id} className={cx('card-surface box-border flex min-w-0 flex-col gap-4 rounded-kartu border border-transparent bg-kapur-raised p-5', className)}>
+    <section aria-labelledby={id} className={cx(CARD_SHELL, 'flex flex-col gap-4', className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
           <IconChip icon={icon} tone={iconTone} />
@@ -140,7 +141,7 @@ export function HeroRingCard({ title, badge, rate, value, lines, spark, sparkLab
   const pct = percentText(clamped);
   const id = `hero-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
-    <section aria-labelledby={id} className="box-border flex min-w-0 flex-col gap-4 rounded-kartu bg-papan-hero p-5 text-on-papan-hero shadow-hero">
+    <section aria-labelledby={id} className="box-border flex min-w-0 flex-col gap-4 rounded-kartu bg-papan-hero p-4 text-on-papan-hero shadow-hero lg:p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 id={id} className="m-0 text-judul-kartu">
           {title}
@@ -464,7 +465,7 @@ export interface SummaryCardProps {
 /** v3 summary card (Presensi kelas): icon + title, 30 px number with its unit, optional bar, one line of context. */
 export function SummaryCard({ title, icon, iconTone = 'papan', value, unit, badge, bar, note }: SummaryCardProps) {
   return (
-    <div className="card-surface box-border flex h-full w-full min-w-0 flex-col gap-3 rounded-kartu border border-transparent bg-kapur-raised p-5">
+    <div className={cx(CARD_SHELL, 'flex h-full w-full flex-col gap-3')}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
           <IconChip icon={icon} tone={iconTone} />

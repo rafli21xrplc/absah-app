@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, Search, type LucideIcon } from 'lucide-react
 import { useMemo, useState, type ReactNode } from 'react';
 import { messages } from '../../../messages/id';
 import { cx } from '../../cx';
+import { CARD_SHELL } from '../../components/card-shell';
+import { Skeleton } from '../../components/skeleton';
 
 /**
  * Building blocks of the CMS pages after PG1 (dashboard, presensi, izin, kegiatan), after the user's reference: a stat card with a
@@ -60,14 +62,14 @@ export interface StatCardProps {
 
 /**
  * A compact number card (PG2): icon chip and title on one line, the number with its unit, an optional thin meter, then one line of
- * split or note. About 120 px high, so five fit in a row on a laptop.
+ * split or note. UIX-01 K3: about 120 px high on a laptop with the 20 px shell (24 px chip, 28 px number line), so five fit in a row.
  */
 export function StatCard({ title, tone, icon: Icon, value, unit, delta, parts, note, meter, className }: StatCardProps) {
   return (
-    <section aria-label={title} className={cx('card-surface flex min-w-0 flex-col gap-2 rounded-lg border border-garis bg-kapur-raised p-4 text-tinta', className)}>
+    <section aria-label={title} className={cx(CARD_SHELL, 'flex flex-col gap-1', className)}>
       <header className="flex items-center gap-2">
         {Icon && (
-          <span aria-hidden className={cx('inline-flex size-8 shrink-0 items-center justify-center rounded-md', BAND[tone])}>
+          <span aria-hidden className={cx('inline-flex size-6 shrink-0 items-center justify-center rounded-sm', BAND[tone])}>
             <Icon strokeWidth={1.75} className="size-4" />
           </span>
         )}
@@ -79,12 +81,13 @@ export function StatCard({ title, tone, icon: Icon, value, unit, delta, parts, n
           </span>
         )}
       </header>
-      <p className="m-0 flex items-baseline gap-2">
-        <span className="text-h1 tabular-nums">{value}</span>
+      {/* A div, not a p: a paragraph that is only one big bold number is read as a fake heading (axe p-as-heading). */}
+      <div className="m-0 flex items-baseline gap-2">
+        <span className="text-h1 leading-7 tabular-nums">{value}</span>
         {unit && <span className="text-small text-tinta-muted">{unit}</span>}
-      </p>
+      </div>
       {meter !== undefined && (
-        <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-kapur">
+        <span aria-hidden className="my-1 block h-2 overflow-hidden rounded-full bg-kapur">
           <span className={cx('block h-full rounded-full', FILL[tone])} style={{ width: `${meter === null ? 0 : Math.round(Math.max(0, Math.min(1, meter)) * 100)}%` }} />
         </span>
       )}
@@ -101,8 +104,31 @@ export function StatCard({ title, tone, icon: Icon, value, unit, delta, parts, n
           ))}
         </dl>
       )}
-      {note && <p className="m-0 mt-auto truncate text-small text-tinta-muted">{note}</p>}
+      {/* A note that does not fit is cut with "…": the title carries the whole sentence (UIX-01 K6). */}
+      {note && (
+        <p {...(typeof note === 'string' ? { title: note } : {})} className="m-0 mt-auto truncate text-small text-tinta-muted">
+          {note}
+        </p>
+      )}
     </section>
+  );
+}
+
+/** The "memuat" state of a StatCard: the same shell and about the same height, so nothing moves when the numbers arrive (UIX-01 S4). */
+export function StatCardSkeleton({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cx(CARD_SHELL, 'flex flex-col gap-1', className)}>
+      <div className="flex h-6 items-center gap-2">
+        <Skeleton className="size-6 rounded-sm" />
+        <Skeleton className="w-24" />
+      </div>
+      <div className="flex h-7 items-center">
+        <Skeleton className="h-5 w-16" />
+      </div>
+      <div className="flex h-5 items-center">
+        <Skeleton className="w-32" />
+      </div>
+    </div>
   );
 }
 
@@ -263,13 +289,13 @@ export interface DataCardProps {
 /** A white card with a header row (title left, search/filter right), the content, and an optional footer (pagination). */
 export function DataCard({ title, aside, toolbar, footer, children, className }: DataCardProps) {
   return (
-    <section aria-label={title} className={cx('card-surface flex min-w-0 flex-col gap-3 rounded-lg border border-garis bg-kapur-raised p-4 text-tinta', className)}>
+    <section aria-label={title} className={cx(CARD_SHELL, 'flex flex-col gap-3', className)}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           <h2 className="m-0 text-body-strong">{title}</h2>
           {aside && <span className="text-small text-tinta-muted">{aside}</span>}
         </div>
-        {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
+        {toolbar && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{toolbar}</div>}
       </header>
       {children}
       {footer}

@@ -4,6 +4,7 @@ import { messages } from '../../messages/id';
 import { Button } from './button';
 import { cx } from '../cx';
 import { buttonStyles } from './button-styles';
+import { CARD_SHELL } from './card-shell';
 import { EmptyState } from './empty-state';
 import { ErrorState } from './error-state';
 import { Skeleton, SkeletonRows } from './skeleton';
@@ -109,11 +110,13 @@ export function WorkspaceLabel({ name, detail }: { name: string; detail?: string
 /**
  * A page's own main landmark and its column: padding and spacing live here so a page holds no free styling.
  * V10: from 1024 px every width fills the whole space next to the side menu (no cap), so a wide screen never shows empty
- * bands. Below that `md` stays a readable phone column; `full` (v3 boards) keeps 16 px between cards.
+ * bands. Below that `md` stays a readable phone column.
+ * UIX-01 W1: 16 px between blocks on a phone, 24 px from 1024 px (every width); a titled part of the page (PageSection) adds 8 px
+ * on top of that, so parts are 32 px apart.
  */
 export function PageMain({ children, width = 'md' }: { children: ReactNode; width?: 'md' | 'lg' | 'xl' | 'full' }) {
-  if (width === 'full') return <main className="box-border flex w-full flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:px-8 lg:pt-2">{children}</main>;
-  return <main className={cx('mx-auto box-border flex w-full flex-col gap-5 px-4 py-6 sm:px-6 lg:max-w-none lg:px-8 lg:pb-8 lg:pt-2', width === 'md' ? 'max-w-xl' : 'max-w-5xl')}>{children}</main>;
+  if (width === 'full') return <main className="box-border flex w-full flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-8 lg:pt-2">{children}</main>;
+  return <main className={cx('mx-auto box-border flex w-full flex-col gap-4 px-4 py-6 sm:px-6 lg:max-w-none lg:gap-6 lg:px-8 lg:pb-8 lg:pt-2', width === 'md' ? 'max-w-xl' : 'max-w-5xl')}>{children}</main>;
 }
 
 /** The portal: one simple column, at most 480 px wide on a laptop. */
@@ -131,15 +134,15 @@ function StateFrame({ children }: { children: ReactNode }) {
 export function LoadingPage() {
   // V11: shaped like the page that is coming (title, summary cards, a list) and as wide as it, so nothing jumps when it arrives.
   return (
-    <main className="box-border flex w-full flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:px-8 lg:pt-2">
+    <main className="box-border flex w-full flex-col gap-4 px-4 pb-8 pt-4 sm:px-6 lg:gap-6 lg:px-8 lg:pt-2">
       <h1 className="sr-only">{messages.skeleton.label}</h1>
       <div aria-hidden className="flex flex-col gap-2 py-2">
         <Skeleton className="h-6 w-56" />
         <Skeleton className="w-80 max-w-full" />
       </div>
-      <div aria-hidden className="hidden grid-cols-2 gap-4 lg:grid xl:grid-cols-4">
+      <div aria-hidden className="hidden grid-cols-2 gap-6 lg:grid xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-lg border border-garis bg-kapur-raised p-4">
+          <div key={i} className={cx(CARD_SHELL, 'flex flex-col gap-3')}>
             <Skeleton className="w-24" />
             <Skeleton className="h-7 w-16" />
             <Skeleton className="w-32" />

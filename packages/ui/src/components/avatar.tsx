@@ -19,9 +19,11 @@ export function tintClasses(seed: string): string {
   return calm[hash(seed) % calm.length] as string;
 }
 
-export type AvatarSize = 30 | 36 | 38 | 40;
+export type AvatarSize = 24 | 30 | 36 | 38 | 40;
 
 const SIZE: Record<AvatarSize, string> = {
+  // 24: inside a 36 px table row (UIX-01 K1).
+  24: 'size-6 text-sumbu',
   30: 'size-[30px] text-mini',
   36: 'size-9 text-mini',
   38: 'size-[38px] text-small',

@@ -14,6 +14,13 @@ describe('dashboard parts', () => {
     expect(pageList(11, 11)).toEqual([1, null, 10, 11]);
   });
 
+  it('a StatCard note that may be cut with "…" carries the whole sentence in its title', () => {
+    render(<StatCard title="Kehadiran" tone="papan" icon={CircleCheck} value="97,4%" note="13.836 dari 14.204 hari-siswa tercatat" />);
+    const note = screen.getByText('13.836 dari 14.204 hari-siswa tercatat');
+    expect(note.getAttribute('title')).toBe('13.836 dari 14.204 hari-siswa tercatat');
+    expect(note.className).toContain('truncate');
+  });
+
   it('pagination says the range and moves pages', async () => {
     const onPage = vi.fn();
     render(<Pagination page={2} pageCount={3} total={24} size={10} onPage={onPage} />);

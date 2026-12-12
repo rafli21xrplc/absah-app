@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
 import { cx } from '../cx';
+import { CARD_SURFACE } from './card-shell';
 
 export interface TableProps {
   /** Names the table for screen readers (a real <caption>, not shown). Required. */
@@ -9,7 +10,10 @@ export interface TableProps {
   className?: string;
   /** Inside a card that already has the border and shadow (DataCard): no second card around the table. */
   bare?: boolean;
-  /** Rows 8 px shorter (py-2 instead of py-3): for the dense lists of the CMS pages (PG3). */
+  /**
+   * Rows 36 px (UIX-01 K1): every cell is at least 36 px high and has 4 px of padding, so a one-line row is 36 px and a row with a
+   * 28 px chip stays 36 px. A cell with more than that grows the row; keep a row's content to one line.
+   */
   dense?: boolean;
   /**
    * v3 DataTable: the head stays on top and the first column stays at the left while the table scrolls inside its own box
@@ -26,8 +30,8 @@ export function Table({ caption, children, className, bare = false, dense = fals
   return (
     <div role="region" aria-label={caption} tabIndex={0} className={cx(
         'relative overflow-x-auto',
-        bare ? 'rounded-md' : 'card-surface rounded-kartu border border-transparent bg-kapur-raised',
-        dense && '[&_td]:py-2 [&_th]:py-2 [&_thead_th]:whitespace-nowrap',
+        bare ? 'rounded-md' : CARD_SURFACE,
+        dense && '[&_td]:box-border [&_td]:h-9 [&_td]:py-1 [&_th]:py-2 [&_tbody_th]:box-border [&_tbody_th]:h-9 [&_tbody_th]:py-1 [&_thead_th]:whitespace-nowrap',
         sticky &&
           'max-h-[calc(100dvh-10rem)] overflow-y-auto [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-20 [&_thead_th]:bg-ubin [&_tbody_tr>*:first-child]:sticky [&_tbody_tr>*:first-child]:left-0 [&_tbody_tr>*:first-child]:z-10 [&_tbody_tr>*:first-child]:bg-kapur-raised [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-30',
       )}>

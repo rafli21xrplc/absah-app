@@ -1,13 +1,15 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { HTMLAttributes } from 'react';
 import { cx } from '../cx';
+import { CARD_SURFACE } from './card-shell';
 
 // v3: white card, radius 20, two-layer shadow, no visible border. The transparent border keeps an outline in forced colours.
-const card = cva('card-surface box-border rounded-kartu border bg-kapur-raised text-tinta', {
+const card = cva(CARD_SURFACE, {
   variants: {
     // active = "what is happening now" (the lesson in progress), muted = quiet background group.
-    tone: { default: 'border-transparent', active: 'border-2 border-papan', muted: 'border-transparent bg-ubin shadow-none' },
-    padding: { none: '', sm: 'p-3', md: 'p-4', lg: 'p-5', xl: 'p-6' },
+    tone: { default: '', active: 'border-2 border-papan', muted: 'bg-ubin shadow-none' },
+    // md is the shell's padding (UIX-01 W2): 16 px on a phone, 20 px on a laptop.
+    padding: { none: '', sm: 'p-3', md: 'p-4 lg:p-5', lg: 'p-5', xl: 'p-6' },
   },
   defaultVariants: { tone: 'default', padding: 'md' },
 });

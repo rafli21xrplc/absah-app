@@ -1,6 +1,7 @@
 import { CalendarOff, CircleCheck, Inbox, Lock, SearchX, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cx } from '../cx';
+import { PROSE_WIDTH } from './card-shell';
 
 /**
  * What kind of "nothing" this is. Each has its own icon and tone, so a person sees at a glance whether something is missing
@@ -53,7 +54,7 @@ export function EmptyState({ title, children, action, secondaryAction, tips, kin
         <Icon strokeWidth={1.75} className={bare ? 'size-5' : 'size-7'} />
       </span>
       <Heading className="m-0 max-w-xl text-body-strong">{title}</Heading>
-      {children && <p className="m-0 max-w-xl text-body text-tinta-muted">{children}</p>}
+      {children && <p className={cx('m-0 text-body text-tinta-muted', PROSE_WIDTH)}>{children}</p>}
       {(action || secondaryAction) && (
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
           {action}

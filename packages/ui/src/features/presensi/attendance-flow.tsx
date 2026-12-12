@@ -6,6 +6,7 @@ import { messages } from '../../../messages/id';
 import { cx } from '../../cx';
 import { Banner } from '../../components/banner';
 import { Button } from '../../components/button';
+import { PROSE_WIDTH } from '../../components/card-shell';
 import { buttonStyles } from '../../components/button-styles';
 import { FilterChip } from '../../components/filter-chip';
 import { Field, Input, Textarea } from '../../components/field';
@@ -172,7 +173,8 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
   }
 
   const mainButton = (() => {
-    if (readOnly) return null;
+    // Nobody on the roster: there is nothing to send (the empty-class note says why).
+    if (readOnly || c.total === 0) return null;
     if (correction) {
       return (
         <Button size="52" className="w-full" disabled={changes.length === 0} disabledReason={t.correctionNone} onClick={() => dispatch({ type: 'openReview' })}>
@@ -195,8 +197,8 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
     <ToastProvider duration={7000} viewportClassName="pointer-events-none fixed inset-x-0 bottom-28 z-50 m-0 flex list-none flex-col gap-2 p-4 sm:left-auto sm:right-4 sm:w-96">
       {/* Phone: one column of the screen's height. Laptop (V10): the whole width next to the menu; the list fills the left in
           columns and scrolls on its own, progress, filters, totals and the send button stay in the panel on the right. */}
-      <main className="mx-auto box-border flex h-[calc(100dvh-var(--offline-notice,0px))] w-full max-w-xl flex-col lg:grid lg:h-[calc(100dvh-4.5rem-var(--offline-notice,0px))] lg:max-w-none lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_minmax(0,1fr)_auto] lg:gap-x-6 lg:gap-y-4 lg:px-8 lg:pb-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <header className="flex shrink-0 items-center gap-3 border-b border-garis bg-kapur-raised px-3 py-3 lg:col-span-2 lg:rounded-lg lg:border">
+      <main className="mx-auto box-border flex h-[calc(100dvh-var(--offline-notice,0px))] w-full max-w-xl flex-col lg:grid lg:h-[calc(100dvh-4.5rem-var(--offline-notice,0px))] lg:max-w-none lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_minmax(0,1fr)_auto] lg:gap-x-6 lg:px-8 lg:pb-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <header className="lg-card-surface flex shrink-0 items-center gap-3 border-b border-garis bg-kapur-raised px-3 py-3 lg:col-span-2 lg:mb-6 lg:rounded-kartu lg:border-b-0 lg:px-5">
           <Link href={backHref} aria-label={t.back} className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-tinta no-underline">
             <span aria-hidden className="text-h2">‹</span>
           </Link>
@@ -205,15 +207,15 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
             <span className="truncate text-small text-tinta-muted">{subtitle}</span>
           </div>
           {!readOnly && !correction && (
-            <Button variant="secondary" onClick={() => dispatch({ type: 'openHelp' })} aria-label={t.helpLabel}>
+            <Button variant="secondary" onClick={() => dispatch({ type: 'openHelp' })} aria-label={t.helpButton}>
               {t.help}
             </Button>
           )}
         </header>
 
-        {banner && <div className="shrink-0 lg:col-span-2 lg:overflow-hidden lg:rounded-lg">{banner}</div>}
+        {banner && <div className="shrink-0 lg:col-span-2 lg:mb-6 lg:overflow-hidden lg:rounded-kartu lg:empty:mb-0">{banner}</div>}
 
-        <div className="flex shrink-0 flex-col gap-3 bg-kapur px-4 pb-3 pt-4 lg:col-start-2 lg:row-start-3 lg:min-h-0 lg:overflow-y-auto lg:rounded-lg lg:border lg:border-garis lg:bg-kapur-raised lg:p-4">
+        <div className="flex shrink-0 flex-col gap-3 bg-kapur px-4 pb-3 pt-4 lg-card-surface lg:col-start-2 lg:row-start-3 lg:mb-6 lg:min-h-0 lg:overflow-y-auto lg:rounded-kartu lg:bg-kapur-raised lg:p-5">
           <ProgressBar
             label={t.progressLabel}
             value={c.filled}
@@ -289,7 +291,13 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
               </span>
             </button>
           )}
-          {ids.length === 0 ? (
+          {c.total === 0 ? (
+            // B9: a class without students says so and says what to do, instead of "nobody is absent".
+            <section aria-label={t.emptyRoster} className="flex flex-col gap-2 rounded-md border border-garis bg-kapur-raised p-4">
+              <h2 className="m-0 text-body-strong">{t.emptyRoster}</h2>
+              <p className={cx('m-0 text-body text-tinta-muted', PROSE_WIDTH)}>{t.emptyRosterBody}</p>
+            </section>
+          ) : ids.length === 0 ? (
             <p className="m-0 rounded-md border border-garis bg-kapur-raised p-4 text-center text-body text-tinta-muted">
               {state.filter === 'unfilled' ? t.emptyUnfilled : t.emptyAbsent}
             </p>
@@ -315,7 +323,7 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
         </div>
 
         {!readOnly && (
-          <footer className="flex shrink-0 flex-col gap-2 border-t border-garis bg-kapur-raised px-4 py-3 lg:col-start-2 lg:row-start-4 lg:gap-3 lg:rounded-lg lg:border lg:p-4">
+          <footer className="lg-card-surface flex shrink-0 flex-col gap-2 border-t border-garis bg-kapur-raised px-4 py-3 lg:col-start-2 lg:row-start-4 lg:gap-3 lg:rounded-kartu lg:border-t-0 lg:p-5">
             {/* Phone: one line of totals. Laptop: five tiles, so the panel shows the class at a glance. */}
             <div className="flex justify-between gap-2 text-small tabular-nums text-tinta-muted lg:grid lg:grid-cols-5">
               {STATUSES.map((s) => (
@@ -415,7 +423,7 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
 
 function HelpStep({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <p className="m-0 flex gap-3 text-body">
+    <p className={cx('m-0 flex gap-3 text-body', PROSE_WIDTH)}>
       <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-papan text-small font-bold text-on-papan">
         {n}
       </span>

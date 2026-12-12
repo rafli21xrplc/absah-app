@@ -84,8 +84,8 @@ describe('step 2: opened, everyone "Belum diisi"', () => {
     // The fixed one is a plain row: no button to change it.
     expect(screen.queryByRole('button', { name: /^Rizky Maulana:/ })).toBeNull();
     expect(screen.getByText('Rizky Maulana')).toBeTruthy();
-    // The gate one can be changed, and its source is read after the name.
-    expect(row('Anisa Rahmawati', 'Hadir').getAttribute('aria-describedby')).not.toBeNull();
+    // The gate one can be changed, and its source is part of the name, in the order it is printed (name, source, word).
+    expect(row('Anisa Rahmawati, Gerbang', 'Hadir')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('2 dari 25 siswa sudah diisi');
   });
 });
@@ -375,6 +375,8 @@ describe('step 1 of the flow: help', () => {
     expect(within(card).getByText('Mengisi presensi, 2 langkah')).toBeTruthy();
     expect(card.textContent).toContain('Ketuk Semua hadir. Semua siswa yang belum diisi menjadi Hadir.');
     expect(card.textContent).toContain('Ketuk nama siswa yang tidak hadir, lalu pilih alasannya: Telat, Izin, Sakit, atau Alpa.');
+    // W4: a help sentence never runs wider than 70 characters, however wide the screen.
+    for (const step of card.querySelectorAll('p')) expect(step.className).toContain('max-w-[70ch]');
     await expectNoAxeViolations(container);
     await user.click(within(card).getByRole('button', { name: 'Mengerti' }));
     expect(screen.queryByRole('region', { name: 'Cara mengisi presensi' })).toBeNull();
@@ -384,7 +386,7 @@ describe('step 1 of the flow: help', () => {
   it('is not shown again by itself, and the Bantuan button in the header opens it', async () => {
     const { user } = setup({ showHelpFirst: false });
     expect(screen.queryByRole('region', { name: 'Cara mengisi presensi' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Cara mengisi presensi' }));
+    await user.click(screen.getByRole('button', { name: 'Bantuan: cara mengisi presensi' }));
     expect(screen.getByRole('region', { name: 'Cara mengisi presensi' })).toBeTruthy();
   });
 

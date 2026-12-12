@@ -2,6 +2,7 @@ import { TriangleAlert, WifiOff } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { messages } from '../../messages/id';
 import { cx } from '../cx';
+import { PROSE_WIDTH } from './card-shell';
 import { Button } from './button';
 
 export interface ErrorStateProps {
@@ -30,7 +31,7 @@ export function ErrorState({ kind = 'error', title, children, onRetry, retryLabe
       </span>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
         <Heading className="m-0 text-body-strong">{title}</Heading>
-        {children && <p className="m-0 text-body text-tinta-muted">{children}</p>}
+        {children && <p className={cx('m-0 text-body text-tinta-muted', PROSE_WIDTH)}>{children}</p>}
         {pending !== undefined && pending > 0 && (
           <span className="rounded-sm bg-telat-soft px-2 py-1 text-small font-bold text-telat">
             {messages.errorState.pending} · {pending}
