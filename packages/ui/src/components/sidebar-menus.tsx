@@ -51,7 +51,7 @@ interface SchoolSwitcherProps {
 // The school card only lives in the side column (the phone sheet keeps a Select). v3: tinted card, initials, name over detail.
 // In the icon rail (1024-1279 px) only the initials show; the name stays for screen readers.
 const cardStyles =
-  'box-border flex w-full min-h-14 items-center justify-between gap-2 rounded-ubin border-0 bg-sidebar-hover px-2 py-2 text-left text-on-sidebar lg:max-xl:justify-center lg:max-xl:bg-transparent lg:max-xl:p-0';
+  'box-border flex w-full min-h-12 items-center justify-between gap-2 rounded-ubin border-0 bg-transparent px-2 py-1 text-left text-on-sidebar lg:max-xl:justify-center lg:max-xl:p-0';
 
 /** The school card as plain content: initials, name over level. */
 export function SchoolCard({ school, children }: { school: SchoolChoice; children?: ReactNode }) {
@@ -73,7 +73,7 @@ export function SchoolCard({ school, children }: { school: SchoolChoice; childre
 
 export function SchoolTrigger({ school, ...props }: ComponentProps<'button'> & { school: SchoolChoice }) {
   return (
-    <button type="button" aria-haspopup="dialog" {...props} className={cx(cardStyles, 'cursor-pointer hover:border-sidebar-muted')}>
+    <button type="button" aria-haspopup="dialog" {...props} className={cx(cardStyles, 'cursor-pointer hover:bg-sidebar-hover')}>
       <SchoolCard school={school}>
         <ChevronsUpDown aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-sidebar-muted lg:max-xl:hidden" />
       </SchoolCard>
@@ -113,7 +113,7 @@ export function AccountTrigger({ name, detail, ...props }: ComponentProps<'butto
       type="button"
       aria-haspopup="dialog"
       {...props}
-      className="box-border flex w-full cursor-pointer items-center justify-between gap-2 rounded-ubin border-0 bg-sidebar-hover p-2 text-left text-on-sidebar hover:bg-sidebar-aktif lg:max-xl:justify-center lg:max-xl:bg-transparent lg:max-xl:p-0"
+      className="box-border flex w-full cursor-pointer items-center justify-between gap-2 rounded-ubin border-0 bg-transparent p-2 text-left text-on-sidebar hover:bg-sidebar-hover lg:max-xl:justify-center lg:max-xl:p-0"
     >
       <AccountSummary name={name} tone="sidebar" {...(detail ? { detail } : {})} />
       <ChevronsUpDown aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-sidebar-muted lg:max-xl:hidden" />

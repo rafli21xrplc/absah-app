@@ -38,16 +38,27 @@ export interface PageColumnsProps {
   aside: ReactNode;
   /** Where the side column moves next to the main one: 1280 px (default) or 1536 px for a table that needs the whole width. */
   from?: 'xl' | '2xl';
+  /** A flat list page (UIX-02 L9): no gaps, the side column is divided from the main one by a line. */
+  flat?: boolean;
   className?: string;
 }
 
 const COLUMNS = { xl: 'xl:grid-cols-[minmax(0,1fr)_18rem]', '2xl': '2xl:grid-cols-[minmax(0,1fr)_18rem]' } as const;
+const DIVIDER = { xl: 'xl:border-l xl:border-t-0', '2xl': '2xl:border-l 2xl:border-t-0' } as const;
 
 /**
  * Main column and side column (UIX-01 W6): from 1280 px the side column is 288 px with 24 px between. Between 1024 and 1279 px the
  * side menu is a 72 px rail and the main column would shrink below its table, so the side column goes under it (24 px apart).
  */
-export function PageColumns({ children, aside, from = 'xl', className }: PageColumnsProps) {
+export function PageColumns({ children, aside, from = 'xl', flat = false, className }: PageColumnsProps) {
+  if (flat) {
+    return (
+      <div className={cx('grid grid-cols-1', aside ? COLUMNS[from] : undefined, className)}>
+        <div className="flex min-w-0 flex-col">{children}</div>
+        {aside && <div className={cx('flex min-w-0 flex-col border-t border-hairline', DIVIDER[from])}>{aside}</div>}
+      </div>
+    );
+  }
   return (
     <div className={cx('grid grid-cols-1 items-start gap-4 lg:gap-6', COLUMNS[from], className)}>
       <div className="flex min-w-0 flex-col gap-4 lg:gap-6">{children}</div>

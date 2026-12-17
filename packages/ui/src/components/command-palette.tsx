@@ -77,30 +77,39 @@ function useShortcutLabel(): string {
 }
 
 /**
- * The search field of the page header: it looks like a field, is a button, and opens the palette. Pointing at it starts
- * downloading the palette, so it is there when the click lands.
+ * The search field of the side menu (UIX-02 L2), under the school: it looks like a field, is a button, and opens the palette.
+ * On the icon rail (1024-1279 px) only the icon shows. The full sentence stays its name, from its content: an aria-label would
+ * make it answer to getByLabel('Tindakan') and the like. Pointing at it starts downloading the palette, so it is there when the
+ * click lands.
  */
 export function SearchTrigger({ className, ...props }: ComponentProps<'button'>) {
   const shortcut = useShortcutLabel();
+  // The shortcut sits beside the button, not in it: inside, it would be visible text that the button's name does not say.
   return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      aria-keyshortcuts="Control+K Meta+K"
-      onPointerEnter={() => void loadDialog()}
-      onFocus={() => void loadDialog()}
-      {...props}
-      className={cx(
-        'box-border flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-kontrol border border-batas-lembut bg-kapur-raised px-4 text-left text-isi text-tinta-muted shadow-kartu hover:border-garis-kuat',
-        className,
-      )}
-    >
-      <Search aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
-      <span className="flex-1 truncate">{t.placeholder}</span>
-      <kbd aria-hidden className="shrink-0 rounded-sm border border-garis bg-kapur px-2 py-1 font-sans text-small font-semibold text-tinta-muted">
+    <span className="relative flex w-full lg:max-xl:w-auto">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K"
+        title={t.placeholder}
+        onPointerEnter={() => void loadDialog()}
+        onFocus={() => void loadDialog()}
+        {...props}
+        className={cx(
+          'box-border flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-kontrol border border-transparent bg-sidebar-hover px-3 text-left text-isi text-sidebar-muted hover:border-sidebar-garis hover:text-on-sidebar lg:min-h-10 lg:max-xl:w-10 lg:max-xl:justify-center lg:max-xl:px-0',
+          className,
+        )}
+      >
+        <Search aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
+        {/* "Cari" is the start of the sentence: what is seen is part of what is read out. */}
+        <span className="flex-1 truncate lg:max-xl:sr-only">{t.short}</span>{' '}
+        <span className="sr-only">
+          {t.placeholder.slice(t.short.length + 1)} {t.open}
+        </span>
+      </button>
+      <kbd aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-sm border border-sidebar-garis bg-sidebar-aktif px-2 font-sans text-mini font-semibold text-sidebar-muted lg:max-xl:hidden">
         {shortcut}
       </kbd>
-      <span className="sr-only">{t.open}</span>
-    </button>
+    </span>
   );
 }

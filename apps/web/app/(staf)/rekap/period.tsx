@@ -1,7 +1,7 @@
 'use client';
 
 import { ReportSemesterList, schoolDateAt } from '@absah/contracts';
-import { DateInput, DateRangeInput, Field, Select } from '@absah/ui';
+import { cx, DateInput, DateRangeInput, Field, Select } from '@absah/ui';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { z } from 'zod';
@@ -50,7 +50,8 @@ export function useReport<S extends z.ZodType>(path: string | null, schema: S): 
 }
 
 /** Semester, today, or a date range; the choice lives in the URL so links and reloads keep it. */
-export function PeriodPicker({ period, semesters }: { period: Period; semesters: ReportSemesterList['items'] }) {
+export function PeriodPicker({ period, semesters, inline = false }: { period: Period; semesters: ReportSemesterList['items']; /** Label beside the control, for a one-line page head. */ inline?: boolean }) {
+  const row = inline ? '!flex-row items-center !gap-2' : '';
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -66,7 +67,7 @@ export function PeriodPicker({ period, semesters }: { period: Period; semesters:
 
   return (
     <>
-      <Field label="Periode" className="w-64 max-w-full">
+      <Field label="Periode" className={cx(inline ? 'w-full sm:w-auto' : 'w-64', 'max-w-full', row)}>
         <Select
           value={value}
           onChange={(e) => {
@@ -87,12 +88,12 @@ export function PeriodPicker({ period, semesters }: { period: Period; semesters:
       </Field>
       {!period.semesterId &&
         (custom ? (
-          <div className="flex flex-col gap-1">
+          <div className={cx('flex flex-col gap-1', inline && 'w-full sm:w-auto sm:!flex-row sm:items-center sm:!gap-2')}>
             <span className="text-small font-semibold text-tinta">Rentang tanggal</span>
             <DateRangeInput aria-label="Rentang tanggal" from={period.from} to={period.to} onChange={(from, to) => from && to && go({ from, to })} />
           </div>
         ) : (
-          <Field label="Tanggal" className="w-48">
+          <Field label="Tanggal" className={cx(inline ? 'w-auto' : 'w-48', 'max-w-full', row)}>
             <DateInput type="date" value={period.from} onChange={(e) => e.target.value && go({ from: e.target.value, to: e.target.value })} />
           </Field>
         ))}

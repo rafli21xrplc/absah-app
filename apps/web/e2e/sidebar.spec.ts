@@ -38,6 +38,41 @@ test('laptop: menu samping punya merek, sekolah, grup yang bisa dilipat, dan aku
   await expect(page).toHaveURL(/\/masuk/);
 });
 
+test('laptop: dari /izin, butir Beranda, merek, dan Ctrl+K membuka beranda', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'di HP butir Beranda ada di lembar Menu (tes berikutnya)');
+  const { inviteUrl, email } = createSchool('SMK Beranda E2E', 'smk');
+  await onboardAdmin(page, inviteUrl, email);
+  const aside = page.locator('aside');
+  const item = aside.getByRole('navigation', { name: 'Menu utama' }).getByRole('link', { name: 'Beranda', exact: true });
+  const atHome = (url: URL) => url.pathname === '/';
+  // The full menu, and the icon rail of a narrower screen, where no label is on screen.
+  for (const width of [1440, 1100]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/izin');
+    await expect(item).toBeVisible();
+    await expect(item).not.toHaveAttribute('aria-current', 'page');
+    if (width === 1100) await expect(item).toHaveAttribute('title', 'Beranda');
+    // First in the menu.
+    await expect(aside.getByRole('navigation', { name: 'Menu utama' }).getByRole('link').first()).toHaveAccessibleName('Beranda');
+    await item.click();
+    await expect(page).toHaveURL(atHome);
+    await expect(item).toHaveAttribute('aria-current', 'page');
+    // No pin for it.
+    await expect(aside.getByRole('button', { name: /Beranda/ })).toHaveCount(0);
+
+    await page.goto('/izin');
+    await aside.getByRole('link', { name: 'Absah Beranda' }).click();
+    await expect(page).toHaveURL(atHome);
+  }
+  await page.goto('/izin');
+  await expect(page.getByRole('heading', { level: 1, name: 'Izin siswa' })).toBeVisible();
+  await page.keyboard.press('Control+k');
+  const palette = page.getByRole('dialog', { name: 'Pencarian' });
+  await palette.getByRole('combobox').fill('beranda');
+  await palette.getByRole('option', { name: /^Beranda/ }).click();
+  await expect(page).toHaveURL(atHome);
+});
+
 test('HP: lembar Menu memuat menu, akun, dan Keluar', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'tes ini untuk HP');
   const { inviteUrl, email } = createSchool('SMK Lembar E2E', 'smk');
@@ -46,6 +81,7 @@ test('HP: lembar Menu memuat menu, akun, dan Keluar', async ({ page, isMobile })
   await expect(page.getByRole('heading', { level: 1, name: 'Hari ini' })).toBeVisible();
   await page.getByRole('button', { name: 'Menu' }).click();
   const sheet = page.getByRole('dialog', { name: /Menu/ });
+  await expect(sheet.getByRole('link', { name: 'Beranda', exact: true })).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'LAPORAN' })).toHaveAttribute('aria-expanded', 'false');
   await expect(sheet.getByRole('link', { name: 'Notifikasi di HP ini' })).toBeVisible();
   await sheet.getByRole('button', { name: 'Keluar' }).click();

@@ -1,7 +1,7 @@
 'use client';
 
 import { SessionDetail, TodayResponse, type SessionSummary } from '@absah/contracts';
-import { Banner, Button, buttonStyles, cx, EmptyState, ErrorState, GreetingHeader, PageHeader, PageMain, percentText, SegmentedControl, SessionGroup, SessionHero, SessionItem, SkeletonRows, StatCard, messages } from '@absah/ui';
+import { Banner, Button, buttonStyles, cx, EmptyState, ErrorState, GreetingHeader, KpiStrip, KpiStripSkeleton, ListBody, ListHeader, ListMain, PageMain, percentText, SegmentedControl, SessionGroup, SessionHero, SessionItem, SkeletonRows, StatCard, messages } from '@absah/ui';
 import { CircleCheck, ClipboardList, Clock, Hourglass } from 'lucide-react';
 import { SchoolGlance } from './school-glance';
 import { metaOf, timeOf, titleOf } from './session-text';
@@ -33,7 +33,8 @@ export default function HariIniPage() {
 
 /**
  * Hari ini / Presensi kelas: what to fill now, what comes next, what is done (PRS-01). The one big action is the session in
- * progress. Staff who see every session get the v3 layout on a laptop (V5): PageHeader, four summary cards, the session table.
+ * progress. "Semua sesi" is a flat list page (UIX-02): header, KPI strip on a laptop, tabs, table. "Sesi saya" keeps its cards and only
+ * takes the one-line page head on a laptop.
  * Scope, filter, search and page live in the URL.
  */
 function HariIniView() {
@@ -175,6 +176,22 @@ function HariIniView() {
   );
   const table = scope === 'all';
   const filled = doneCount + waiting.length;
+  const figures = groups
+    ? [
+        { key: 'done', label: t.statDone, tone: 'papan' as const, icon: CircleCheck, value: String(filled), unit: t.statOf.replace('{n}', String(total)), note: total > 0 ? t.statShare.replace('{pct}', percentText(filled / total)) : t.statNoNext },
+        { key: 'fill', label: t.statToFill, tone: 'telat' as const, icon: Clock, value: String(fillCount), unit: t.sessionsUnit, note: missedCount > 0 ? t.statMissed.replace('{n}', String(missedCount)) : t.statToFillNote },
+        { key: 'next', label: t.statNext, tone: 'izin' as const, icon: Hourglass, value: String(groups.next.length), unit: t.sessionsUnit, note: groups.next[0]?.period ? t.statNextAt.replace('{time}', groups.next[0].period.startsAt.replace(':', '.')) : t.statNoNext },
+        {
+          key: 'total',
+          label: t.statTotal,
+          tone: 'netral' as const,
+          icon: ClipboardList,
+          value: String(total),
+          unit: t.sessionsUnit,
+          note: waiting.length > 0 ? t.statWaiting.replace('{n}', String(waiting.length)) : t.statAbsent.replace('{n}', String(groups.done.reduce((n, x) => n + x.counts.absent, 0))),
+        },
+      ]
+    : [];
   const scopeControl = canSeeAll ? (
     <div>
       <SegmentedControl
@@ -189,36 +206,62 @@ function HariIniView() {
     </div>
   ) : null;
 
+  const offlineBanner = copyFrom ? <Banner kind="offline">{t.offline.replace('{time}', copyFrom)}</Banner> : null;
+  const failure = error ? (
+    <ErrorState title={t.errorTitle} onRetry={() => { setError(null); setAttempt((n) => n + 1); }}>
+      {t.errorBody}
+    </ErrorState>
+  ) : null;
+
+  if (table) {
+    return (
+      <ListMain>
+        {offlineBanner && <ListBody>{offlineBanner}</ListBody>}
+        <ListHeader title={t.pageTitle} meta={data ? <time>{longDate(data.schoolDate)}</time> : null} actions={scopeControl} />
+        {failure && <ListBody>{failure}</ListBody>}
+        {!data && !error && (
+          <>
+            <div className="hidden lg:block">
+              <KpiStripSkeleton count={4} />
+            </div>
+            <ListBody>
+              <SkeletonRows count={3} />
+            </ListBody>
+          </>
+        )}
+        {empty && (
+          <ListBody>
+            <EmptyState bare kind="offDay" title={t.emptyAll} tips={[t.tipSessions]}>
+              {t.emptyAllBody}
+            </EmptyState>
+          </ListBody>
+        )}
+        {groups && !empty && (
+          <>
+            {/* No figures on a phone: this page had none there (L13). */}
+            <KpiStrip label={t.summary} items={figures} className="hidden lg:block" />
+            <div className="hidden lg:block">
+              <AllSessionsTable rows={allRows} view={view} onView={onView} />
+            </div>
+            <div className="lg:hidden">
+              <AllSessionsList rows={allRows} view={view} onView={onView} />
+            </div>
+          </>
+        )}
+      </ListMain>
+    );
+  }
+
   return (
-    <PageMain width={table ? 'full' : 'xl'}>
-      {table ? (
-        <PageHeader
-          title={t.pageTitle}
-          date={{ label: data ? longDate(data.schoolDate) : '' }}
-          actions={scopeControl}
-        />
-      ) : (
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <GreetingHeader date={data ? longDate(data.schoolDate) : ''} greeting={`${GREETING[greetingPart(nowMinutes)]}, ${greetingName(me.user.name)}`} />
-          {scopeControl}
-        </div>
-      )}
-      {copyFrom && (
-        <Banner kind="offline">
-          {t.offline.replace('{time}', copyFrom)}
-        </Banner>
-      )}
-      {error && (
-        <ErrorState title={t.errorTitle} onRetry={() => { setError(null); setAttempt((n) => n + 1); }}>
-          {t.errorBody}
-        </ErrorState>
-      )}
+    <PageMain width="xl">
+      {/* The teacher's screen on a phone is unchanged. From 1024 px only the head takes the one-line form of the other pages. */}
+      <div className="flex flex-wrap items-end justify-between gap-3 lg:-mx-8 lg:-mt-6 lg:box-border lg:min-h-14 lg:items-center lg:border-b lg:border-hairline lg:px-8 lg:py-1">
+        <GreetingHeader bar date={data ? longDate(data.schoolDate) : ''} greeting={`${GREETING[greetingPart(nowMinutes)]}, ${greetingName(me.user.name)}`} />
+        {scopeControl}
+      </div>
+      {offlineBanner}
+      {failure}
       {!data && !error && <SkeletonRows count={3} />}
-      {empty && scope === 'all' && (
-        <EmptyState kind="offDay" title={t.emptyAll} tips={[t.tipSessions]}>
-          {t.emptyAllBody}
-        </EmptyState>
-      )}
       {/* V11: nothing to teach today is not a dead end. A leader gets the way to every session and the school's day at a
           glance; a teacher gets where the schedule comes from and the pages they still use today. */}
       {empty && scope === 'mine' && (
@@ -248,97 +291,54 @@ function HariIniView() {
       {data && !empty && groups && (
         // Laptop only: on a phone the teacher's screen stays one decision (the card in progress).
         <ul aria-label={t.summary} className="m-0 hidden list-none grid-cols-2 gap-6 p-0 lg:grid xl:grid-cols-4">
-          <li className="flex">
-            <StatCard
-              className="flex-1"
-              title={t.statDone}
-              tone="papan"
-              icon={CircleCheck}
-              value={String(filled)}
-              unit={t.statOf.replace('{n}', String(total))}
-              note={total > 0 ? t.statShare.replace('{pct}', percentText(filled / total)) : t.statNoNext}
-            />
-          </li>
-          <li className="flex">
-            <StatCard className="flex-1" title={t.statToFill} tone="telat" icon={Clock} value={String(fillCount)} unit={t.sessionsUnit} note={missedCount > 0 ? t.statMissed.replace('{n}', String(missedCount)) : t.statToFillNote} />
-          </li>
-          <li className="flex">
-            <StatCard
-              className="flex-1"
-              title={t.statNext}
-              tone="izin"
-              icon={Hourglass}
-              value={String(groups.next.length)}
-              unit={t.sessionsUnit}
-              note={groups.next[0]?.period ? t.statNextAt.replace('{time}', groups.next[0].period.startsAt.replace(':', '.')) : t.statNoNext}
-            />
-          </li>
-          <li className="flex">
-            <StatCard
-              className="flex-1"
-              title={t.statTotal}
-              tone="netral"
-              icon={ClipboardList}
-              value={String(total)}
-              unit={t.sessionsUnit}
-              note={waiting.length > 0 ? t.statWaiting.replace('{n}', String(waiting.length)) : t.statAbsent.replace('{n}', String(groups.done.reduce((n, x) => n + x.counts.absent, 0)))}
-            />
-          </li>
+          {figures.map((f) => (
+            <li key={f.key} className="flex">
+              <StatCard className="flex-1" title={f.label} tone={f.tone} icon={f.icon} value={f.value} unit={f.unit} note={f.note} />
+            </li>
+          ))}
         </ul>
       )}
-      {table && groups && !empty && (
-        <>
-          <div className="hidden lg:block">
-            <AllSessionsTable rows={allRows} view={view} onView={onView} />
+      {/* The teacher's own day: what to do now on the left, what comes and what is done on the right (3 to 2). When nothing is
+          left to do, the two lists share the width instead of leaving the left empty. 24 px between columns (W6). */}
+      <div className={cx('grid grid-cols-1 items-start gap-4 lg:gap-6', mainEmpty ? 'lg:grid-cols-2' : 'lg:grid-cols-[3fr_2fr]')}>
+        {!mainEmpty && (
+          <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+            {waiting.length > 0 && (
+              <SessionGroup title={t.waitingGroup}>
+                {waiting.map((s) => (
+                  <SessionItem key={s.id} variant="waiting" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
+                ))}
+              </SessionGroup>
+            )}
+            {hero && <SessionHero time={timeOf(hero)} title={titleOf(hero)} meta={metaOf(hero, false)} href={link(hero)} actionLabel={`${t.fill} ${titleOf(hero)}`} linkAs={Link} />}
+            {inProgress.length > 0 && (
+              <SessionGroup title={t.current}>
+                {inProgress.map((s) => (
+                  <SessionItem key={s.id} variant="unfilled" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
+                ))}
+              </SessionGroup>
+            )}
+            {toFill.length > 0 && (
+              <SessionGroup title={t.unfilled}>
+                {toFill.map((s) => (
+                  <SessionItem key={s.id} variant="unfilled" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
+                ))}
+              </SessionGroup>
+            )}
           </div>
-          <div className="lg:hidden">
-            <AllSessionsList rows={allRows} view={view} onView={onView} />
+        )}
+        {mainEmpty ? (
+          <>
+            {nextGroup}
+            {doneGroup}
+          </>
+        ) : (
+          <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+            {nextGroup}
+            {doneGroup}
           </div>
-        </>
-      )}
-      {!table && (
-        // The teacher's own day: what to do now on the left, what comes and what is done on the right (3 to 2). When nothing is
-        // left to do, the two lists share the width instead of leaving the left empty. 24 px between columns (W6).
-        <div className={cx('grid grid-cols-1 items-start gap-4 lg:gap-6', mainEmpty ? 'lg:grid-cols-2' : 'lg:grid-cols-[3fr_2fr]')}>
-          {!mainEmpty && (
-            <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
-              {waiting.length > 0 && (
-                <SessionGroup title={t.waitingGroup}>
-                  {waiting.map((s) => (
-                    <SessionItem key={s.id} variant="waiting" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
-                  ))}
-                </SessionGroup>
-              )}
-              {hero && <SessionHero time={timeOf(hero)} title={titleOf(hero)} meta={metaOf(hero, false)} href={link(hero)} actionLabel={`${t.fill} ${titleOf(hero)}`} linkAs={Link} />}
-              {inProgress.length > 0 && (
-                <SessionGroup title={t.current}>
-                  {inProgress.map((s) => (
-                    <SessionItem key={s.id} variant="unfilled" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
-                  ))}
-                </SessionGroup>
-              )}
-              {toFill.length > 0 && (
-                <SessionGroup title={t.unfilled}>
-                  {toFill.map((s) => (
-                    <SessionItem key={s.id} variant="unfilled" time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, showTeacher)} href={link(s)} linkAs={Link} />
-                  ))}
-                </SessionGroup>
-              )}
-            </div>
-          )}
-          {mainEmpty ? (
-            <>
-              {nextGroup}
-              {doneGroup}
-            </>
-          ) : (
-            <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
-              {nextGroup}
-              {doneGroup}
-            </div>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </PageMain>
   );
 }

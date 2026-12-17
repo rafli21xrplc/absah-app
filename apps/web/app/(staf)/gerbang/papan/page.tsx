@@ -110,7 +110,7 @@ function Papan() {
       {!board && !error && <LoadingState variant="cards" label="Memuat papan kedatangan" />}
       {board && (
         // The full-screen target: a TV in the piket room shows just this part, on the page background.
-        <div ref={screen} className="flex flex-col gap-5 bg-latar-app [&:fullscreen]:overflow-y-auto [&:fullscreen]:p-8">
+        <div ref={screen} className="flex flex-col gap-5 [&:fullscreen]:overflow-y-auto [&:fullscreen]:bg-latar-app [&:fullscreen]:p-8">
           <div role="group" aria-label="Ringkasan sekolah" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <StatCard
               title="Sudah datang"

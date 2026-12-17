@@ -1,0 +1,1713 @@
+{
+ "ukur|izin-menunggu|1440x900": {
+  "pemilihBaris": "main table tbody tr",
+  "barisPertamaAtas": 283,
+  "barisTerlihat": 7,
+  "barisDiHalaman": 7,
+  "tinggiBarisMedian": 44,
+  "batasBawah": 900,
+  "mainAtas": 0,
+  "mainKiri": 249,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 56,
+   "tinggi": 94,
+   "kotak": 4,
+   "kolom": 4,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|izin-menunggu|laptop": {
+  "judul": [
+   "h1 Izin siswa",
+   "h2 Sedang izin hari ini",
+   "h2 Menunggu",
+   "h2 Akan datang",
+   "h2 Ditolak atau dibatalkan",
+   "h2 Daftar izin",
+   "h2 Siswa izin hari ini",
+   "h2 Izin per rombel"
+  ],
+  "ringkasan": [
+   "Sedang izin hari ini 1 siswa 0 sakit 1 izin",
+   "Menunggu 7 izin Perlu jawaban wali kelas",
+   "Akan datang 0 izin Sudah disetujui, mulai setelah hari ini",
+   "Ditolak atau dibatalkan 4 izin 4 ditolak 0 dibatalkan"
+  ],
+  "kolomTabel": [
+   "Siswa",
+   "Jenis dan tanggal",
+   "Alasan",
+   "Status",
+   "Tindakan"
+  ],
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru",
+   "button: Menunggu 7",
+   "button: Disetujui 55",
+   "button: Ditolak 4",
+   "button: Dibatalkan 0",
+   "button: Semua 66",
+   "input: Cari",
+   "combobox: Sakit dan izin",
+   "select: Sakit dan izin Sakit Izin",
+   "combobox: Kapan saja",
+   "select: Kapan saja Berlaku hari ini Akan datang Sudah lewat"
+  ],
+  "pilihan": [
+   "Sakit dan izin | Sakit | Izin",
+   "Kapan saja | Berlaku hari ini | Akan datang | Sudah lewat"
+  ],
+  "aksiBaris": [
+   "button: Setujui",
+   "button: Tolak",
+   "button: Lihat lampiran"
+  ],
+  "blok": [
+   "ul Ringkasan izin",
+   "section Sedang izin hari ini",
+   "section Menunggu",
+   "section Akan datang",
+   "section Ditolak atau dibatalkan",
+   "section Daftar izin",
+   "div Tampilkan",
+   "table Tabel izin siswa",
+   "section Siswa izin hari ini",
+   "ul Siswa izin hari ini",
+   "section Izin per rombel",
+   "ul Izin per rombel"
+  ],
+  "hitungan": [
+   "7 dari 7 izin",
+   "Menampilkan 1–7 dari 7",
+   "1 izin",
+   "9 izin",
+   "7 izin",
+   "6 izin",
+   "5 izin"
+  ],
+  "teksLain": [
+   "Menampilkan 1–7 dari 7"
+  ],
+  "contohBaris": "DW DINDA WIBOWO KUSUMA XI AKL 1 Sakit 10 Des 1 hari Tipes, rawat jalan Menunggu Diajukan baru saja Setujui Tolak"
+ },
+ "ukur|izin-menunggu|390x844": {
+  "pemilihBaris": "main li[aria-label^=\"Izin \"]",
+  "barisPertamaAtas": 475,
+  "barisTerlihat": 1,
+  "barisDiHalaman": 7,
+  "tinggiBarisMedian": 199,
+  "batasBawah": 844,
+  "mainAtas": 61,
+  "mainKiri": 0,
+  "h1Atas": 74.5,
+  "kpi": {
+   "atas": 117,
+   "tinggi": 173,
+   "kotak": 4,
+   "kolom": 2,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|izin-menunggu|hp": {
+  "judul": [
+   "h1 Izin siswa",
+   "h2 Sedang izin hari ini",
+   "h2 Menunggu",
+   "h2 Akan datang",
+   "h2 Ditolak atau dibatalkan",
+   "h2 Daftar izin",
+   "h2 Siswa izin hari ini",
+   "h2 Izin per rombel"
+  ],
+  "ringkasan": [
+   "Sedang izin hari ini 1 siswa 0 sakit 1 izin",
+   "Menunggu 7 izin Perlu jawaban wali kelas",
+   "Akan datang 0 izin Sudah disetujui, mulai setelah hari ini",
+   "Ditolak atau dibatalkan 4 izin 4 ditolak 0 dibatalkan"
+  ],
+  "kolomTabel": [],
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru",
+   "button: Menunggu 7",
+   "button: Disetujui 55",
+   "button: Ditolak 4",
+   "button: Dibatalkan 0",
+   "button: Semua 66",
+   "input: Cari",
+   "select: Sakit dan izin Sakit Izin",
+   "select: Kapan saja Berlaku hari ini Akan datang Sudah lewat"
+  ],
+  "pilihan": [
+   "Sakit dan izin | Sakit | Izin",
+   "Kapan saja | Berlaku hari ini | Akan datang | Sudah lewat"
+  ],
+  "aksiBaris": [
+   "button: Setujui",
+   "button: Tolak",
+   "button: Lihat lampiran"
+  ],
+  "blok": [
+   "ul Ringkasan izin",
+   "section Sedang izin hari ini",
+   "section Menunggu",
+   "section Akan datang",
+   "section Ditolak atau dibatalkan",
+   "section Daftar izin",
+   "div Tampilkan",
+   "ul Tabel izin siswa",
+   "section Siswa izin hari ini",
+   "ul Siswa izin hari ini",
+   "section Izin per rombel",
+   "ul Izin per rombel"
+  ],
+  "hitungan": [
+   "7 dari 7 izin",
+   "Menampilkan 1–7 dari 7",
+   "1 izin",
+   "9 izin",
+   "7 izin",
+   "6 izin",
+   "5 izin"
+  ],
+  "teksLain": [
+   "Menampilkan 1–7 dari 7"
+  ],
+  "contohBaris": "DW DINDA WIBOWO KUSUMA XI AKL 1 Menunggu Sakit 10 Des 1 hari · hari ini “Tipes, rawat jalan” Diajukan Admin Ukur · baru saja Setujui Tolak"
+ },
+ "ukur|izin-semua|1440x900": {
+  "pemilihBaris": "main table tbody tr",
+  "barisPertamaAtas": 283,
+  "barisTerlihat": 14,
+  "barisDiHalaman": 25,
+  "tinggiBarisMedian": 44,
+  "batasBawah": 900,
+  "mainAtas": 0,
+  "mainKiri": 249,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 56,
+   "tinggi": 94,
+   "kotak": 4,
+   "kolom": 4,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|izin-semua|laptop": {
+  "judul": [
+   "h1 Izin siswa",
+   "h2 Sedang izin hari ini",
+   "h2 Menunggu",
+   "h2 Akan datang",
+   "h2 Ditolak atau dibatalkan",
+   "h2 Daftar izin",
+   "h2 Siswa izin hari ini",
+   "h2 Izin per rombel"
+  ],
+  "ringkasan": [
+   "Sedang izin hari ini 1 siswa 0 sakit 1 izin",
+   "Menunggu 7 izin Perlu jawaban wali kelas",
+   "Akan datang 0 izin Sudah disetujui, mulai setelah hari ini",
+   "Ditolak atau dibatalkan 4 izin 4 ditolak 0 dibatalkan"
+  ],
+  "kolomTabel": [
+   "Siswa",
+   "Jenis dan tanggal",
+   "Alasan",
+   "Status",
+   "Tindakan"
+  ],
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru",
+   "button: Menunggu 7",
+   "button: Disetujui 55",
+   "button: Ditolak 4",
+   "button: Dibatalkan 0",
+   "button: Semua 66",
+   "input: Cari",
+   "combobox: Sakit dan izin",
+   "select: Sakit dan izin Sakit Izin",
+   "combobox: Kapan saja",
+   "select: Kapan saja Berlaku hari ini Akan datang Sudah lewat",
+   "button: Halaman sebelumnya",
+   "button: Halaman 1",
+   "button: Halaman 2",
+   "button: Halaman 3",
+   "button: Halaman berikutnya"
+  ],
+  "pilihan": [
+   "Sakit dan izin | Sakit | Izin",
+   "Kapan saja | Berlaku hari ini | Akan datang | Sudah lewat"
+  ],
+  "aksiBaris": [
+   "button: Setujui",
+   "button: Tolak",
+   "button: Lihat lampiran",
+   "button: Batalkan izin"
+  ],
+  "blok": [
+   "ul Ringkasan izin",
+   "section Sedang izin hari ini",
+   "section Menunggu",
+   "section Akan datang",
+   "section Ditolak atau dibatalkan",
+   "section Daftar izin",
+   "div Tampilkan",
+   "table Tabel izin siswa",
+   "section Siswa izin hari ini",
+   "ul Siswa izin hari ini",
+   "section Izin per rombel",
+   "ul Izin per rombel"
+  ],
+  "hitungan": [
+   "66 dari 66 izin",
+   "Menampilkan 1–25 dari 66",
+   "1 izin",
+   "9 izin",
+   "7 izin",
+   "6 izin",
+   "5 izin"
+  ],
+  "teksLain": [
+   "Menampilkan 1–25 dari 66"
+  ],
+  "contohBaris": "DW DINDA WIBOWO KUSUMA XI AKL 1 Sakit 10 Des 1 hari Tipes, rawat jalan Menunggu Diajukan baru saja Setujui Tolak"
+ },
+ "ukur|izin-semua|390x844": {
+  "pemilihBaris": "main li[aria-label^=\"Izin \"]",
+  "barisPertamaAtas": 475,
+  "barisTerlihat": 1,
+  "barisDiHalaman": 25,
+  "tinggiBarisMedian": 225,
+  "batasBawah": 844,
+  "mainAtas": 61,
+  "mainKiri": 0,
+  "h1Atas": 74.5,
+  "kpi": {
+   "atas": 117,
+   "tinggi": 173,
+   "kotak": 4,
+   "kolom": 2,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|izin-semua|hp": {
+  "judul": [
+   "h1 Izin siswa",
+   "h2 Sedang izin hari ini",
+   "h2 Menunggu",
+   "h2 Akan datang",
+   "h2 Ditolak atau dibatalkan",
+   "h2 Daftar izin",
+   "h2 Siswa izin hari ini",
+   "h2 Izin per rombel"
+  ],
+  "ringkasan": [
+   "Sedang izin hari ini 1 siswa 0 sakit 1 izin",
+   "Menunggu 7 izin Perlu jawaban wali kelas",
+   "Akan datang 0 izin Sudah disetujui, mulai setelah hari ini",
+   "Ditolak atau dibatalkan 4 izin 4 ditolak 0 dibatalkan"
+  ],
+  "kolomTabel": [],
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru",
+   "button: Menunggu 7",
+   "button: Disetujui 55",
+   "button: Ditolak 4",
+   "button: Dibatalkan 0",
+   "button: Semua 66",
+   "input: Cari",
+   "select: Sakit dan izin Sakit Izin",
+   "select: Kapan saja Berlaku hari ini Akan datang Sudah lewat",
+   "button: Halaman sebelumnya",
+   "button: Halaman 1",
+   "button: Halaman 2",
+   "button: Halaman 3",
+   "button: Halaman berikutnya"
+  ],
+  "pilihan": [
+   "Sakit dan izin | Sakit | Izin",
+   "Kapan saja | Berlaku hari ini | Akan datang | Sudah lewat"
+  ],
+  "aksiBaris": [
+   "button: Setujui",
+   "button: Tolak",
+   "button: Lihat lampiran",
+   "button: Batalkan izin"
+  ],
+  "blok": [
+   "ul Ringkasan izin",
+   "section Sedang izin hari ini",
+   "section Menunggu",
+   "section Akan datang",
+   "section Ditolak atau dibatalkan",
+   "section Daftar izin",
+   "div Tampilkan",
+   "ul Tabel izin siswa",
+   "section Siswa izin hari ini",
+   "ul Siswa izin hari ini",
+   "section Izin per rombel",
+   "ul Izin per rombel"
+  ],
+  "hitungan": [
+   "66 dari 66 izin",
+   "Menampilkan 1–25 dari 66",
+   "1 izin",
+   "9 izin",
+   "7 izin",
+   "6 izin",
+   "5 izin"
+  ],
+  "teksLain": [
+   "Menampilkan 1–25 dari 66"
+  ],
+  "contohBaris": "DW DINDA WIBOWO KUSUMA XI AKL 1 Menunggu Sakit 10 Des 1 hari · hari ini “Tipes, rawat jalan” Diajukan Admin Ukur · baru saja Setujui Tolak"
+ },
+ "ukur|hari-ini-semua|1440x900": {
+  "pemilihBaris": "main table tbody tr",
+  "barisPertamaAtas": 283,
+  "barisTerlihat": 13,
+  "barisDiHalaman": 13,
+  "tinggiBarisMedian": 44,
+  "batasBawah": 900,
+  "mainAtas": 0,
+  "mainKiri": 249,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 56,
+   "tinggi": 94,
+   "kotak": 4,
+   "kolom": 4,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|hari-ini-semua|laptop": {
+  "judul": [
+   "h1 Presensi kelas",
+   "h2 Sudah diisi",
+   "h2 Perlu diisi",
+   "h2 Belum mulai",
+   "h2 Sesi hari ini",
+   "h2 Semua sesi hari ini",
+   "h2 Progres per jam",
+   "h2 Tidak hadir terbanyak"
+  ],
+  "ringkasan": [
+   "Sudah diisi 22 dari 101 sesi 21,8% sesi hari ini sudah diisi",
+   "Perlu diisi 13 sesi Sedang berlangsung atau lewat jam",
+   "Belum mulai 66 sesi Mulai pukul 09.30",
+   "Sesi hari ini 101 sesi 24 catatan tidak hadir"
+  ],
+  "kolomTabel": [
+   "Rombel dan mapel",
+   "Jam",
+   "Guru",
+   "Hadir",
+   "Tidak hadir",
+   "Status",
+   "Tindakan"
+  ],
+  "kontrolHalaman": [
+   "button: Sesi saya",
+   "button: Semua sesi",
+   "button: Perlu diisi 13",
+   "button: Belum mulai 66",
+   "button: Selesai 22",
+   "button: Semua 101",
+   "input: Cari rombel, mapel, atau guru"
+  ],
+  "pilihan": [],
+  "aksiBaris": [
+   "tautan: Isi"
+  ],
+  "blok": [
+   "div Tampilkan",
+   "ul Ringkasan sesi hari ini",
+   "section Sudah diisi",
+   "section Perlu diisi",
+   "section Belum mulai",
+   "section Sesi hari ini",
+   "section Semua sesi hari ini",
+   "div Tampilkan sesi",
+   "table Tabel semua sesi hari ini",
+   "section Progres per jam",
+   "ul Progres per jam",
+   "section Tidak hadir terbanyak",
+   "ul Tidak hadir terbanyak"
+  ],
+  "hitungan": [
+   "dari 101 sesi",
+   "Menampilkan 1–13 dari 13",
+   "3 siswa",
+   "2 siswa"
+  ],
+  "teksLain": [
+   "Menampilkan 1–13 dari 13"
+  ],
+  "contohBaris": "X AKL 1 Komputer Akuntansi Jam 3 · 08.30–09.15 YS Yoga Siregar, S.Pd. –/32 – Berlangsung Isi"
+ },
+ "ukur|hari-ini-semua|390x844": {
+  "pemilihBaris": "main li:has(a[href^=\"/sesi/\"])",
+  "barisPertamaAtas": 260,
+  "barisTerlihat": 6,
+  "barisDiHalaman": 13,
+  "tinggiBarisMedian": 89,
+  "batasBawah": 844,
+  "mainAtas": 61,
+  "mainKiri": 0,
+  "h1Atas": 65,
+  "kpi": null,
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|hari-ini-semua|hp": {
+  "judul": [
+   "h1 Presensi kelas",
+   "h2 Semua sesi hari ini"
+  ],
+  "ringkasan": [],
+  "kolomTabel": [],
+  "kontrolHalaman": [
+   "button: Sesi saya",
+   "button: Semua sesi",
+   "button: Perlu diisi 13",
+   "button: Belum mulai 66",
+   "button: Selesai 22",
+   "button: Semua 101",
+   "input: Cari rombel, mapel, atau guru"
+  ],
+  "pilihan": [],
+  "aksiBaris": [
+   "tautan: X AKL 1 · Komputer Akuntansi Jam ke-3 · Yoga Siregar, S.Pd. · 32 siswa Belum diisi 08.30–09.",
+   "tautan: X RPL 1 · Dasar-dasar Pemrograman Jam ke-3 · Nadia Hidayat, S.Pd. · 32 siswa Belum diisi 08.30–09.",
+   "tautan: X TKJ 1 · Dasar-dasar Teknik Jaringan Jam ke-3 · Tika Susanto, S.Pd. · 32 siswa Belum diisi 08.30–09.",
+   "tautan: X TSM 1 · Pendidikan Agama Islam Jam ke-3 · Vina Kusuma, S.Pd. · 32 siswa Belum diisi 08.30–09.",
+   "tautan: XI AKL 1 · Akuntansi Dasar Jam ke-3 · Maya Kusuma, S.Pd. · 30 siswa Belum diisi 08.30–09.",
+   "tautan: XI RPL 1 · Dasar-dasar Pemrograman Jam ke-3 · Nabila Pratama, S.Pd. · 30 siswa Belum diisi 08.30–09.",
+   "tautan: XI TKJ 1 · Administrasi Sistem Jaringan Jam ke-3 · Arif Saputra, S.Pd. · 30 siswa Belum diisi 08.30–09.",
+   "tautan: XI TSM 1 · Pendidikan Pancasila Jam ke-3 · Naufal Wijaya, S.Pd. · 30 siswa Belum diisi 08.30–09.",
+   "tautan: XII AKL 1 · Pendidikan Agama Islam Jam ke-3 · Anisa Purnama, S.Pd. · 28 siswa Belum diisi 08.30–09.",
+   "tautan: XII RPL 1 · Basis Data Jam ke-3 · Adi Firmansyah, S.Pd. · 28 siswa Belum diisi 08.30–09.",
+   "tautan: XII TSM 1 · Pendidikan Pancasila Jam ke-3 · Rizky Saputra, S.Pd. · 28 siswa Belum diisi 08.30–09.",
+   "tautan: Futsal Belum ada guru · 26 siswa Belum diisi",
+   "tautan: Robotik & IoT Belum ada guru · 16 siswa Belum diisi"
+  ],
+  "blok": [
+   "div Tampilkan",
+   "section Semua sesi hari ini",
+   "div Tampilkan sesi",
+   "ul Semua sesi hari ini"
+  ],
+  "hitungan": [
+   "Menampilkan 1–13 dari 13"
+  ],
+  "teksLain": [
+   "Menampilkan 1–13 dari 13"
+  ],
+  "contohBaris": "X AKL 1 · Komputer Akuntansi Jam ke-3 · Yoga Siregar, S.Pd. · 32 siswa Belum diisi 08.30–09.15"
+ },
+ "ukur|hari-ini-semua-tabsemua|1440x900": {
+  "pemilihBaris": "main table tbody tr",
+  "barisPertamaAtas": 283,
+  "barisTerlihat": 14,
+  "barisDiHalaman": 25,
+  "tinggiBarisMedian": 44,
+  "batasBawah": 900,
+  "mainAtas": 0,
+  "mainKiri": 249,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 56,
+   "tinggi": 94,
+   "kotak": 4,
+   "kolom": 4,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|hari-ini-semua-tabsemua|laptop": {
+  "judul": [
+   "h1 Presensi kelas",
+   "h2 Sudah diisi",
+   "h2 Perlu diisi",
+   "h2 Belum mulai",
+   "h2 Sesi hari ini",
+   "h2 Semua sesi hari ini",
+   "h2 Progres per jam",
+   "h2 Tidak hadir terbanyak"
+  ],
+  "ringkasan": [
+   "Sudah diisi 22 dari 101 sesi 21,8% sesi hari ini sudah diisi",
+   "Perlu diisi 13 sesi Sedang berlangsung atau lewat jam",
+   "Belum mulai 66 sesi Mulai pukul 09.30",
+   "Sesi hari ini 101 sesi 24 catatan tidak hadir"
+  ],
+  "kolomTabel": [
+   "Rombel dan mapel",
+   "Jam",
+   "Guru",
+   "Hadir",
+   "Tidak hadir",
+   "Status",
+   "Tindakan"
+  ],
+  "kontrolHalaman": [
+   "button: Sesi saya",
+   "button: Semua sesi",
+   "button: Perlu diisi 13",
+   "button: Belum mulai 66",
+   "button: Selesai 22",
+   "button: Semua 101",
+   "input: Cari rombel, mapel, atau guru",
+   "button: Halaman sebelumnya",
+   "button: Halaman 1",
+   "button: Halaman 2",
+   "button: Halaman 5",
+   "button: Halaman berikutnya"
+  ],
+  "pilihan": [],
+  "aksiBaris": [
+   "tautan: Isi",
+   "tautan: Lihat"
+  ],
+  "blok": [
+   "div Tampilkan",
+   "ul Ringkasan sesi hari ini",
+   "section Sudah diisi",
+   "section Perlu diisi",
+   "section Belum mulai",
+   "section Sesi hari ini",
+   "section Semua sesi hari ini",
+   "div Tampilkan sesi",
+   "table Tabel semua sesi hari ini",
+   "section Progres per jam",
+   "ul Progres per jam",
+   "section Tidak hadir terbanyak",
+   "ul Tidak hadir terbanyak"
+  ],
+  "hitungan": [
+   "dari 101 sesi",
+   "Menampilkan 1–25 dari 101",
+   "3 siswa",
+   "2 siswa"
+  ],
+  "teksLain": [
+   "Menampilkan 1–25 dari 101"
+  ],
+  "contohBaris": "X AKL 1 Komputer Akuntansi Jam 3 · 08.30–09.15 YS Yoga Siregar, S.Pd. –/32 – Berlangsung Isi"
+ },
+ "ukur|hari-ini-semua-tabsemua|390x844": {
+  "pemilihBaris": "main li:has(a[href^=\"/sesi/\"])",
+  "barisPertamaAtas": 260,
+  "barisTerlihat": 6,
+  "barisDiHalaman": 25,
+  "tinggiBarisMedian": 89,
+  "batasBawah": 844,
+  "mainAtas": 61,
+  "mainKiri": 0,
+  "h1Atas": 65,
+  "kpi": null,
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|hari-ini-semua-tabsemua|hp": {
+  "judul": [
+   "h1 Presensi kelas",
+   "h2 Semua sesi hari ini"
+  ],
+  "ringkasan": [],
+  "kolomTabel": [],
+  "kontrolHalaman": [
+   "button: Sesi saya",
+   "button: Semua sesi",
+   "button: Perlu diisi 13",
+   "button: Belum mulai 66",
+   "button: Selesai 22",
+   "button: Semua 101",
+   "input: Cari rombel, mapel, atau guru",
+   "button: Halaman sebelumnya",
+   "button: Halaman 1",
+   "button: Halaman 2",
+   "button: Halaman 5",
+   "button: Halaman berikutnya"
+  ],
+  "pilihan": [],
+  "aksiBaris": [
+   "tautan: X AKL 1 · Komputer Akuntansi Jam ke-3 · Yoga Siregar, S.Pd. · 32 siswa Belum diisi 08.30–09.",
+   "tautan: X RPL 1 · Dasar-dasar Pemrograman Jam ke-3 · Nadia Hidayat, S.Pd. · 32 siswa Belum diisi 08.30–09.",
+   "tautan: X TKJ 1 · Dasar-dasar Teknik Jaringan Jam ke-3 · Tika Susanto, S.Pd. · 32 siswa Belum diisi 08.30–09.",
+   "tautan: X TSM 1 · Pendidikan Agama Islam Jam ke-3 · Vina Kusuma, S.Pd. · 32 siswa Belum diisi 08.30–09.",
+   "tautan: XI AKL 1 · Akuntansi Dasar Jam ke-3 · Maya Kusuma, S.Pd. · 30 siswa Belum diisi 08.30–09.",
+   "tautan: XI RPL 1 · Dasar-dasar Pemrograman Jam ke-3 · Nabila Pratama, S.Pd. · 30 siswa Belum diisi 08.30–09.",
+   "tautan: XI TKJ 1 · Administrasi Sistem Jaringan Jam ke-3 · Arif Saputra, S.Pd. · 30 siswa Belum diisi 08.30–09.",
+   "tautan: XI TSM 1 · Pendidikan Pancasila Jam ke-3 · Naufal Wijaya, S.Pd. · 30 siswa Belum diisi 08.30–09.",
+   "tautan: XII AKL 1 · Pendidikan Agama Islam Jam ke-3 · Anisa Purnama, S.Pd. · 28 siswa Belum diisi 08.30–09.",
+   "tautan: XII RPL 1 · Basis Data Jam ke-3 · Adi Firmansyah, S.Pd. · 28 siswa Belum diisi 08.30–09.",
+   "tautan: XII TSM 1 · Pendidikan Pancasila Jam ke-3 · Rizky Saputra, S.Pd. · 28 siswa Belum diisi 08.30–09.",
+   "tautan: Futsal Belum ada guru · 26 siswa Belum diisi",
+   "tautan: Robotik & IoT Belum ada guru · 16 siswa Belum diisi",
+   "tautan: X AKL 1 · Akuntansi Dasar Jam ke-4 · Dewi Ramadhan, S.Pd. · 32 siswa 09.30–10.",
+   "tautan: X RPL 1 · Dasar-dasar Pemrograman Jam ke-4 · Nadia Hidayat, S.Pd. · 32 siswa 09.30–10.",
+   "tautan: X TKJ 1 · Administrasi Sistem Jaringan Jam ke-4 · Reza Wijaya, S.Pd. · 32 siswa 09.30–10.",
+   "tautan: X TSM 1 · Pendidikan Pancasila Jam ke-4 · Rizky Saputra, S.Pd. · 32 siswa 09.30–10.",
+   "tautan: XI AKL 1 · Pendidikan Agama Islam Jam ke-4 · Fitri Nasution, S.Pd. · 30 siswa 09.30–10.",
+   "tautan: XI RPL 1 · Basis Data Jam ke-4 · Galih Saputra, S.Pd. · 30 siswa 09.30–10.",
+   "tautan: XI TKJ 1 · Administrasi Sistem Jaringan Jam ke-4 · Arif Saputra, S.Pd. · 30 siswa 09.30–10.",
+   "tautan: XI TSM 1 · Pendidikan Pancasila Jam ke-4 · Naufal Wijaya, S.Pd. · 30 siswa 09.30–10.",
+   "tautan: XII AKL 1 · Pendidikan Agama Islam Jam ke-4 · Anisa Purnama, S.Pd. · 28 siswa 09.30–10.",
+   "tautan: XII RPL 1 · Basis Data Jam ke-4 · Adi Firmansyah, S.Pd. · 28 siswa 09.30–10.",
+   "tautan: XII TSM 1 · Bahasa Indonesia Jam ke-4 · Kirana Siregar, S.Pd. · 28 siswa 09.30–10.",
+   "tautan: X AKL 1 · Pendidikan Agama Islam Jam ke-5 · Vina Kusuma, S.Pd. · 32 siswa 10.15–11."
+  ],
+  "blok": [
+   "div Tampilkan",
+   "section Semua sesi hari ini",
+   "div Tampilkan sesi",
+   "ul Semua sesi hari ini"
+  ],
+  "hitungan": [
+   "Menampilkan 1–25 dari 101"
+  ],
+  "teksLain": [
+   "Menampilkan 1–25 dari 101"
+  ],
+  "contohBaris": "X AKL 1 · Komputer Akuntansi Jam ke-3 · Yoga Siregar, S.Pd. · 32 siswa Belum diisi 08.30–09.15"
+ },
+ "ukur|hari-ini-guru|1440x900": {
+  "pemilihBaris": "main a[href^=\"/sesi/\"]",
+  "barisPertamaAtas": 251,
+  "barisTerlihat": 3,
+  "barisDiHalaman": 3,
+  "tinggiBarisMedian": 90,
+  "batasBawah": 900,
+  "mainAtas": 0,
+  "mainKiri": 249,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 80,
+   "tinggi": 121,
+   "kotak": 4,
+   "kolom": 4,
+   "berbayangan": 4,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 5,
+  "kartuBerbayangan": 5,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|hari-ini-guru|laptop": {
+  "judul": [
+   "h1 Selamat pagi, Yoga",
+   "h2 Sudah diisi",
+   "h2 Perlu diisi",
+   "h2 Belum mulai",
+   "h2 Sesi hari ini",
+   "h2 X AKL 1 · Komputer Akuntansi",
+   "h2 Sudah selesai"
+  ],
+  "ringkasan": [
+   "Sudah diisi 2 dari 3 sesi 66,7% sesi hari ini sudah diisi",
+   "Perlu diisi 1 sesi Sedang berlangsung atau lewat jam",
+   "Belum mulai 0 sesi Tidak ada lagi hari ini",
+   "Sesi hari ini 3 sesi 2 catatan tidak hadir"
+  ],
+  "kolomTabel": [],
+  "kontrolHalaman": [],
+  "pilihan": [],
+  "aksiBaris": [
+   "tautan: Isi presensi",
+   "tautan: XII AKL 1 · Komputer Akuntansi Terkirim · 28 siswa 07.00–07.",
+   "tautan: X AKL 1 · Komputer Akuntansi Terkirim · 32 siswa · 2 tidak hadir 07.45–08."
+  ],
+  "blok": [
+   "ul Ringkasan sesi hari ini",
+   "section Sudah diisi",
+   "section Perlu diisi",
+   "section Belum mulai",
+   "section Sesi hari ini",
+   "section Sudah selesai"
+  ],
+  "hitungan": [
+   "dari 3 sesi",
+   "Jam ke-3 · 32 siswa"
+  ],
+  "teksLain": [
+   "Kamis, 10 Desember 2026",
+   "66,7% sesi hari ini sudah diisi",
+   "Sedang berlangsung atau lewat jam",
+   "Tidak ada lagi hari ini",
+   "2 catatan tidak hadir",
+   "Jam ke-3 · 32 siswa"
+  ],
+  "contohBaris": "Isi presensi"
+ },
+ "ukur|hari-ini-guru|390x844": {
+  "pemilihBaris": "main a[href^=\"/sesi/\"]",
+  "barisPertamaAtas": 218,
+  "barisTerlihat": 3,
+  "barisDiHalaman": 3,
+  "tinggiBarisMedian": 90,
+  "batasBawah": 785,
+  "mainAtas": 0,
+  "mainKiri": 0,
+  "h1Atas": 46,
+  "kpi": null,
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 1,
+  "kartuBerbayangan": 1,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|hari-ini-guru|hp": {
+  "judul": [
+   "h1 Selamat pagi, Yoga",
+   "h2 X AKL 1 · Komputer Akuntansi",
+   "h2 Sudah selesai"
+  ],
+  "ringkasan": [],
+  "kolomTabel": [],
+  "kontrolHalaman": [],
+  "pilihan": [],
+  "aksiBaris": [
+   "tautan: Isi presensi",
+   "tautan: XII AKL 1 · Komputer Akuntansi Terkirim · 28 siswa 07.00–07.",
+   "tautan: X AKL 1 · Komputer Akuntansi Terkirim · 32 siswa · 2 tidak hadir 07.45–08."
+  ],
+  "blok": [
+   "section Sudah selesai"
+  ],
+  "hitungan": [
+   "Jam ke-3 · 32 siswa"
+  ],
+  "teksLain": [
+   "Kamis, 10 Desember 2026",
+   "Jam ke-3 · 32 siswa"
+  ],
+  "contohBaris": "Isi presensi"
+ },
+ "ukur|rekap|1440x900": {
+  "pemilihBaris": "main table tbody tr",
+  "barisPertamaAtas": 318,
+  "barisTerlihat": 12,
+  "barisDiHalaman": 12,
+  "tinggiBarisMedian": 44,
+  "batasBawah": 900,
+  "mainAtas": 0,
+  "mainKiri": 249,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 56,
+   "tinggi": 94,
+   "kotak": 5,
+   "kolom": 5,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|rekap|laptop": {
+  "judul": [
+   "h1 Rekap kehadiran",
+   "h2 Kehadiran",
+   "h2 Terlambat",
+   "h2 Sakit",
+   "h2 Izin",
+   "h2 Alpa",
+   "h2 Rekap per rombel",
+   "h2 Unduh rekap semester"
+  ],
+  "ringkasan": [
+   "Kehadiran 97,4% 13.840 dari 14.204",
+   "Terlambat 518 dari 14.204 hari-siswa",
+   "Sakit 69 dari 14.204 hari-siswa",
+   "Izin 31 dari 14.204 hari-siswa",
+   "Alpa 264 dari 14.204 hari-siswa"
+  ],
+  "kolomTabel": [
+   "Rombel",
+   "Wali kelas",
+   "Siswa",
+   "Kehadiran",
+   "Sakit",
+   "Izin",
+   "Alpa",
+   "Terlambat"
+  ],
+  "kontrolHalaman": [
+   "combobox: Semester ganjil 2026/2027",
+   "select: Semester ganjil 2026/2027 Semester genap 2026/2027 Satu hari Rentang tanggal",
+   "tautan: Lihat pengisian sesi oleh guru -> /rekap/kepatuhan?semester=:id",
+   "button: Semua",
+   "button: Kelas 10",
+   "button: Kelas 11",
+   "button: Kelas 12",
+   "input: Cari rombel atau wali kelas",
+   "button: Excel untuk e-Rapor",
+   "button: PDF arsip (tanda tangan)",
+   "button: Rombel",
+   "button: Wali kelas",
+   "button: Siswa",
+   "button: Kehadiran",
+   "button: Sakit",
+   "button: Izin",
+   "button: Alpa",
+   "button: Terlambat"
+  ],
+  "pilihan": [
+   "Semester ganjil 2026/2027 | Semester genap 2026/2027 | Satu hari | Rentang tanggal"
+  ],
+  "aksiBaris": [
+   "tautan: X AKL ",
+   "tautan: X RPL ",
+   "tautan: X TKJ ",
+   "tautan: X TSM ",
+   "tautan: XI AKL ",
+   "tautan: XI RPL ",
+   "tautan: XI TKJ ",
+   "tautan: XI TSM ",
+   "tautan: XII AKL ",
+   "tautan: XII RPL ",
+   "tautan: XII TKJ ",
+   "tautan: XII TSM "
+  ],
+  "blok": [
+   "ul Ringkasan kehadiran",
+   "section Kehadiran",
+   "section Terlambat",
+   "section Sakit",
+   "section Izin",
+   "section Alpa",
+   "div Komposisi kehadiran: Tepat waktu 13.322, Terlambat 518, Sakit 69, Izin 31, Alpa 264",
+   "section Rekap per rombel",
+   "div Tingkat",
+   "section Unduh rekap semester",
+   "table Rekap per rombel"
+  ],
+  "hitungan": [
+   "13.840 dari 14.204",
+   "12 dari 12 rombel"
+  ],
+  "teksLain": [
+   "Angka dalam hari sekolah. Kehadiran = hadir + terlambat dibagi semua hari tercatat. Ketuk nama rombel untuk rincian per siswa."
+  ],
+  "contohBaris": "X AKL 1 KS Kirana Siregar, S.Pd. 32 97,3% 4 2 29 65"
+ },
+ "ukur|rekap|390x844": {
+  "pemilihBaris": "main li:has(a[href^=\"/rekap/\"]:not([href*=\"kepatuhan\"]))",
+  "barisPertamaAtas": 683,
+  "barisTerlihat": 1,
+  "barisDiHalaman": 12,
+  "tinggiBarisMedian": 135,
+  "batasBawah": 844,
+  "mainAtas": 61,
+  "mainKiri": 0,
+  "h1Atas": 65,
+  "kpi": {
+   "atas": 206,
+   "tinggi": 242,
+   "kotak": 5,
+   "kolom": 2,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|rekap|hp": {
+  "judul": [
+   "h1 Rekap kehadiran",
+   "h2 Kehadiran",
+   "h2 Terlambat",
+   "h2 Sakit",
+   "h2 Izin",
+   "h2 Alpa",
+   "h2 Rekap per rombel",
+   "h2 Unduh rekap semester"
+  ],
+  "ringkasan": [
+   "Kehadiran 97,4% 13.840 dari 14.204",
+   "Terlambat 518 dari 14.204 hari-siswa",
+   "Sakit 69 dari 14.204 hari-siswa",
+   "Izin 31 dari 14.204 hari-siswa",
+   "Alpa 264 dari 14.204 hari-siswa"
+  ],
+  "kolomTabel": [],
+  "kontrolHalaman": [
+   "select: Semester ganjil 2026/2027 Semester genap 2026/2027 Satu hari Rentang tanggal",
+   "tautan: Lihat pengisian sesi oleh guru -> /rekap/kepatuhan?semester=:id",
+   "button: Semua",
+   "button: Kelas 10",
+   "button: Kelas 11",
+   "button: Kelas 12",
+   "input: Cari rombel atau wali kelas",
+   "button: Excel untuk e-Rapor",
+   "button: PDF arsip (tanda tangan)"
+  ],
+  "pilihan": [
+   "Semester ganjil 2026/2027 | Semester genap 2026/2027 | Satu hari | Rentang tanggal"
+  ],
+  "aksiBaris": [
+   "tautan: X AKL ",
+   "tautan: X RPL ",
+   "tautan: X TKJ ",
+   "tautan: X TSM ",
+   "tautan: XI AKL ",
+   "tautan: XI RPL ",
+   "tautan: XI TKJ ",
+   "tautan: XI TSM ",
+   "tautan: XII AKL ",
+   "tautan: XII RPL ",
+   "tautan: XII TKJ ",
+   "tautan: XII TSM "
+  ],
+  "blok": [
+   "ul Ringkasan kehadiran",
+   "section Kehadiran",
+   "section Terlambat",
+   "section Sakit",
+   "section Izin",
+   "section Alpa",
+   "div Komposisi kehadiran: Tepat waktu 13.322, Terlambat 518, Sakit 69, Izin 31, Alpa 264",
+   "section Rekap per rombel",
+   "div Tingkat",
+   "section Unduh rekap semester",
+   "ul Rekap per rombel"
+  ],
+  "hitungan": [
+   "13.840 dari 14.204",
+   "12 dari 12 rombel"
+  ],
+  "teksLain": [
+   "Angka dalam hari sekolah. Kehadiran = hadir + terlambat dibagi semua hari tercatat. Ketuk nama rombel untuk rincian per siswa."
+  ],
+  "contohBaris": "X AKL 1 97,3% KS Kirana Siregar, S.Pd. · 32 siswa Sakit 4 Izin 2 Alpa 29 Telat 65"
+ },
+ "ukur|izin-wali|1440x900": {
+  "pemilihBaris": "main table tbody tr",
+  "barisPertamaAtas": 283,
+  "barisTerlihat": 5,
+  "barisDiHalaman": 5,
+  "tinggiBarisMedian": 44,
+  "batasBawah": 900,
+  "mainAtas": 0,
+  "mainKiri": 249,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 56,
+   "tinggi": 94,
+   "kotak": 4,
+   "kolom": 4,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|izin-wali|laptop": {
+  "judul": [
+   "h1 Izin siswa",
+   "h2 Sedang izin hari ini",
+   "h2 Menunggu",
+   "h2 Akan datang",
+   "h2 Ditolak atau dibatalkan",
+   "h2 Daftar izin",
+   "h2 Siswa izin hari ini",
+   "h2 Izin per rombel"
+  ],
+  "ringkasan": [
+   "Sedang izin hari ini 0 siswa 0 sakit 0 izin",
+   "Menunggu 2 izin Perlu jawaban wali kelas",
+   "Akan datang 0 izin Sudah disetujui, mulai setelah hari ini",
+   "Ditolak atau dibatalkan 0 izin 0 ditolak 0 dibatalkan"
+  ],
+  "kolomTabel": [
+   "Siswa",
+   "Jenis dan tanggal",
+   "Alasan",
+   "Status",
+   "Tindakan"
+  ],
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru",
+   "button: Menunggu 2",
+   "button: Disetujui 3",
+   "button: Ditolak 0",
+   "button: Dibatalkan 0",
+   "button: Semua 5",
+   "input: Cari",
+   "combobox: Sakit dan izin",
+   "select: Sakit dan izin Sakit Izin",
+   "combobox: Kapan saja",
+   "select: Kapan saja Berlaku hari ini Akan datang Sudah lewat"
+  ],
+  "pilihan": [
+   "Sakit dan izin | Sakit | Izin",
+   "Kapan saja | Berlaku hari ini | Akan datang | Sudah lewat"
+  ],
+  "aksiBaris": [
+   "button: Setujui",
+   "button: Tolak",
+   "button: Lihat lampiran",
+   "button: Batalkan izin"
+  ],
+  "blok": [
+   "ul Ringkasan izin",
+   "section Sedang izin hari ini",
+   "section Menunggu",
+   "section Akan datang",
+   "section Ditolak atau dibatalkan",
+   "section Daftar izin",
+   "div Tampilkan",
+   "table Tabel izin siswa",
+   "section Siswa izin hari ini",
+   "section Izin per rombel",
+   "ul Izin per rombel"
+  ],
+  "hitungan": [
+   "5 dari 5 izin",
+   "Menampilkan 1–5 dari 5",
+   "0 izin",
+   "5 izin"
+  ],
+  "teksLain": [
+   "Menampilkan 1–5 dari 5",
+   "Tidak ada siswa yang izin hari ini."
+  ],
+  "contohBaris": "PH PUTRI HIDAYAT RAMADHAN XII AKL 1 Izin 2 Des – 3 Des 2 hari Acara keluarga di luar kota Menunggu Diajukan baru saja Setujui Tolak"
+ },
+ "ukur|izin-wali|390x844": {
+  "pemilihBaris": "main li[aria-label^=\"Izin \"]",
+  "barisPertamaAtas": 414,
+  "barisTerlihat": 1,
+  "barisDiHalaman": 5,
+  "tinggiBarisMedian": 225,
+  "batasBawah": 785,
+  "mainAtas": 0,
+  "mainKiri": 0,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 56,
+   "tinggi": 173,
+   "kotak": 4,
+   "kolom": 2,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|izin-wali|hp": {
+  "judul": [
+   "h1 Izin siswa",
+   "h2 Sedang izin hari ini",
+   "h2 Menunggu",
+   "h2 Akan datang",
+   "h2 Ditolak atau dibatalkan",
+   "h2 Daftar izin",
+   "h2 Siswa izin hari ini",
+   "h2 Izin per rombel"
+  ],
+  "ringkasan": [
+   "Sedang izin hari ini 0 siswa 0 sakit 0 izin",
+   "Menunggu 2 izin Perlu jawaban wali kelas",
+   "Akan datang 0 izin Sudah disetujui, mulai setelah hari ini",
+   "Ditolak atau dibatalkan 0 izin 0 ditolak 0 dibatalkan"
+  ],
+  "kolomTabel": [],
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru",
+   "button: Menunggu 2",
+   "button: Disetujui 3",
+   "button: Ditolak 0",
+   "button: Dibatalkan 0",
+   "button: Semua 5",
+   "input: Cari",
+   "select: Sakit dan izin Sakit Izin",
+   "select: Kapan saja Berlaku hari ini Akan datang Sudah lewat"
+  ],
+  "pilihan": [
+   "Sakit dan izin | Sakit | Izin",
+   "Kapan saja | Berlaku hari ini | Akan datang | Sudah lewat"
+  ],
+  "aksiBaris": [
+   "button: Setujui",
+   "button: Tolak",
+   "button: Lihat lampiran",
+   "button: Batalkan izin"
+  ],
+  "blok": [
+   "ul Ringkasan izin",
+   "section Sedang izin hari ini",
+   "section Menunggu",
+   "section Akan datang",
+   "section Ditolak atau dibatalkan",
+   "section Daftar izin",
+   "div Tampilkan",
+   "ul Tabel izin siswa",
+   "section Siswa izin hari ini",
+   "section Izin per rombel",
+   "ul Izin per rombel"
+  ],
+  "hitungan": [
+   "5 dari 5 izin",
+   "Menampilkan 1–5 dari 5",
+   "0 izin",
+   "5 izin"
+  ],
+  "teksLain": [
+   "Menampilkan 1–5 dari 5",
+   "Tidak ada siswa yang izin hari ini."
+  ],
+  "contohBaris": "PH PUTRI HIDAYAT RAMADHAN XII AKL 1 Menunggu Izin 2 Des – 3 Des 2 hari “Acara keluarga di luar kota” Diajukan Admin Ukur · baru saja Setujui Tolak"
+ },
+ "ukur|rekap-wali|1440x900": {
+  "pemilihBaris": "main table tbody tr",
+  "barisPertamaAtas": 258,
+  "barisTerlihat": 1,
+  "barisDiHalaman": 1,
+  "tinggiBarisMedian": 44,
+  "batasBawah": 900,
+  "mainAtas": 0,
+  "mainKiri": 249,
+  "h1Atas": 13.5,
+  "kpi": {
+   "atas": 56,
+   "tinggi": 76,
+   "kotak": 5,
+   "kolom": 5,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|rekap-wali|laptop": {
+  "judul": [
+   "h1 Rekap kehadiran",
+   "h2 Kehadiran",
+   "h2 Terlambat",
+   "h2 Sakit",
+   "h2 Izin",
+   "h2 Alpa",
+   "h2 Rekap per rombel"
+  ],
+  "ringkasan": [
+   "Kehadiran 98,5% 1.103 dari 1.120",
+   "Terlambat 33 dari 1.120 hari-siswa",
+   "Sakit 5 dari 1.120 hari-siswa",
+   "Izin 0 dari 1.120 hari-siswa",
+   "Alpa 12 dari 1.120 hari-siswa"
+  ],
+  "kolomTabel": [
+   "Rombel",
+   "Wali kelas",
+   "Siswa",
+   "Kehadiran",
+   "Sakit",
+   "Izin",
+   "Alpa",
+   "Terlambat"
+  ],
+  "kontrolHalaman": [
+   "combobox: Semester ganjil 2026/2027",
+   "select: Semester ganjil 2026/2027 Semester genap 2026/2027 Satu hari Rentang tanggal",
+   "input: Cari rombel atau wali kelas",
+   "button: Rombel",
+   "button: Wali kelas",
+   "button: Siswa",
+   "button: Kehadiran",
+   "button: Sakit",
+   "button: Izin",
+   "button: Alpa",
+   "button: Terlambat"
+  ],
+  "pilihan": [
+   "Semester ganjil 2026/2027 | Semester genap 2026/2027 | Satu hari | Rentang tanggal"
+  ],
+  "aksiBaris": [
+   "tautan: XII AKL "
+  ],
+  "blok": [
+   "ul Ringkasan kehadiran",
+   "section Kehadiran",
+   "section Terlambat",
+   "section Sakit",
+   "section Izin",
+   "section Alpa",
+   "div Komposisi kehadiran: Tepat waktu 1.070, Terlambat 33, Sakit 5, Izin 0, Alpa 12",
+   "section Rekap per rombel",
+   "table Rekap per rombel"
+  ],
+  "hitungan": [
+   "1.103 dari 1.120",
+   "1 dari 1 rombel"
+  ],
+  "teksLain": [
+   "Angka dalam hari sekolah. Kehadiran = hadir + terlambat dibagi semua hari tercatat. Ketuk nama rombel untuk rincian per siswa."
+  ],
+  "contohBaris": "XII AKL 1 AP Adi Permata, S.Pd. 28 98,5% 5 0 12 33"
+ },
+ "ukur|rekap-wali|390x844": {
+  "pemilihBaris": "main li:has(a[href^=\"/rekap/\"]:not([href*=\"kepatuhan\"]))",
+  "barisPertamaAtas": 429,
+  "barisTerlihat": 1,
+  "barisDiHalaman": 1,
+  "tinggiBarisMedian": 135,
+  "batasBawah": 785,
+  "mainAtas": 0,
+  "mainKiri": 0,
+  "h1Atas": 4,
+  "kpi": {
+   "atas": 93,
+   "tinggi": 224,
+   "kotak": 5,
+   "kolom": 2,
+   "berbayangan": 0,
+   "labelTerpotong": []
+  },
+  "tabel": {
+   "kartu": false
+  },
+  "kartuTerlihat": 0,
+  "kartuBerbayangan": 0,
+  "geserHorizontal": 0,
+  "galatKonsol": []
+ },
+ "isi|rekap-wali|hp": {
+  "judul": [
+   "h1 Rekap kehadiran",
+   "h2 Kehadiran",
+   "h2 Terlambat",
+   "h2 Sakit",
+   "h2 Izin",
+   "h2 Alpa",
+   "h2 Rekap per rombel"
+  ],
+  "ringkasan": [
+   "Kehadiran 98,5% 1.103 dari 1.120",
+   "Terlambat 33 dari 1.120 hari-siswa",
+   "Sakit 5 dari 1.120 hari-siswa",
+   "Izin 0 dari 1.120 hari-siswa",
+   "Alpa 12 dari 1.120 hari-siswa"
+  ],
+  "kolomTabel": [],
+  "kontrolHalaman": [
+   "select: Semester ganjil 2026/2027 Semester genap 2026/2027 Satu hari Rentang tanggal",
+   "input: Cari rombel atau wali kelas"
+  ],
+  "pilihan": [
+   "Semester ganjil 2026/2027 | Semester genap 2026/2027 | Satu hari | Rentang tanggal"
+  ],
+  "aksiBaris": [
+   "tautan: XII AKL "
+  ],
+  "blok": [
+   "ul Ringkasan kehadiran",
+   "section Kehadiran",
+   "section Terlambat",
+   "section Sakit",
+   "section Izin",
+   "section Alpa",
+   "div Komposisi kehadiran: Tepat waktu 1.070, Terlambat 33, Sakit 5, Izin 0, Alpa 12",
+   "section Rekap per rombel",
+   "ul Rekap per rombel"
+  ],
+  "hitungan": [
+   "1.103 dari 1.120",
+   "1 dari 1 rombel"
+  ],
+  "teksLain": [
+   "Angka dalam hari sekolah. Kehadiran = hadir + terlambat dibagi semua hari tercatat. Ketuk nama rombel untuk rincian per siswa."
+  ],
+  "contohBaris": "XII AKL 1 98,5% AP Adi Permata, S.Pd. · 28 siswa Sakit 5 Izin 0 Alpa 12 Telat 33"
+ },
+ "tab|izin|/^Menunggu/": {
+  "tombol": "Menunggu7",
+  "aksiBaris": [
+   "button: Lihat lampiran",
+   "button: Setujui",
+   "button: Tolak"
+  ],
+  "contohBaris": "RU RENDI UTAMI X RPL 1 Sakit 30 Nov – 1 Des 2 hari Sakit perut, istirahat di rumah Menunggu Diajukan baru saja Setujui Tolak",
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru"
+  ]
+ },
+ "tab|izin|/^Disetujui/": {
+  "tombol": "Disetujui55",
+  "aksiBaris": [
+   "button: Batalkan izin"
+  ],
+  "contohBaris": "AS ADI SAPUTRA KUSUMA X TKJ 1 Izin 9 Des 1 hari Keperluan keluarga mendesak Disetujui Vina Kusuma, S.Pd. kemarin Batalkan izin",
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru"
+  ]
+ },
+ "tab|izin|/^Ditolak/": {
+  "tombol": "Ditolak4",
+  "aksiBaris": [],
+  "contohBaris": "IN IRFAN NASUTION RAMADHAN XI TSM 1 Izin 8 Des 1 hari Tanpa surat dari orang tua Ditolak 17 hari lalu Sri Wahyuni, S.Pd. Catatan: Mohon lampirkan surat dari orang tua",
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru"
+  ]
+ },
+ "tab|izin|/^Dibatalkan/": {
+  "tombol": "Dibatalkan0",
+  "aksiBaris": [],
+  "contohBaris": "",
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru"
+  ]
+ },
+ "tab|izin|/^Semua/": {
+  "tombol": "Semua66",
+  "aksiBaris": [
+   "button: Lihat lampiran",
+   "button: Setujui",
+   "button: Tolak",
+   "button: Batalkan izin"
+  ],
+  "contohBaris": "RU RENDI UTAMI X RPL 1 Sakit 30 Nov – 1 Des 2 hari Sakit perut, istirahat di rumah Menunggu Diajukan baru saja Setujui Tolak",
+  "kontrolHalaman": [
+   "tautan: Catat izin baru -> /izin/baru"
+  ]
+ },
+ "tab|hari-ini|todo": {
+  "aksiBaris": [
+   "tautan: Isi"
+  ],
+  "contohBaris": "X AKL 1 Komputer Akuntansi Jam 3 · 08.30–09.15 YS Yoga Siregar, S.Pd. –/32 – Berlangsung Isi",
+  "baris": 13,
+  "kontrolPaginasi": [
+   "button: Perlu diisi 13",
+   "button: Belum mulai 66",
+   "button: Selesai 22",
+   "button: Semua 101"
+  ]
+ },
+ "tab|hari-ini|next": {
+  "aksiBaris": [
+   "tautan: Lihat"
+  ],
+  "contohBaris": "X AKL 1 Akuntansi Dasar Jam 4 · 09.30–10.15 DR Dewi Ramadhan, S.Pd. –/32 – Belum mulai Lihat",
+  "baris": 25,
+  "kontrolPaginasi": [
+   "button: Perlu diisi 13",
+   "button: Belum mulai 66",
+   "button: Selesai 22",
+   "button: Semua 101",
+   "button: Halaman sebelumnya",
+   "button: Halaman 1",
+   "button: Halaman 2",
+   "button: Halaman 3",
+   "button: Halaman berikutnya"
+  ]
+ },
+ "tab|hari-ini|done": {
+  "aksiBaris": [
+   "tautan: Lihat"
+  ],
+  "contohBaris": "X AKL 1 Akuntansi Dasar Jam 1 · 07.00–07.45 DR Dewi Ramadhan, S.Pd. 30/32 2 Terkirim Lihat",
+  "baris": 22,
+  "kontrolPaginasi": [
+   "button: Perlu diisi 13",
+   "button: Belum mulai 66",
+   "button: Selesai 22",
+   "button: Semua 101"
+  ]
+ },
+ "tab|hari-ini|all": {
+  "aksiBaris": [
+   "tautan: Isi",
+   "tautan: Lihat"
+  ],
+  "contohBaris": "X AKL 1 Komputer Akuntansi Jam 3 · 08.30–09.15 YS Yoga Siregar, S.Pd. –/32 – Berlangsung Isi",
+  "baris": 25,
+  "kontrolPaginasi": [
+   "button: Perlu diisi 13",
+   "button: Belum mulai 66",
+   "button: Selesai 22",
+   "button: Semua 101",
+   "button: Halaman sebelumnya",
+   "button: Halaman 1",
+   "button: Halaman 2",
+   "button: Halaman 5",
+   "button: Halaman berikutnya"
+  ]
+ },
+ "kerangka|kepsek-laptop": {
+  "tinggiStripAtas": 0,
+  "stripKontrol": [],
+  "menu": [
+   "Lewati ke isi halaman",
+   "Beranda",
+   "Pantauan sekolah",
+   "Sematkan Pantauan sekolah ke atas menu",
+   "Presensi kelas",
+   "Sematkan Presensi kelas ke atas menu",
+   "Kedatangan siswa",
+   "Sematkan Kedatangan siswa ke atas menu",
+   "Izin siswa",
+   "Sematkan Izin siswa ke atas menu",
+   "Kegiatan",
+   "Sematkan Kegiatan ke atas menu",
+   "DATA SEKOLAH",
+   "LAPORAN",
+   "KESISWAAN",
+   "GURU",
+   "LAINNYA",
+   "Panduan",
+   "Sematkan Panduan ke atas menu",
+   "Atur menu"
+  ]
+ },
+ "klik|izin-setujui|kepsek-laptop|menu": {
+  "klik": 2,
+  "langkah": [
+   "menu: Izin siswa",
+   "Setujui"
+  ],
+  "perluGulir": false
+ },
+ "klik|izin-tolak|kepsek-laptop|menu": {
+  "klik": 3,
+  "langkah": [
+   "menu: Izin siswa",
+   "Tolak",
+   "Ya, tolak"
+  ],
+  "perluGulir": false
+ },
+ "klik|izin-setujui|kepsek-laptop|beranda": {
+  "klik": 2,
+  "langkah": [
+   "beranda: Tinjau izin",
+   "Setujui"
+  ],
+  "perluGulir": false
+ },
+ "klik|izin-setujui|kepsek-hp|menu": {
+  "klik": 3,
+  "langkah": [
+   "buka Menu",
+   "menu: Izin siswa",
+   "Setujui"
+  ],
+  "perluGulir": false
+ },
+ "klik|izin-tolak|kepsek-hp|menu": {
+  "klik": 4,
+  "langkah": [
+   "buka Menu",
+   "menu: Izin siswa",
+   "Tolak",
+   "Ya, tolak"
+  ],
+  "perluGulir": false
+ },
+ "klik|izin-setujui|kepsek-hp|beranda": {
+  "klik": 2,
+  "langkah": [
+   "beranda: Tinjau izin",
+   "Setujui"
+  ],
+  "perluGulir": false
+ },
+ "klik|izin-setujui|wali-hp|menu": {
+  "klik": 2,
+  "langkah": [
+   "bilah bawah: Izin",
+   "Setujui"
+  ],
+  "perluGulir": false
+ },
+ "klik|izin-tolak|wali-hp|menu": {
+  "klik": 3,
+  "langkah": [
+   "bilah bawah: Izin",
+   "Tolak",
+   "Ya, tolak"
+  ],
+  "perluGulir": false
+ },
+ "klik|cari|laptop": {
+  "klik": 1,
+  "ctrlK": true
+ },
+ "klik|ganti-tanggal": {
+  "kepsek-laptop": {
+   "tombolHariSebelumBerikut": 0,
+   "isianTanggal": 0,
+   "tombolBerisiTanggal": 0
+  },
+  "kepsek-hp": {
+   "tombolHariSebelumBerikut": 0,
+   "isianTanggal": 0,
+   "tombolBerisiTanggal": 0
+  },
+  "guru-laptop": {
+   "tombolHariSebelumBerikut": 0,
+   "isianTanggal": 0,
+   "tombolBerisiTanggal": 0
+  },
+  "guru-hp": {
+   "tombolHariSebelumBerikut": 0,
+   "isianTanggal": 0,
+   "tombolBerisiTanggal": 0
+  }
+ },
+ "klik|isi-sesi|hp": {
+  "siswa": 32,
+  "ketukanDariBeranda": 10,
+  "ketukanIsiSesi": 9,
+  "gulir": 2,
+  "langkah": [
+   "beranda: Isi presensi",
+   "Semua hadir",
+   "baris 4",
+   "alasan Telat",
+   "baris 11",
+   "alasan Sakit",
+   "baris 21",
+   "alasan Alpa",
+   "Periksa dan kirim",
+   "Kirim presensi"
+  ]
+ },
+ "klik|isi-sesi|laptop": {
+  "siswa": 32,
+  "ketukanDariBeranda": 10,
+  "ketukanIsiSesi": 9,
+  "gulir": 1,
+  "langkah": [
+   "beranda: Isi presensi",
+   "Semua hadir",
+   "baris 4",
+   "alasan Telat",
+   "baris 11",
+   "alasan Sakit",
+   "baris 21",
+   "alasan Alpa",
+   "Periksa dan kirim",
+   "Kirim presensi"
+  ]
+ },
+ "klik|unduh-excel|kepsek-laptop": {
+  "klik": 3,
+  "langkah": [
+   "buka grup LAPORAN",
+   "menu: Rekap dan unduhan",
+   "Excel untuk e-Rapor"
+  ],
+  "perluGulir": false,
+  "terunduh": true,
+  "berkas": "rekap-kehadiran-2026-2027-sem1-semua-rombel.xlsx",
+  "pesan": [
+   "rekap-kehadiran-2026-2027-sem1-semua-rombel.xlsx diunduh."
+  ]
+ },
+ "klik|unduh-excel|kepsek-hp": {
+  "klik": 4,
+  "langkah": [
+   "buka Menu",
+   "buka grup LAPORAN",
+   "menu: Rekap dan unduhan",
+   "Excel untuk e-Rapor"
+  ],
+  "perluGulir": false,
+  "terunduh": true,
+  "berkas": "rekap-kehadiran-2026-2027-sem1-semua-rombel.xlsx",
+  "pesan": [
+   "rekap-kehadiran-2026-2027-sem1-semua-rombel.xlsx diunduh."
+  ]
+ }
+}

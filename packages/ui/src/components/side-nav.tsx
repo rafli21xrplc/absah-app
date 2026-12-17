@@ -17,6 +17,8 @@ export interface SideNavItem {
   badge?: { count: number; tone: 'stabilo' | 'alpa'; label: string };
   /** On the person's pinned list (V12): the pin next to it stays visible and unpins it. */
   pinned?: boolean;
+  /** A fixed item (e.g. "Beranda"): no pin button, whatever `onTogglePin` says. */
+  fixed?: boolean;
 }
 
 const BADGE = { stabilo: 'bg-stabilo-soft text-on-stabilo-soft', alpa: 'bg-alpa-soft text-alpa' } as const;
@@ -135,7 +137,7 @@ export function SideNav({ groups, linkAs, label = messages.sideNav.label, onNavi
                       // The current item is bold, filled and has a 4 px bar on the left (v3), so it does not depend on colour alone.
                       'relative flex min-h-11 items-center gap-3 rounded-kontrol px-3 text-isi no-underline lg:min-h-10',
                       // Room on the right for the pin button, which sits over the link (a button may not live inside a link).
-                      onTogglePin && 'pr-11 lg:max-xl:pr-0',
+                      onTogglePin && !item.fixed && 'pr-11 lg:max-xl:pr-0',
                       dark && 'lg:max-xl:justify-center lg:max-xl:px-0',
                       item.current
                         ? dark
@@ -161,7 +163,7 @@ export function SideNav({ groups, linkAs, label = messages.sideNav.label, onNavi
                       </span>
                     )}
                   </Link>
-                  {onTogglePin && (
+                  {onTogglePin && !item.fixed && (
                     <button
                       type="button"
                       aria-label={item.pinned ? messages.sideNav.unpin(item.label) : messages.sideNav.pin(item.label)}

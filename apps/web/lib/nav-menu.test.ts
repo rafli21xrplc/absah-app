@@ -3,7 +3,7 @@ import type { Role } from '@absah/contracts';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { currentBarKey, currentItemKey, menuContext, STAFF_MENU, TEACHER_BAR, usesTeacherBar, visibleMenu } from './nav-menu';
+import { currentBarKey, currentItemKey, HOME_LINK, menuContext, STAFF_MENU, TEACHER_BAR, usesTeacherBar, visibleMenu } from './nav-menu';
 
 const labels = (roles: Role[], caps = presetCapabilities('smp', false)) =>
   visibleMenu(menuContext(roles, caps)).flatMap((g) => g.items.map((i) => i.label));
@@ -231,5 +231,17 @@ describe('teacher bottom bar', () => {
     expect(currentBarKey('/')).toBe('menu');
     expect(currentBarKey('/kegiatan')).toBeNull();
     expect(currentBarKey('/izin-guru')).toBeNull();
+  });
+});
+
+describe('Beranda (UIX-02 E1)', () => {
+  it('is its own fixed link to "/", outside the menu a person can arrange, pin from or see in Pintasan', () => {
+    expect(HOME_LINK).toMatchObject({ label: 'Beranda', href: '/' });
+    const items = STAFF_MENU.flatMap((g) => g.items);
+    expect(items.some((i) => i.href === HOME_LINK.href || i.key === HOME_LINK.key)).toBe(false);
+  });
+
+  it('does not make another item current on the home page', () => {
+    expect(currentItemKey(visibleMenu(menuContext(['admin'], presetCapabilities('smp', false))), '/')).toBeNull();
   });
 });

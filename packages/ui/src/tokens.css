@@ -25,9 +25,9 @@
   --alpa: #C42B2B;
   --alpa-soft: #FDE8E8;
   --papan-tipis: #F0F8F4;
-  --sidebar: #FFFFFF;
-  --sidebar-hover: #F1F5F3;
-  --sidebar-aktif: #DFF3EA;
+  --sidebar: #F3F6F4;
+  --sidebar-hover: #E7EDEA;
+  --sidebar-aktif: #FFFFFF;
   --sidebar-garis: #E6ECE9;
   --on-sidebar: #111C18;
   --sidebar-muted: #52605A;
@@ -97,9 +97,9 @@
     --alpa: #F28B8B;
     --alpa-soft: #3D1C1C;
     --papan-tipis: #15211D;
-    --sidebar: #121B18;
-    --sidebar-hover: #1C2723;
-    --sidebar-aktif: #163D30;
+    --sidebar: #0D1412;
+    --sidebar-hover: #141C19;
+    --sidebar-aktif: #1F2C27;
     --sidebar-garis: #25302B;
     --on-sidebar: #E8ECEA;
     --sidebar-muted: #9AA7A2;
@@ -160,9 +160,9 @@
   --alpa: #F28B8B;
   --alpa-soft: #3D1C1C;
   --papan-tipis: #15211D;
-  --sidebar: #121B18;
-  --sidebar-hover: #1C2723;
-  --sidebar-aktif: #163D30;
+  --sidebar: #0D1412;
+  --sidebar-hover: #141C19;
+  --sidebar-aktif: #1F2C27;
   --sidebar-garis: #25302B;
   --on-sidebar: #E8ECEA;
   --sidebar-muted: #9AA7A2;

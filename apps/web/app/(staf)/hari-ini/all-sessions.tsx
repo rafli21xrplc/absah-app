@@ -1,14 +1,14 @@
 'use client';
 
 import type { SessionSummary } from '@absah/contracts';
-import { Avatar, BoardSection, buttonStyles, Chip, CountList, cx, messages, PageColumns, Pagination, SearchBox, SegmentedControl, SessionItem, Table, TableBody, TableHead, TableRow, Td, Th, type ChipTone, type SessionItemVariant } from '@absah/ui';
+import { Avatar, buttonStyles, Chip, CountList, cx, ListBody, ListSection, ListToolbar, messages, PageColumns, Pagination, SearchBox, SegmentedControl, SessionItem, SummaryBlock, Table, TableBody, TableHead, TableRow, Td, Th, type ChipTone, type SessionItemVariant } from '@absah/ui';
 import { CircleCheck, CircleDashed, CircleDot, Clock, Hourglass, Lock, Smartphone, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { dotted, metaOf, timeOf, titleOf } from './session-text';
 
 const t = messages.today;
-const PAGE = 10;
+const PAGE = 25;
 
 export type RowState = 'now' | 'fill' | 'next' | 'done' | 'missed' | 'locked' | 'waiting';
 export type Filter = 'todo' | 'next' | 'done' | 'all';
@@ -51,44 +51,48 @@ function useView(rows: { session: SessionSummary; state: RowState }[], view: All
   return { count, shown, pageCount, page, slice };
 }
 
-/** Filter and search on ONE row (UIX-01 K4): the filter on the left, the search on the right; they wrap under each other on a phone. */
-function Toolbar({ view, onView, count }: { view: AllSessionsView; onView: (patch: Partial<AllSessionsView>) => void; count: (f: Filter) => number }) {
+/** The filter as tabs, then the search (UIX-02 L6, L7). */
+function Controls({ view, onView, count }: { view: AllSessionsView; onView: (patch: Partial<AllSessionsView>) => void; count: (f: Filter) => number }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <SegmentedControl label={t.allFilter} value={view.filter} onChange={(f) => onView({ filter: f, page: 1 })} options={FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f], count: count(f) }))} />
-      <SearchBox label={t.allSearch} value={view.query} onChange={(v) => onView({ query: v, page: 1 })} className="w-full sm:w-56" />
-    </div>
+    <>
+      <SegmentedControl variant="underline" label={t.allFilter} value={view.filter} onChange={(f) => onView({ filter: f, page: 1 })} options={FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f], count: count(f) }))} />
+      <ListToolbar>
+        <SearchBox label={t.allSearch} value={view.query} onChange={(v) => onView({ query: v, page: 1 })} className="w-full sm:w-72" />
+      </ListToolbar>
+    </>
   );
 }
 
 const ITEM_VARIANT: Record<RowState, SessionItemVariant> = { now: 'unfilled', fill: 'unfilled', next: 'next', done: 'done', missed: 'missed', locked: 'locked', waiting: 'waiting' };
 
 /**
- * "Semua sesi" on a phone (B8): the same filter, search and pages of ten as the laptop table, as cards. Before, 101 cards came
+ * "Semua sesi" on a phone (B8): the same filter, search and pages of 25 as the laptop table, as a list divided by lines. Before, 101 cards came
  * down in one 11,000 px list and the filter was missing.
  */
 export function AllSessionsList({ rows, view, onView }: { rows: { session: SessionSummary; state: RowState }[]; view: AllSessionsView; onView: (patch: Partial<AllSessionsView>) => void }) {
   const { count, shown, pageCount, page, slice } = useView(rows, view);
   return (
-    <BoardSection title={t.allTitle} subtitle={t.allSubtitle} count={t.allAside.replace('{n}', String(shown.length))} state="ready">
-      <Toolbar view={view} onView={onView} count={count} />
+    <ListSection title={t.allTitle}>
+      <Controls view={view} onView={onView} count={count} />
       {shown.length === 0 ? (
-        <p className="m-0 text-isi text-tinta-muted">{t.allPhoneEmpty}</p>
+        <ListBody>
+          <p className="m-0 text-isi text-tinta-muted">{t.allPhoneEmpty}</p>
+        </ListBody>
       ) : (
-        <ul aria-label={t.allTitle} className="m-0 flex list-none flex-col gap-2 p-0">
+        <ul aria-label={t.allTitle} className="m-0 flex list-none flex-col p-0">
           {slice.map(({ session: s, state }) => (
-            <SessionItem key={s.id} variant={ITEM_VARIANT[state]} time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, true)} href={`/sesi/${s.id}`} linkAs={Link} />
+            <SessionItem key={s.id} flat variant={ITEM_VARIANT[state]} time={timeOf(s)} title={titleOf(s)} meta={metaOf(s, true)} href={`/sesi/${s.id}`} linkAs={Link} />
           ))}
         </ul>
       )}
-      <Pagination page={page} pageCount={pageCount} total={shown.length} size={PAGE} onPage={(p) => onView({ page: p })} />
-    </BoardSection>
+      <Pagination page={page} pageCount={pageCount} total={shown.length} size={PAGE} onPage={(p) => onView({ page: p })} className="px-4 py-3 lg:px-6" />
+    </ListSection>
   );
 }
 
 /**
- * "Semua sesi" on a laptop (PG2, v3 DataTable in V5): toolbar on one row, a table with a sticky head and first column, pages of ten,
- * every row one line of 36 px. Filter, search and page live in the URL (the page passes them in). The state of each row comes from
+ * "Semua sesi" on a laptop (PG2, flat since UIX-02): tabs, toolbar, a full-width table with a sticky head, pages of 25,
+ * every row one line of 44 px. Filter, search and page live in the URL (the page passes them in). The state of each row comes from
  * the page's own grouping (groupToday on the server clock), never worked out again here. One row per session: the API has no
  * per-student daily list with jam masuk/pulang yet (TODO(api), docs/ui-v3-audit.md item 7).
  *
@@ -124,24 +128,27 @@ export function AllSessionsTable({ rows, view, onView }: { rows: { session: Sess
 
   return (
     <PageColumns
+      flat
       from="2xl"
       aside={
         <>
-          <BoardSection title={t.perPeriodTitle} subtitle={t.perPeriodAside} state="ready">
+          <SummaryBlock title={t.perPeriodTitle} aside={t.perPeriodAside}>
             <CountList label={t.perPeriodTitle} rows={perPeriod} tone="hadir" />
-          </BoardSection>
-          <BoardSection title={t.mostAbsentTitle} state={mostAbsent.length > 0 ? 'ready' : 'empty'} emptyText={t.mostAbsentNone}>
-            <CountList label={t.mostAbsentTitle} rows={mostAbsent} tone="alpa" />
-          </BoardSection>
+          </SummaryBlock>
+          <SummaryBlock title={t.mostAbsentTitle}>
+            {mostAbsent.length > 0 ? <CountList label={t.mostAbsentTitle} rows={mostAbsent} tone="alpa" /> : <p className="m-0 text-small text-tinta-muted">{t.mostAbsentNone}</p>}
+          </SummaryBlock>
         </>
       }
     >
-      <BoardSection title={t.allTitle} subtitle={t.allSubtitle} count={t.allAside.replace('{n}', String(shown.length))} state="ready">
-        <Toolbar view={view} onView={onView} count={count} />
+      <ListSection title={t.allTitle}>
+        <Controls view={view} onView={onView} count={count} />
         {shown.length === 0 ? (
-          <p className="m-0 text-isi text-tinta-muted">{t.allEmpty}</p>
+          <ListBody>
+            <p className="m-0 text-isi text-tinta-muted">{t.allEmpty}</p>
+          </ListBody>
         ) : (
-          <Table bare dense sticky caption={t.allTable} className="min-w-160 table-fixed">
+          <Table flat caption={t.allTable} className="min-w-160 table-fixed">
             <colgroup>
               <col />
               <col className="w-38" />
@@ -226,8 +233,8 @@ export function AllSessionsTable({ rows, view, onView }: { rows: { session: Sess
             </TableBody>
           </Table>
         )}
-        <Pagination page={page} pageCount={pageCount} total={shown.length} size={PAGE} onPage={(p) => onView({ page: p })} />
-      </BoardSection>
+        <Pagination page={page} pageCount={pageCount} total={shown.length} size={PAGE} onPage={(p) => onView({ page: p })} className="px-4 py-3 lg:px-6" />
+      </ListSection>
     </PageColumns>
   );
 }

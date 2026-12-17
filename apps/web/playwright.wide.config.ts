@@ -7,6 +7,6 @@ import base from './playwright.config';
  */
 export default defineConfig({
   ...base,
-  testIgnore: /(kepadatan|uix01-verifikasi)\.spec\.ts/,
+  testIgnore: /(kepadatan|uix01-verifikasi|uix02-ukur)\.spec\.ts/,
   projects: [{ name: 'laptop-1440', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
 });

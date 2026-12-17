@@ -1,5 +1,6 @@
 import type { CapabilityKey, CapabilityValues } from '@absah/capabilities';
 import type { Role } from '@absah/contracts';
+import { messages } from '@absah/ui/messages';
 import {
   Bell,
   BookOpen,
@@ -19,6 +20,7 @@ import {
   Handshake,
   LayoutGrid,
   HeartPulse,
+  House,
   LayoutDashboard,
   ListChecks,
   MessageSquareText,
@@ -239,6 +241,12 @@ export interface VisibleGroup {
 }
 
 /** The menu this user sees: hidden entries dropped, labels resolved, groups left empty dropped. */
+/**
+ * "Beranda" (UIX-02 E1): on top of the menu for every staff role. Deliberately not in STAFF_MENU, so "Atur menu" cannot hide,
+ * pin or group it, "Pintasan" never offers it and the guide needs no topic for it.
+ */
+export const HOME_LINK = { key: 'beranda', label: messages.breadcrumb.home, href: '/', icon: House } as const;
+
 export function visibleMenu(ctx: MenuContext, menu: readonly MenuGroup[] = STAFF_MENU): VisibleGroup[] {
   const out: VisibleGroup[] = [];
   for (const group of menu) {

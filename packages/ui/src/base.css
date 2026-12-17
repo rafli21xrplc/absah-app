@@ -74,17 +74,17 @@ input[type='radio'] {
   cursor: pointer;
 }
 
-/* Focus ring (token focus): 2 px green board ring with a 2 px chalk gap. The transparent outline keeps a ring in
-   forced-colors mode, where box-shadow is dropped. */
+/* Focus ring (token focus): 2 px green board ring with a 2 px gap. The ring is an OUTLINE, so no shadow (a primary button, a
+   chosen segment, a card) can take it away (UIX-02 L16). The box-shadow only colours the gap where nothing else has a shadow. */
 :focus-visible {
-  outline: 2px solid transparent;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--kapur), 0 0 0 4px var(--focus);
+  box-shadow: 0 0 0 2px var(--kapur);
 }
 
 /* Side menu (v3, light): the same papan ring, with a gap in the menu's own colour. Stabilo is never a focus ring. */
 .surface-sidebar :focus-visible {
-  box-shadow: 0 0 0 2px var(--sidebar), 0 0 0 4px var(--focus);
+  box-shadow: 0 0 0 2px var(--sidebar);
 }
 
 /* Cards (Card, BoardSection, Table, status boxes): the v3 two-layer shadow (token shadow-kartu) lifts white cards off latar-app. */
@@ -95,6 +95,15 @@ input[type='radio'] {
 @media (min-width: 1024px) {
   .lg-card-surface {
     box-shadow: var(--shadow-kartu);
+  }
+}
+
+/* UIX-02 L1: from 1024 px the staff page area is one kapur-raised surface, so a card (same colour) needs a 1 px line to stand
+   out. A ring outside the box, so a card's own state border stays visible. */
+@media (min-width: 1024px) {
+  .surface-content .card-surface,
+  .surface-content .lg-card-surface {
+    box-shadow: 0 0 0 1px var(--garis), var(--shadow-kartu);
   }
 }
 

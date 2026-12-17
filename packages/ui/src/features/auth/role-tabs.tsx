@@ -38,7 +38,7 @@ export function RoleTabs<K extends string>({ label, tabs, value, onValueChange, 
           </RTabs.Trigger>
         ))}
       </RTabs.List>
-      <RTabs.Content value={value} className="flex flex-col gap-5 outline-none">
+      <RTabs.Content value={value} className="flex flex-col gap-5">
         {children}
       </RTabs.Content>
     </RTabs.Root>

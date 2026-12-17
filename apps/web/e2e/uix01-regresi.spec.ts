@@ -291,34 +291,69 @@ test('V7 /izin: tabel di 1280x800 dan 1280x720, kartu di 1279 dan 1024; kolom Ti
   }
 });
 
-test('Bilah alat /izin: 76 px (2 baris) di 1280, 1 baris di 1440', async ({ browser }) => {
-  const ukur = async (w: number) => {
+// UIX-02 L6/L7: tab status jadi lapisan sendiri (garis bawah) dan bilah alat satu baris mulai 1280 px.
+test('Bilah alat /izin (UIX-02): tab satu baris <=40 px di atas bilah alat satu baris <=56 px, di 1280 dan 1440', async ({ browser }) => {
+  for (const w of [1280, 1440]) {
     const { context, page } = await buka(browser, 'kepsek', { w, h: 900 });
     await pergi(page, '/izin');
-    // Sama dengan pengukur kepadatan (K4): kontrol di atas tabel pertama, di dalam main, di luar dialog.
     const r = await page.evaluate(() => {
       const main = document.querySelector('main') as HTMLElement;
-      const tabel = main.querySelector('table');
-      const batas = tabel ? tabel.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
-      const kontrol = [...main.querySelectorAll<HTMLElement>('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, [role="combobox"], [role="tablist"], [role="radiogroup"], [role="group"]:has(> button[aria-pressed]), button[aria-haspopup]')].filter(
-        (el) => el.getBoundingClientRect().width >= 12 && el.getBoundingClientRect().height > 0 && !el.closest('table') && el.getBoundingClientRect().bottom <= batas + 1 && !el.closest('[role="dialog"]'),
-      );
-      if (kontrol.length === 0) return null;
-      const atas = kontrol.map((c) => c.getBoundingClientRect().top).sort((x, y) => x - y);
+      const batas = main.querySelector('table')!.getBoundingClientRect().top;
+      const kotak = (el: Element) => el.getBoundingClientRect();
+      const tampak = (el: Element) => kotak(el).width >= 12 && kotak(el).height > 0 && !el.closest('table') && !el.closest('[role="dialog"]') && kotak(el).bottom <= batas + 1;
+      const tab = [...main.querySelectorAll('[role="group"]:has(> button[aria-pressed])')].filter(tampak);
+      const isian = [...main.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, [role="combobox"], button[aria-haspopup]')].filter(tampak);
+      const atas = isian.map((c) => kotak(c).top + kotak(c).height / 2).sort((x, y) => x - y);
       const baris = atas.reduce<number[]>((acc, t) => (acc.length === 0 || t - acc[acc.length - 1]! > 12 ? [...acc, t] : acc), []).length;
-      return { tinggi: Math.max(...kontrol.map((c) => c.getBoundingClientRect().bottom)) - Math.min(...kontrol.map((c) => c.getBoundingClientRect().top)), baris, jumlah: kontrol.length };
+      // Bilah = leluhur terdekat yang memuat semua isian dan tidak memuat tab.
+      let bilah = isian[0]!.parentElement!;
+      while (bilah.parentElement && !isian.every((i) => bilah.contains(i))) bilah = bilah.parentElement;
+      while (bilah.parentElement && !bilah.parentElement.contains(tab[0]!) && bilah.parentElement !== main) bilah = bilah.parentElement;
+      return {
+        tab: tab.length,
+        tinggiTab: Math.max(0, ...[...(tab[0]?.querySelectorAll('button') ?? [])].map((b) => kotak(b).height)),
+        isian: isian.length,
+        baris,
+        tinggiBilah: kotak(bilah).height,
+        tabDiAtas: tab[0] ? kotak(tab[0]).bottom <= Math.min(...isian.map((c) => kotak(c).top)) + 1 : false,
+      };
     });
+    test.info().annotations.push({ type: 'bilah', description: `${w}: ${JSON.stringify(r)}` });
+    expect(r.tab, `${w}: tab status ${JSON.stringify(r)}`).toBe(1);
+    expect(Math.round(r.tinggiTab), `${w}: tab <= 40 px ${JSON.stringify(r)}`).toBeLessThanOrEqual(40);
+    expect(r.isian, `${w}: cari, Jenis, Waktu ${JSON.stringify(r)}`).toBeGreaterThanOrEqual(3);
+    expect(r.baris, `${w}: bilah satu baris ${JSON.stringify(r)}`).toBe(1);
+    expect(Math.round(r.tinggiBilah), `${w}: bilah <= 56 px (+1 px garis) ${JSON.stringify(r)}`).toBeLessThanOrEqual(57);
+    expect(r.tabDiAtas, `${w}: tab di atas bilah ${JSON.stringify(r)}`).toBe(true);
     await context.close();
-    return r;
-  };
-  const a = await ukur(1280);
-  const b = await ukur(1440);
-  test.info().annotations.push({ type: 'bilah', description: JSON.stringify({ 1280: a, 1440: b }) });
-  expect(a, 'bilah alat ditemukan').not.toBeNull();
-  expect(a!.baris, `1280: 2 baris ${JSON.stringify(a)}`).toBe(2);
-  expect(Math.round(a!.tinggi), `1280: <= 80 px ${JSON.stringify(a)}`).toBeLessThanOrEqual(80);
-  expect(b!.baris, `1440: 1 baris ${JSON.stringify(b)}`).toBe(1);
-  expect(Math.round(b!.tinggi), `1440: <= 52 px ${JSON.stringify(b)}`).toBeLessThanOrEqual(52);
+  }
+});
+
+// UIX-02 B3 (putaran 1): dengan isian Jurusan bilah alat /rekap pecah dua baris (101 px) di 1440. Data demo tidak berjurusan,
+// jadi stream ditambahkan ke jawaban API di peramban; kalimat cakupan berkas harus tetap terbaca pembaca layar.
+test('Bilah alat /rekap dengan Jurusan (UIX-02 L7): satu baris <=56 px di 1366 dan 1440, cakupan berkas tetap disebut', async ({ browser }) => {
+  for (const w of [1366, 1440]) {
+    const { context, page } = await buka(browser, 'kepsek', { w, h: 900 });
+    await page.route('**/api/v1/reports/attendance/classes*', async (route) => {
+      const response = await route.fetch();
+      const json = (await response.json()) as { items: Record<string, unknown>[] };
+      json.items = json.items.map((c, i) => ({ ...c, stream: i % 2 ? 'ipa' : 'ips' }));
+      await route.fulfill({ response, json });
+    });
+    await pergi(page, '/rekap');
+    const main = page.locator('main');
+    const jurusan = main.getByRole('combobox', { name: 'Jurusan' });
+    await expect(jurusan).toBeVisible();
+    await expect(main.getByText('Berkas untuk semua rombel.')).toHaveCount(1);
+    const tinggi = await jurusan.evaluate((el) => {
+      let bilah: Element | null = el;
+      while (bilah && !bilah.querySelector('input[type="search"]')) bilah = bilah.parentElement;
+      return bilah ? bilah.getBoundingClientRect().height : -1;
+    });
+    expect(Math.round(tinggi), `${w}: tinggi bilah`).toBeGreaterThan(0);
+    expect(Math.round(tinggi), `${w}: bilah <= 56 px (+1 px garis)`).toBeLessThanOrEqual(57);
+    await context.close();
+  }
 });
 
 test('TPPK: membuka beranda anggota (kepsek) tidak menambah audit tppk.reports_listed dan tidak memanggil /tppk/reports', async ({ browser }) => {

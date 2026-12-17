@@ -261,7 +261,7 @@ export function StackedBars({ title, bars, legend, compact = false }: { title: s
 /** The search box inside a card's header (smaller than the page toolbar's). The label is for screen readers. */
 export function SearchBox({ label, value, onChange, placeholder, className }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
   return (
-    <label className={cx('box-border flex min-h-10 min-w-0 items-center gap-2 rounded-md border border-garis bg-kapur px-3 focus-within:border-papan lg:min-h-9', className)}>
+    <label className={cx('box-border flex min-h-10 min-w-0 items-center gap-2 rounded-md border border-garis bg-kapur px-3 focus-within:border-papan has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus lg:min-h-9', className)}>
       <Search aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-tinta-muted" />
       <span className="sr-only">{label}</span>
       <input
@@ -269,7 +269,7 @@ export function SearchBox({ label, value, onChange, placeholder, className }: { 
         value={value}
         placeholder={placeholder ?? label}
         onChange={(e) => onChange(e.target.value)}
-        className="min-w-0 flex-1 border-0 bg-transparent p-0 text-body text-tinta placeholder:text-tinta-muted focus-visible:!shadow-none lg:text-isi"
+        className="min-w-0 flex-1 border-0 bg-transparent p-0 text-body text-tinta placeholder:text-tinta-muted focus-visible:!shadow-none focus-visible:!outline-none lg:text-isi"
       />
     </label>
   );
@@ -334,7 +334,7 @@ export function usePaged<T>(items: readonly T[], size = 10) {
 }
 
 /** "1–10 dari 24" and the page buttons, as in the reference's table footer. */
-export function Pagination({ page, pageCount, total, size, onPage }: { page: number; pageCount: number; total: number; size: number; onPage: (p: number) => void }) {
+export function Pagination({ page, pageCount, total, size, onPage, className }: { page: number; pageCount: number; total: number; size: number; onPage: (p: number) => void; className?: string }) {
   const t = messages.dashboardParts;
   if (total === 0) return null;
   const from = (page - 1) * size + 1;
@@ -342,7 +342,7 @@ export function Pagination({ page, pageCount, total, size, onPage }: { page: num
   const pages = pageList(page, pageCount);
   const btn = 'inline-flex size-9 cursor-pointer items-center justify-center rounded-kontrol border text-isi-strong tabular-nums disabled:cursor-not-allowed disabled:opacity-40';
   return (
-    <nav aria-label={t.pages} className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3">
+    <nav aria-label={t.pages} className={cx('flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3', className)}>
       <p className="m-0 text-small text-tinta-muted">{t.range.replace('{from}', String(from)).replace('{to}', String(to)).replace('{total}', String(total))}</p>
       {pageCount > 1 && (
         <ul className="m-0 flex list-none items-center gap-1 p-0">

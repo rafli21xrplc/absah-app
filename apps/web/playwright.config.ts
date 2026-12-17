@@ -3,8 +3,9 @@ import { API_ENV, API_PORT, API_SERVER_DIR, KIOSK_DIR, KIOSK_PORT, KIOSK_URL, WE
 
 export default defineConfig({
   testDir: './e2e',
-  // Pengukur dan verifikasi UIX-01: butuh data demo dan UKUR_PASSWORD, dijalankan lewat playwright.ukur.config.ts dan playwright.verif.config.ts.
-  testIgnore: /(kepadatan|uix01-verifikasi|uix01-regresi)\.spec\.ts/,
+  // Pengukur dan verifikasi UIX-01/02: butuh data demo dan UKUR_PASSWORD, dijalankan lewat playwright.ukur.config.ts,
+  // playwright.verif.config.ts, dan e2e/uix02-ukur.sh (playwright.uix02.config.ts).
+  testIgnore: /(kepadatan|uix01-verifikasi|uix01-regresi|uix02-ukur)\.spec\.ts/,
   timeout: 90_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,

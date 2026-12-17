@@ -106,8 +106,6 @@ export const messages = {
     mostAbsentTitle: 'Tidak hadir terbanyak',
     mostAbsentNone: 'Belum ada sesi terkirim dengan siswa tidak hadir.',
     absentOf: '{n} siswa',
-    allAside: '{n} sesi',
-    allSubtitle: 'Satu baris per sesi; status mengikuti jam sekolah',
     pageTitle: 'Presensi kelas',
     statOf: 'dari {n} sesi',
     statShare: '{pct} sesi hari ini sudah diisi',
@@ -1051,6 +1049,8 @@ export const messages = {
   search: {
     trigger: 'Cari',
     title: 'Pencarian',
+    /** Shown in the side menu's field; the field's name stays the whole placeholder. */
+    short: 'Cari',
     placeholder: 'Cari halaman, siswa, atau tindakan',
     empty: 'Tidak ada yang cocok.',
     loading: 'Mencari…',

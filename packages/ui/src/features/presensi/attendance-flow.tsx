@@ -151,7 +151,7 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
     // Saved on the phone is "tersimpan" until the last waiting one went out; then it is simply sent.
     const saved = phase === 'saved' && waitingCount > 0;
     return (
-      <main className="mx-auto box-border flex min-h-dvh w-full max-w-xl flex-col items-center justify-center gap-4 px-6 py-8 text-center lg:min-h-[calc(100dvh-4.5rem)]">
+      <main className="mx-auto box-border flex min-h-dvh w-full max-w-xl flex-col items-center justify-center gap-4 px-6 py-8 text-center lg:min-h-dvh">
         <span aria-hidden className={cx('inline-flex size-16 items-center justify-center rounded-lg', saved ? 'bg-stabilo text-on-stabilo' : 'bg-papan text-on-papan')}>
           {saved ? <Smartphone strokeWidth={2.25} className="size-8" /> : <CircleCheck strokeWidth={2.25} className="size-8" />}
         </span>
@@ -197,7 +197,7 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
     <ToastProvider duration={7000} viewportClassName="pointer-events-none fixed inset-x-0 bottom-28 z-50 m-0 flex list-none flex-col gap-2 p-4 sm:left-auto sm:right-4 sm:w-96">
       {/* Phone: one column of the screen's height. Laptop (V10): the whole width next to the menu; the list fills the left in
           columns and scrolls on its own, progress, filters, totals and the send button stay in the panel on the right. */}
-      <main className="mx-auto box-border flex h-[calc(100dvh-var(--offline-notice,0px))] w-full max-w-xl flex-col lg:grid lg:h-[calc(100dvh-4.5rem-var(--offline-notice,0px))] lg:max-w-none lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_minmax(0,1fr)_auto] lg:gap-x-6 lg:px-8 lg:pb-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <main className="mx-auto box-border flex h-[calc(100dvh-var(--offline-notice,0px))] w-full max-w-xl flex-col lg:grid lg:h-[calc(100dvh-var(--offline-notice,0px))] lg:max-w-none lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_minmax(0,1fr)_auto] lg:gap-x-6 lg:px-8 lg:pb-6 lg:pt-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <header className="lg-card-surface flex shrink-0 items-center gap-3 border-b border-garis bg-kapur-raised px-3 py-3 lg:col-span-2 lg:mb-6 lg:rounded-kartu lg:border-b-0 lg:px-5">
           <Link href={backHref} aria-label={t.back} className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-tinta no-underline">
             <span aria-hidden className="text-h2">‹</span>

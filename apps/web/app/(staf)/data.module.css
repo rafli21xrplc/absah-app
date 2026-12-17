@@ -2,10 +2,10 @@
   margin: 0 auto;
   padding: 24px 16px 48px;
 }
-/* V10: no cap, the page fills the space next to the side menu, on the same left edge as the breadcrumb. */
+/* V10: no cap, the page fills the space next to the side menu. UIX-02: 24 px from the top, there is no strip above. */
 @media (min-width: 1024px) {
   .main {
-    padding: 8px 32px 48px;
+    padding: 24px 32px 48px;
   }
   .toolbar > * {
     flex: 0 1 18rem;

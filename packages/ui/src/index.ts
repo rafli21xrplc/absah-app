@@ -73,3 +73,4 @@ export { DeltaPill, deltaOf, type DeltaDirection, type DeltaMeaning, type DeltaP
 export { StackBar, stackLabel, type StackBarProps, type StackPart, type StackTone } from './components/stack-bar';
 export { DateSwitcher, PageHeader, type DateSwitcherProps, type PageHeaderProps } from './components/page-header';
 export { ActivityFeed, Histogram, HeroRingCard, IconChip, ListCardList, ListCardRow, StatGroupCard, SummaryCard, type SummaryCardProps, TrendBarChart, percentText, trendSummary, type ActivityItem, type HeroRingCardProps, type HistogramBin, type IconTone, type ListCardRowProps, type StatGroupCardProps, type StatTileData, type TrendBarChartProps, type TrendPoint } from './features/papan/v3';
+export { KpiStrip, KpiStripSkeleton, ListBody, ListHeader, ListMain, ListSection, ListToolbar, SummaryBlock, type KpiItem, type ListHeaderProps } from './features/list/list-parts';

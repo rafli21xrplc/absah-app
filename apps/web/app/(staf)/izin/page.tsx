@@ -10,14 +10,18 @@ import {
   Chip,
   CountList,
   cx,
-  DataCard,
-  DataHeader,
   DecisionDialog,
   EmptyState,
   ErrorState,
+  KpiStrip,
+  KpiStripSkeleton,
+  ListBody,
+  ListHeader,
+  ListMain,
+  ListSection,
+  ListToolbar,
   messages,
   PageColumns,
-  PageMain,
   Pagination,
   PersonCell,
   RowActions,
@@ -25,8 +29,7 @@ import {
   SegmentedControl,
   Select,
   SkeletonRows,
-  StatCard,
-  StatCardSkeleton,
+  SummaryBlock,
   Table,
   TableBody,
   TableHead,
@@ -34,10 +37,11 @@ import {
   Td,
   Th,
   usePaged,
+  type KpiItem,
   type RowAction,
   type Tone,
 } from '@absah/ui';
-import { CalendarCheck, CalendarClock, CircleSlash, Clock, Paperclip, X } from 'lucide-react';
+import { Paperclip, X } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
@@ -63,7 +67,7 @@ import {
 import { useWorkspace } from '@/lib/workspace';
 
 const t = messages.leavePage;
-const PAGE = 10;
+const PAGE = 25;
 const TODAY_PREVIEW = 6;
 const TONE: Record<LeaveRequest['status'], Tone> = { pending: 'telat', approved: 'hadir', rejected: 'alpa', cancelled: 'netral' };
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''));
@@ -79,8 +83,8 @@ function useNow(everyMs = 60_000) {
 }
 
 /**
- * Izin siswa: the wali kelas decides parents' requests and can enter one for them (IZN). PG1: stat cards + one table card.
- * UIX-01 T6: rows are one line of 36 px on a laptop and cards on a phone (so Status and Tindakan are never off the edge), every row says
+ * Izin siswa: the wali kelas decides parents' requests and can enter one for them (IZN). UIX-02: a flat list page (KPI strip, status
+ * tabs, toolbar, table, side summaries). UIX-01 T6: rows are one line of 44 px on a laptop and a lined list on a phone (so Status and Tindakan are never off the edge), every row says
  * who, what, when it was asked, how long it waited, who decided, when and why (createdAt, decidedAt, decisionNote). At most two buttons
  * in the action column; the attachment opens from the paperclip next to the reason. What waits comes first, the longest waiting on top.
  */
@@ -194,6 +198,33 @@ export default function IzinPage() {
     .slice(0, 8)
     .map(([name, n]) => ({ key: name, label: name, value: n, text: t.count.replace('{n}', String(n)) }));
 
+  const rejected = count((l) => l.status === 'rejected');
+  const cancelled = count((l) => l.status === 'cancelled');
+  const figures: KpiItem[] = [
+    {
+      key: 'today',
+      label: t.statToday,
+      value: onToday.length,
+      unit: t.students,
+      parts: [
+        { value: onToday.filter((l) => l.kind === 'sakit').length, label: 'sakit' },
+        { value: onToday.filter((l) => l.kind === 'izin').length, label: 'izin' },
+      ],
+    },
+    { key: 'pending', label: t.pending, value: count((l) => l.status === 'pending'), unit: t.requests, note: t.pendingNote },
+    { key: 'upcoming', label: t.statUpcoming, value: count((l) => l.status === 'approved' && whenOf(l, today) === 'upcoming'), unit: t.requests, note: t.upcomingNote },
+    {
+      key: 'closed',
+      label: t.statClosed,
+      value: rejected + cancelled,
+      unit: t.requests,
+      parts: [
+        { value: rejected, label: 'ditolak' },
+        { value: cancelled, label: 'dibatalkan' },
+      ],
+    },
+  ];
+
   const clearFilters = () => {
     setQuery('');
     setKind('');
@@ -252,10 +283,9 @@ export default function IzinPage() {
   }
 
   return (
-    <PageMain width="xl">
-      <DataHeader
+    <ListMain>
+      <ListHeader
         title={t.title}
-        subtitle={t.subtitle}
         actions={
           <Link href="/izin/baru" className={cx(buttonStyles(), 'no-underline')}>
             {t.new}
@@ -263,51 +293,16 @@ export default function IzinPage() {
         }
       />
 
-      {items ? (
-        <ul aria-label={t.summary} className="m-0 grid list-none grid-cols-2 gap-4 p-0 lg:gap-6 xl:grid-cols-4">
-          <li className="flex">
-            <StatCard
-              className="flex-1"
-              title={t.statToday}
-              tone="izin"
-              icon={CalendarCheck}
-              value={onToday.length}
-              unit={t.students}
-              parts={[
-                { value: onToday.filter((l) => l.kind === 'sakit').length, label: 'sakit' },
-                { value: onToday.filter((l) => l.kind === 'izin').length, label: 'izin' },
-              ]}
-            />
-          </li>
-          <li className="flex">
-            <StatCard className="flex-1" title={t.pending} tone="telat" icon={Clock} value={count((l) => l.status === 'pending')} unit={t.requests} note={t.pendingNote} />
-          </li>
-          <li className="flex">
-            <StatCard className="flex-1" title={t.statUpcoming} tone="papan" icon={CalendarClock} value={count((l) => l.status === 'approved' && whenOf(l, today) === 'upcoming')} unit={t.requests} note={t.upcomingNote} />
-          </li>
-          <li className="flex">
-            <StatCard className="flex-1" title={t.statClosed} tone="netral" icon={CircleSlash} value={count((l) => l.status === 'rejected' || l.status === 'cancelled')} unit={t.requests} parts={[{ value: count((l) => l.status === 'rejected'), label: 'ditolak' }, { value: count((l) => l.status === 'cancelled'), label: 'dibatalkan' }]} />
-          </li>
-        </ul>
-      ) : (
-        // Same shells while loading, and nothing while the list failed: a failed list has no numbers, not zeros (B2, S4).
-        !loadError && (
-          <ul aria-hidden className="m-0 grid list-none grid-cols-2 gap-4 p-0 lg:gap-6 xl:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <li key={i} className="flex">
-                <StatCardSkeleton className="flex-1" />
-              </li>
-            ))}
-          </ul>
-        )
-      )}
+      {/* The same shape while loading, and nothing while the list failed: a failed list has no numbers, not zeros (B2, S4). */}
+      {items ? <KpiStrip label={t.summary} items={figures} /> : !loadError && <KpiStripSkeleton count={4} />}
 
       <PageColumns
+        flat
         from="2xl"
         aside={
           items ? (
             <>
-              <DataCard title={t.todayTitle} aside={t.count.replace('{n}', String(onToday.length))}>
+              <SummaryBlock title={t.todayTitle} aside={t.count.replace('{n}', String(onToday.length))}>
                 {onToday.length === 0 ? (
                   <p className="m-0 text-small text-tinta-muted">{t.todayNone}</p>
                 ) : (
@@ -327,41 +322,42 @@ export default function IzinPage() {
                       setStatus('approved');
                       setWhen('today');
                     }}
-                    className="cursor-pointer self-start border-0 bg-transparent p-0 text-small font-bold text-papan"
+                    className="min-h-11 cursor-pointer self-start border-0 bg-transparent p-0 text-small font-bold text-papan lg:min-h-9"
                   >
                     {t.todayAll.replace('{n}', String(onToday.length))}
                   </button>
                 )}
-              </DataCard>
-              <DataCard title={t.perClassTitle} aside={t.perClassAside}>
+              </SummaryBlock>
+              <SummaryBlock title={t.perClassTitle} aside={t.perClassAside}>
                 {perClass.length > 0 ? <CountList label={t.perClassTitle} rows={perClass} tone="izin" /> : <p className="m-0 text-small text-tinta-muted">{t.empty}</p>}
-              </DataCard>
+              </SummaryBlock>
             </>
           ) : null
         }
       >
-        <DataCard
-          title={t.listTitle}
-          {...(items ? { aside: fill(t.countOf, { n: shown.length, m: inStatus }) } : {})}
-          toolbar={
-            // ONE row of controls from 1280 px (K4): the status tabs, the two choices and the search. Below that they wrap. Without a list there are no counts.
-            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-              <SegmentedControl
-                label={t.show}
-                value={status}
-                onChange={setStatus}
-                options={STATUS_FILTERS.map((f) => ({ value: f, label: f === 'all' ? t.all : LEAVE_STATUS_LABELS[f], ...(items ? { count: count((l) => statusMatch(l, f)) } : {}) }))}
-              />
-              <label className="flex items-center gap-2 text-small text-tinta-muted">
-                <span className="xl:sr-only">{t.kind}</span>
+        <ListSection title={t.listTitle}>
+          {/* Without a list there are no counts. */}
+          <SegmentedControl
+            variant="underline"
+            label={t.show}
+            value={status}
+            onChange={setStatus}
+            options={STATUS_FILTERS.map((f) => ({ value: f, label: f === 'all' ? t.all : LEAVE_STATUS_LABELS[f], ...(items ? { count: count((l) => statusMatch(l, f)) } : {}) }))}
+          />
+          {/* One row from 1280 px. On a phone: the search, then the two choices side by side (their values name them). */}
+          <ListToolbar>
+            <SearchBox label={t.search} placeholder={t.searchShort} value={query} onChange={setQuery} className="w-full sm:w-72" />
+            <div className="grid w-full grid-cols-2 gap-2 sm:contents">
+              <label className="flex min-w-0 items-center gap-2 text-small text-tinta-muted">
+                <span className="max-sm:sr-only">{t.kind}</span>
                 <Select value={kind} onChange={(e) => setKind(e.target.value as '' | LeaveKind)}>
                   <option value="">{t.allKinds}</option>
                   <option value="sakit">{LEAVE_KIND_LABELS.sakit}</option>
                   <option value="izin">{LEAVE_KIND_LABELS.izin}</option>
                 </Select>
               </label>
-              <label className="flex items-center gap-2 text-small text-tinta-muted">
-                <span className="xl:sr-only">{t.when}</span>
+              <label className="flex min-w-0 items-center gap-2 text-small text-tinta-muted">
+                <span className="max-sm:sr-only">{t.when}</span>
                 <Select value={when} onChange={(e) => setWhen(e.target.value as When)}>
                   <option value="">{t.whenAll}</option>
                   <option value="today">{t.whenToday}</option>
@@ -369,52 +365,55 @@ export default function IzinPage() {
                   <option value="past">{t.whenPast}</option>
                 </Select>
               </label>
-              <SearchBox label={t.search} placeholder={t.searchShort} value={query} onChange={setQuery} className="w-full sm:w-36" />
             </div>
-          }
-          footer={items ? <Pagination page={paged.page} pageCount={paged.pageCount} total={paged.total} size={PAGE} onPage={paged.setPage} /> : null}
-        >
-          {activeFilters.length > 0 && (
-            <ul aria-label={t.activeFilters} className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
-              {activeFilters.map((f) => (
-                <li key={f.key}>
-                  <button
-                    type="button"
-                    aria-label={fill(t.removeFilter, { name: f.name })}
-                    onClick={f.clear}
-                    className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border border-garis-kuat bg-kapur-raised px-3 text-small font-semibold text-tinta hover:bg-papan-soft"
-                  >
-                    {f.name}
-                    <X aria-hidden strokeWidth={2} className="size-3" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {items && <span className="text-small tabular-nums text-tinta-muted">{fill(t.countOf, { n: shown.length, m: inStatus })}</span>}
+          </ListToolbar>
+
+          {(activeFilters.length > 0 || actionError || done || loadError || (!items && !loadError)) && (
+            <ListBody>
+              {activeFilters.length > 0 && (
+                <ul aria-label={t.activeFilters} className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+                  {activeFilters.map((f) => (
+                    <li key={f.key}>
+                      <button
+                        type="button"
+                        aria-label={fill(t.removeFilter, { name: f.name })}
+                        onClick={f.clear}
+                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border border-garis-kuat bg-kapur-raised px-3 text-small font-semibold text-tinta hover:bg-papan-soft"
+                      >
+                        {f.name}
+                        <X aria-hidden strokeWidth={2} className="size-3" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {actionError && (
+                <Banner kind="error" title={t.actionFailed}>
+                  {actionError}
+                </Banner>
+              )}
+              {done && (
+                <p role="status" className="m-0 text-small font-semibold text-papan">
+                  {done}
+                </p>
+              )}
+              {loadError && (
+                <ErrorState headingLevel="h3" title={t.errorTitle} onRetry={() => { setLoadError(null); setAttempt((n) => n + 1); }}>
+                  {t.errorBody}
+                </ErrorState>
+              )}
+              {!items && !loadError && <SkeletonRows count={4} />}
+            </ListBody>
           )}
-          {actionError && (
-            <Banner kind="error" title={t.actionFailed}>
-              {actionError}
-            </Banner>
-          )}
-          {done && (
-            <p role="status" className="m-0 text-small font-semibold text-papan">
-              {done}
-            </p>
-          )}
-          {loadError && (
-            <ErrorState headingLevel="h3" title={t.errorTitle} onRetry={() => { setLoadError(null); setAttempt((n) => n + 1); }}>
-              {t.errorBody}
-            </ErrorState>
-          )}
-          {!items && !loadError && <SkeletonRows count={4} />}
           {items && shown.length === 0 && empty}
           {shown.length > 0 && (
             <>
               <div className="hidden xl:block">
-                <Table bare dense caption={t.table} className="w-full table-fixed min-w-160">
+                <Table flat caption={t.table} className="w-full table-fixed min-w-160">
                   <TableHead>
                     <TableRow>
-                      {/* Widths are content widths (no preflight): each column is 32 px wider with its padding. From 1280 px the table has 928 px; the avatar comes from 1400 px. Names, dates, day counts and times are never cut: they take two 16 px lines, which still fit a 36 px row. Only the reason and the decider's name are cut (with a title). */}
+                      {/* Widths are content widths (no preflight): each column is 32 px wider with its padding. From 1280 px the table has the content width (about 1030 px); the avatar comes from 1400 px. Names, dates, day counts and times are never cut: they take two 16 px lines, which still fit a 44 px row. Only the reason and the decider's name are cut (with a title). */}
                       <Th className="w-44 min-[1400px]:w-56">{t.colStudent}</Th>
                       <Th className="w-40">{t.colKindDates}</Th>
                       <Th>{t.colReason}</Th>
@@ -454,7 +453,7 @@ export default function IzinPage() {
                           <Td>
                             <span className="flex min-w-0 items-center gap-1">
                               {l.hasAttachment && (
-                                // 36 px, pulled into the cell padding so the row stays 36 px high.
+                                // 36 px, pulled into the cell padding so it never makes the row higher.
                                 <Button
                                   size="40"
                                   variant="ghost"
@@ -500,7 +499,7 @@ export default function IzinPage() {
                               </span>
                             )}
                           </Td>
-                          <Td className="!px-2 !py-0">
+                          <Td className="!pl-2 !py-0">
                             <RowActions name={l.student.name} actions={actionsOf(l)} />
                           </Td>
                         </TableRow>
@@ -510,13 +509,13 @@ export default function IzinPage() {
                 </Table>
               </div>
 
-              {/* Phone and narrow laptop (under 1280 px): one card per izin. Everything a row says, with its buttons under it and no sideways scrolling. */}
-              <ul aria-label={t.table} className="m-0 flex list-none flex-col gap-2 p-0 xl:hidden">
+              {/* Phone and narrow laptop (under 1280 px): a full-width list divided by lines. Everything a row says, with its buttons under it and no sideways scrolling. */}
+              <ul aria-label={t.table} className="m-0 flex list-none flex-col p-0 xl:hidden">
                 {paged.slice.map((l) => {
                   const days = spanDays(l.startsOn, l.endsOn);
                   const d = decision(l);
                   return (
-                    <li key={l.id} aria-label={`Izin ${l.student.name}`} className="flex flex-col gap-2 rounded-md border border-garis bg-kapur-raised p-3">
+                    <li key={l.id} aria-label={`Izin ${l.student.name}`} className="flex flex-col gap-2 border-b border-hairline px-4 py-3 last:border-b-0 lg:px-6">
                       <div className="flex items-start justify-between gap-2">
                         <PersonCell name={l.student.name} detail={l.student.className} />
                         <Badge tone={TONE[l.status]}>{LEAVE_STATUS_LABELS[l.status]}</Badge>
@@ -547,7 +546,8 @@ export default function IzinPage() {
               </ul>
             </>
           )}
-        </DataCard>
+          {items && <Pagination page={paged.page} pageCount={paged.pageCount} total={paged.total} size={PAGE} onPage={paged.setPage} className="px-4 py-3 lg:px-6" />}
+        </ListSection>
       </PageColumns>
 
       {/* Tolak and Batalkan ask first. Tolak takes an optional note (one tap is enough); a failure stays in the dialog with its reason. */}
@@ -580,7 +580,7 @@ export default function IzinPage() {
           if (asking) void answerFromDialog(asking.leave, 'cancel');
         }}
       />
-    </PageMain>
+    </ListMain>
   );
 }
 

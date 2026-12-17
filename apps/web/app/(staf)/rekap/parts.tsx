@@ -96,34 +96,46 @@ export function Figures({ label, figures }: { label: string; figures: Figure[] }
 
 const number = (n: number) => n.toLocaleString('id-ID');
 
-/** Attendance of the rows on screen: the share present, then each other status, each against all recorded student-days. */
-export function AttendanceSummary({ total }: { total: { counts: Record<'H' | 'T' | 'S' | 'I' | 'A', number>; days: number; presentRate: number | null } }) {
-  const { counts, days } = total;
+interface Total {
+  counts: Record<'H' | 'T' | 'S' | 'I' | 'A', number>;
+  days: number;
+  presentRate: number | null;
+}
+
+/** The five figures of a total: the share present, then each other status, each against all recorded student-days. */
+export function summaryFigures({ counts, days, presentRate }: Total) {
   const of = days === 0 ? 'belum ada hari tercatat' : `dari ${number(days)} hari-siswa`;
+  return [
+    { label: 'Kehadiran', value: percent(presentRate), note: days === 0 ? of : `${number(counts.H + counts.T)} dari ${number(days)}`, tone: 'papan' as const, segment: 'hadir' as const },
+    { label: 'Terlambat', value: number(counts.T), note: of, tone: 'telat' as const, segment: 'telat' as const },
+    { label: 'Sakit', value: number(counts.S), note: of, tone: 'sakit' as const, segment: 'sakit' as const },
+    { label: 'Izin', value: number(counts.I), note: of, tone: 'izin' as const, segment: 'izin' as const },
+    { label: 'Alpa', value: number(counts.A), note: of, tone: 'alpa' as const, segment: 'alpa' as const },
+  ];
+}
+
+/** The same figures as one bar. Nothing to draw when no day is recorded. */
+export function CompositionBar({ counts }: { counts: Total['counts'] }) {
+  return (
+    <StackBar
+      label="Komposisi kehadiran"
+      parts={[
+        { label: 'Tepat waktu', value: counts.H, tone: 'hadir' },
+        { label: 'Terlambat', value: counts.T, tone: 'telat' },
+        { label: 'Sakit', value: counts.S, tone: 'sakit' },
+        { label: 'Izin', value: counts.I, tone: 'izin' },
+        { label: 'Alpa', value: counts.A, tone: 'alpa' },
+      ]}
+    />
+  );
+}
+
+/** Attendance of the rows on screen, as cards (the rombel and teacher pages). */
+export function AttendanceSummary({ total }: { total: Total }) {
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
-      <Figures
-        label="Ringkasan kehadiran"
-        figures={[
-          { label: 'Kehadiran', value: percent(total.presentRate), note: days === 0 ? of : `${number(counts.H + counts.T)} dari ${number(days)}`, tone: 'papan' },
-          { label: 'Terlambat', value: number(counts.T), note: of, tone: 'telat' },
-          { label: 'Sakit', value: number(counts.S), note: of, tone: 'sakit' },
-          { label: 'Izin', value: number(counts.I), note: of, tone: 'izin' },
-          { label: 'Alpa', value: number(counts.A), note: of, tone: 'alpa' },
-        ]}
-      />
-      {days > 0 && (
-        <StackBar
-          label="Komposisi kehadiran"
-          parts={[
-            { label: 'Tepat waktu', value: counts.H, tone: 'hadir' },
-            { label: 'Terlambat', value: counts.T, tone: 'telat' },
-            { label: 'Sakit', value: counts.S, tone: 'sakit' },
-            { label: 'Izin', value: counts.I, tone: 'izin' },
-            { label: 'Alpa', value: counts.A, tone: 'alpa' },
-          ]}
-        />
-      )}
+      <Figures label="Ringkasan kehadiran" figures={summaryFigures(total)} />
+      {total.days > 0 && <CompositionBar counts={total.counts} />}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { CalendarCheck, Users } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe';
+import { SearchTrigger } from './command-palette';
 import { AppShell, ErrorPage, LoadingPage, NotFoundPage, PortalFrame } from './frames';
 import { SideNav, type SideNavGroup } from './side-nav';
 
@@ -63,11 +64,47 @@ describe('SideNav', () => {
     expect(screen.getAllByRole('link').every((a) => a.className.includes('min-h-11'))).toBe(true);
   });
 
+  it('offers no pin on a fixed item (Beranda), and pins the others', () => {
+    const fixed: SideNavGroup = { key: 'beranda', items: [{ key: 'beranda', label: 'Beranda', href: '/', icon: <Users className="size-5" />, fixed: true }] };
+    render(<SideNav groups={[fixed, ...groups('hari-ini')]} onTogglePin={() => {}} />);
+    expect(screen.getByRole('link', { name: 'Beranda' }).className).not.toContain('pr-11');
+    expect(screen.queryByRole('button', { name: /Beranda/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Presensi kelas/ })).toBeTruthy();
+  });
+
   it('tells the page when a link is pressed (to close the sheet on a phone)', async () => {
     const onNavigate = vi.fn();
     render(<SideNav groups={groups('hari-ini')} onNavigate={onNavigate} linkAs={(p: React.ComponentProps<'a'>) => <a {...p} onClick={(e) => { e.preventDefault(); p.onClick?.(e); }} />} />);
     await userEvent.click(screen.getByRole('link', { name: 'Rombel' }));
     expect(onNavigate).toHaveBeenCalledOnce();
+  });
+});
+
+// UIX-02 L1, L2: beside the menu is one white surface with nothing above it; the search of a laptop sits in the menu.
+describe('staff frame', () => {
+  it('has no strip above the page, one surface for it, and white behind a flat list page on a phone', () => {
+    const { container } = render(
+      <AppShell sidebar={<span>menu</span>} sidebarHeader={<span>Absah</span>}>
+        isi
+      </AppShell>,
+    );
+    const column = container.querySelector('#isi')?.parentElement;
+    expect(column?.className).toContain('surface-content');
+    expect(column?.className).toContain('lg:bg-kapur-raised');
+    // On the outer box, which is a whole screen high on a phone.
+    expect(column?.parentElement?.className).toContain('has-[[data-page=daftar]]:bg-kapur-raised');
+    expect(column?.firstElementChild?.id).toBe('isi');
+  });
+
+  it('keeps the whole sentence as the name of the short search field', async () => {
+    const { container } = render(<SearchTrigger />);
+    const button = screen.getByRole('button', { name: /^Cari halaman, siswa, atau tindakan/ });
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
+    // The shortcut hint is beside the button, so it is not visible text the name leaves out.
+    expect(button.textContent).toBe('Cari halaman, siswa, atau tindakan Buka pencarian');
+    // No aria-label: getByLabel('Tindakan') on a page must not find the menu's search field.
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    await expectNoAxeViolations(container);
   });
 });
 

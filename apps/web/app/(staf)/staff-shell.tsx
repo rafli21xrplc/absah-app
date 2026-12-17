@@ -1,13 +1,13 @@
 'use client';
 
-import { AccountMenu, AccountSummary, AppShell, AppTopBar, NarrowScreenGuard, BottomNav, BrandMark, Breadcrumbs, Button, ThemeToggle, CommandPalette, menuItemStyles, messages, SchoolSwitcher, SearchTrigger, Select, Sheet, SideNav, ThemeSwitch, useCommandShortcut, useTheme, WorkspaceLabel, type CommandGroupData, type SideNavGroup } from '@absah/ui';
+import { AccountMenu, AccountSummary, AppShell, AppTopBar, NarrowScreenGuard, BottomNav, BrandMark, Button, CommandPalette, menuItemStyles, messages, SchoolSwitcher, SearchTrigger, Select, Sheet, SideNav, ThemeSwitch, useCommandShortcut, useTheme, WorkspaceLabel, type CommandGroupData, type SideNavGroup } from '@absah/ui';
 import { LogOut, Monitor, Moon, Search, Sun, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { LEVEL_LABELS } from '@/lib/levels';
 import { arrangeMenu, togglePin, useMenuPrefs } from '@/lib/menu-prefs';
-import { ACCOUNT_LINKS, currentBarKey, currentItemKey, TEACHER_BAR, usesTeacherBar, visibleMenu, type BarItem } from '@/lib/nav-menu';
+import { ACCOUNT_LINKS, currentBarKey, currentItemKey, HOME_LINK, TEACHER_BAR, usesTeacherBar, visibleMenu, type BarItem } from '@/lib/nav-menu';
 import { ROLE_LABELS } from '@/lib/roles';
 import { StaffMenuProvider, useLoadStaffMenu } from '@/lib/staff-menu';
 import { STUDENT_READERS } from '@/lib/student-access';
@@ -28,7 +28,7 @@ function MenuLink(props: ComponentProps<typeof Link>) {
 const FOCUS_SCREENS = ['/sesi/'];
 
 /**
- * The staff frame: side menu (240 px, 1024 px and up) or a top bar with a menu sheet (below). What the menu holds comes from
+ * The staff frame: side menu (248 px, a 72 px rail from 1024 to 1279 px) or a top bar with a menu sheet (below). What the menu holds comes from
  * lib/nav-menu.ts: roles in the active school, its capabilities and TPPK membership, never the level. Without a chosen school there is nothing
  * to navigate yet, so the home page's own picker shows alone.
  */
@@ -51,22 +51,19 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const ctx = useLoadStaffMenu();
   const groups = useMemo(() => visibleMenu(ctx), [ctx]);
   const current = currentItemKey(groups, pathname);
-  // Header crumbs: Beranda › group › page. Pages outside the menu (a session, an exam) show the menu entry they belong to.
-  const crumbs = useMemo(() => {
-    const home = { label: messages.breadcrumb.home, href: '/' };
-    const group = groups.find((g) => g.items.some((i) => i.key === current));
-    const item = group?.items.find((i) => i.key === current);
-    if (!group || !item) return pathname === '/' ? [{ label: messages.breadcrumb.home }] : [home];
-    return [home, ...(group.title ? [{ label: sentence(group.title) }] : []), { label: item.label }];
-  }, [groups, current, pathname]);
-  // The side menu as the person arranged it (V12). Crumbs and Ctrl+K keep the standard menu, so a hidden page is still found.
+  // The side menu as the person arranged it (V12). Ctrl+K keeps the standard menu, so a hidden page is still found.
   const [menuPrefs, setMenuPrefs] = useMenuPrefs(me.user.id, schoolId);
   const [customizing, setCustomizing] = useState(false);
   const arranged = useMemo(() => arrangeMenu(groups, menuPrefs, messages.menuCustom.pinnedTitle), [groups, menuPrefs]);
   const onTogglePin = useCallback((key: string) => setMenuPrefs((p) => togglePin(p, key)), [setMenuPrefs]);
+  // Beranda sits above whatever the person arranged, and is not theirs to move (UIX-02 E1).
   const navGroups: SideNavGroup[] = useMemo(
-    () =>
-      arranged.groups.map((g) => ({
+    () => [
+      {
+        key: HOME_LINK.key,
+        items: [{ key: HOME_LINK.key, label: HOME_LINK.label, href: HOME_LINK.href, icon: <HOME_LINK.icon aria-hidden strokeWidth={1.75} className="size-5" />, current: pathname === HOME_LINK.href, fixed: true }],
+      },
+      ...arranged.groups.map((g) => ({
         key: g.key,
         ...(g.title ? { title: g.title } : {}),
         ...(g.kind !== 'base' ? { defaultOpen: true } : {}),
@@ -79,7 +76,8 @@ export function StaffShell({ children }: { children: ReactNode }) {
           pinned: g.kind === 'pinned',
         })),
       })),
-    [arranged, current],
+    ],
+    [arranged, current, pathname],
   );
 
   const canSearchStudents = ctx.hasRole(...STUDENT_READERS);
@@ -87,6 +85,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const paletteGroups = useMemo<CommandGroupData[]>(() => {
     const go = (href: string) => () => router.push(href);
     const pages = [
+      { key: HOME_LINK.key, label: HOME_LINK.label, icon: <HOME_LINK.icon aria-hidden strokeWidth={1.75} className="size-4" />, onSelect: go(HOME_LINK.href) },
       ...groups.flatMap((g) =>
         g.items.map((i) => ({ key: i.key, label: i.label, ...(g.title ? { hint: sentence(g.title) } : {}), icon: <i.icon aria-hidden strokeWidth={1.75} className="size-4" />, onSelect: go(i.href) })),
       ),
@@ -187,20 +186,19 @@ export function StaffShell({ children }: { children: ReactNode }) {
       }
       sidebarHeader={
         <>
-          <span className="flex items-center gap-2 px-1 lg:max-xl:px-0">
+          {/* The brand leads home too, as on most sites; the named way is the "Beranda" item at the top of the menu. */}
+          <Link
+            href="/"
+            prefetch={false}
+            title={messages.breadcrumb.home}
+            className="flex min-h-11 items-center gap-2 self-stretch rounded-kontrol px-1 text-on-sidebar no-underline hover:bg-sidebar-hover lg:max-xl:justify-center lg:max-xl:self-center lg:max-xl:px-0"
+          >
             <BrandMark size={32} />
-            <span className="text-h2 font-bold text-on-sidebar lg:max-xl:sr-only">{t.brand}</span>
-          </span>
+            <span className="text-h2 font-bold lg:max-xl:sr-only">{t.brand}</span>{' '}
+            <span className="sr-only">{messages.breadcrumb.home}</span>
+          </Link>
           <SchoolSwitcher schools={choices} activeId={school.id} onSelect={selectSchool} />
-        </>
-      }
-      header={
-        <>
-          <div className="min-w-0 flex-1">
-            <Breadcrumbs items={crumbs} linkAs={MenuLink} />
-          </div>
-          <SearchTrigger className="max-w-80" onClick={() => setPaletteOpen(true)} />
-          <ThemeToggle />
+          <SearchTrigger onClick={() => setPaletteOpen(true)} />
         </>
       }
       sidebarFooter={
