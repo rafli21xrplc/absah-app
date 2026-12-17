@@ -838,6 +838,8 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
   Tailwind: jangan menambah aturan elemen (`a`, `button`, ...) di luar layer. CSS modules tetap menang atas keduanya.
 - Spec a11y Storybook gagal juga pada `color-contrast` yang tidak bisa diputuskan axe: rasio 1:1 (teks sewarna latar) dilaporkan axe sebagai
   `incomplete`, bukan `violation`.
+- Axe tidak bisa memutuskan kontras bila teks berdiri di atas gradien (`background-image`), pseudo-elemen absolut berlatar (`::before`), atau `<svg>` (termasuk `<text>` di dalam svg). Jangan mematikan aturan: tempatkan teks di atas latar rata (pelat `bg-kapur`, atau elemennya sendiri berlatar `bg-*` yang dipakai penuh), bawa hiasan ke area tanpa teks (kilau `.auth-sheen` hanya di bagian atas kolom), dan tulis angka grafik sebagai HTML di samping atau di atas svg (`HeroRingCard`, `TrendBarChart`). Pasangan warna di atas tint hiasan dikunci di `tokens.test.ts`.
+- Elemen `sr-only` (absolut) di dalam wadah `overflow-x-auto` tanpa leluhur `relative` keluar dari pemotongan dan melebarkan halaman: wadah gulir harus `relative` (`WeekGrid`).
 - Tombol selebar penuh butuh `box-border` (sudah di `button-styles.ts`); `PageMain` (`@absah/ui`) adalah `<main>` halaman dan tempat padding-nya.
 
 ### Layar isi presensi (U4b)
@@ -924,6 +926,7 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
   statis, dibaca dari HTML hasil build. Batas di `apps/web/scripts/budget.json`: 330 kB untuk halaman mana pun (terbesar saat ditetapkan 310,5 kB), 260 kB untuk
   halaman masuk (240 kB), 310 kB untuk lapor (295 kB). Dasar bersama (React, Next) sekitar 240 kB; sisanya halaman itu sendiri dan zod dari `@absah/contracts`.
 - Menurunkan batas boleh kapan saja; menaikkan hanya dengan alasan di PR. `--table` mencetak semua halaman dari terbesar.
+- Penyebab pertumbuhan 310 ke 359 kB (UIX-02): `@absah/ui` tidak mendeklarasikan `sideEffects`, sehingga satu impor dari barel `index.ts` memuat semua fitur (presensi, papan, auth, dasbor), dan satu impor dari `@absah/contracts` memuat semua skema zod. Kini `packages/ui/package.json` berisi `"sideEffects": ["*.css"]` dan `next.config.ts` memakai `optimizePackageImports: ['@absah/contracts']`. Berkas CSS baru yang diimpor lewat JS tetap aman (`*.css`); modul baru yang bergantung pada efek samping saat dimuat harus didaftarkan di `sideEffects`. Terbesar setelah itu 322,4 kB (`/izin`).
 - Tidak dipakai: Lighthouse di CI (skor kinerja bergeser antar-mesin CI, sehingga memblokir PR tanpa sebab); regresi visual dengan screenshot (huruf dan anti-alias
   beda antara macOS dan Linux CI, baseline tidak bisa dipakai bersama). Gantinya: anggaran ukuran (deterministik), axe (U9a), dan screenshot di `docs/ui/` sebagai bukti PR.
 

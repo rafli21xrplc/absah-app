@@ -79,7 +79,7 @@ export function BrandPanel({ className }: { className?: string }) {
       aria-label={t.aboutLabel}
       className={cx('auth-dots relative box-border flex-col items-center justify-center gap-12 rounded-lg border border-garis bg-kapur p-12', paused && 'auth-paused', className)}
     >
-      <div className="flex max-w-110 flex-col items-center gap-3 text-center">
+      <div className="flex max-w-110 flex-col items-center gap-3 rounded-md bg-kapur p-3 text-center">
         <h2 className="m-0 text-h1 text-tinta">{t.headline}</h2>
         <p className="m-0 text-body text-tinta-muted">{t.headlineBody}</p>
       </div>

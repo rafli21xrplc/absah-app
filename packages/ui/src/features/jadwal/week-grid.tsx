@@ -42,12 +42,14 @@ export interface WeekGridProps {
 const CELL = 'box-border flex h-full min-h-14 w-full flex-col justify-center gap-0.5 rounded-ubin border px-2 py-1.5 text-left font-[inherit] text-small';
 
 /**
+ * The scroller is `relative`: the sr-only names inside the cells are absolutely positioned, and without a positioned ancestor
+ * they escape its clipping and stretch the whole page sideways (a table 880 px wide made a phone page scroll by 439 px).
  * The week of one rombel: days across, jam down. A lesson cell is filled with its mapel's colour; an empty one is dashed AND says
  * "kosong" in its name, so empty never depends on the border alone. The chosen cell is outlined heavier and carries aria-pressed.
  */
 export function WeekGrid({ label, days, rows, disabled = false, todayIndex, onPick }: WeekGridProps) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="card-surface overflow-x-auto rounded-kartu border border-transparent bg-kapur-raised p-2">
+    <div role="region" aria-label={label} tabIndex={0} className="card-surface relative overflow-x-auto rounded-kartu border border-transparent bg-kapur-raised p-2">
       <table className="w-full min-w-220 table-fixed border-collapse text-left text-tinta">
         <caption className="sr-only">{label}</caption>
         <thead>

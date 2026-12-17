@@ -59,6 +59,11 @@ const PAIRS: Pair[] = [
   { what: 'v3: avatar 4', fg: 'on-avatar-4', bg: 'avatar-4', min: 4.5 },
   { what: 'v3: avatar 5', fg: 'on-avatar-5', bg: 'avatar-5', min: 4.5 },
   { what: 'Teks utama di atas baris hover', fg: 'tinta', bg: 'papan-tipis', min: 4.5 },
+  // Sign-in (base.css .auth-sheen, .auth-dots): the picture is a gradient, which axe cannot read, so the worst tints are pinned here.
+  { what: 'Masuk: teks pendukung di atas kilau papan', fg: 'tinta-muted', bg: 'papan-tipis', min: 4.5 },
+  { what: 'Masuk: teks pendukung di atas cahaya papan', fg: 'tinta-muted', bg: 'papan-soft', min: 4.5 },
+  { what: 'Masuk: teks utama di atas titik garis', fg: 'tinta', bg: 'garis', min: 4.5 },
+  { what: 'Masuk: teks pendukung di atas titik garis', fg: 'tinta-muted', bg: 'garis', min: 4.5 },
   { what: 'Cincin fokus di atas kapur', fg: 'focus', bg: 'kapur', min: 3 },
   { what: 'Cincin fokus di atas kartu', fg: 'focus', bg: 'kapur-raised', min: 3 },
 ];

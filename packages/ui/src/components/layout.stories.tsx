@@ -3,7 +3,8 @@ import { Card } from './card';
 import { PageColumns, PageSection } from './layout';
 import { PageMain } from './frames';
 
-const meta = { title: 'Primitif/Jarak halaman', parameters: { layout: 'fullscreen' } } satisfies Meta;
+// PageMain is the page's own <main>, so the story brings it (ownsMain) and the page's h1 instead of sitting inside the decorator's <main>.
+const meta = { title: 'Primitif/Jarak halaman', parameters: { layout: 'fullscreen', ownsMain: true } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -17,6 +18,7 @@ const block = (text: string) => (
 export const Skala: Story = {
   render: () => (
     <PageMain width="full">
+      <h1 className="sr-only">Jarak halaman</h1>
       {block('Blok satu')}
       {block('Blok dua, 24 px di bawah blok satu')}
       <PageSection title="Bagian berjudul" aside="32 px dari blok di atasnya">

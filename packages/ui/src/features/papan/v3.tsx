@@ -149,26 +149,28 @@ export function HeroRingCard({ title, badge, rate, value, lines, spark, sparkLab
         {badge && <span className="rounded-full bg-on-papan-hero/10 px-2 py-1 text-mini font-semibold">{badge}</span>}
       </div>
       <div className="flex items-center gap-5">
-        <svg role="img" aria-label={`${t.ring} ${pct}`} viewBox="0 0 100 100" className="size-30 shrink-0">
-          <circle cx="50" cy="50" r="44" fill="none" strokeWidth="8" className="stroke-on-papan-hero/15" />
-          <circle
-            cx="50"
-            cy="50"
-            r="44"
-            fill="none"
-            strokeWidth="8"
-            strokeLinecap="round"
-            strokeDasharray={`${clamped * RING} ${RING}`}
-            transform="rotate(-90 50 50)"
-            className="stroke-grafik-batang"
-          />
-          <text x="50" y="50" textAnchor="middle" className="fill-on-papan-hero text-h2 font-bold">
-            {pct}
-          </text>
-          <text x="50" y="66" textAnchor="middle" className="fill-papan-hero-muted text-sumbu">
-            {t.present}
-          </text>
-        </svg>
+        {/* The figure is HTML on top of the ring, not <text> inside the SVG: axe cannot decide a contrast through an <svg>. Each
+            line has its own papan-hero ground (the ring never passes behind it), so the pair it checks is the one painted. */}
+        <div role="img" aria-label={`${t.ring} ${pct}`} className="relative size-30 shrink-0">
+          <svg aria-hidden viewBox="0 0 100 100" className="size-full">
+            <circle cx="50" cy="50" r="44" fill="none" strokeWidth="8" className="stroke-on-papan-hero/15" />
+            <circle
+              cx="50"
+              cy="50"
+              r="44"
+              fill="none"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeDasharray={`${clamped * RING} ${RING}`}
+              transform="rotate(-90 50 50)"
+              className="stroke-grafik-batang"
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="bg-papan-hero text-h2 font-bold text-on-papan-hero">{pct}</span>
+            <span className="bg-papan-hero text-sumbu text-papan-hero-muted">{t.present}</span>
+          </div>
+        </div>
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-angka-hero tabular-nums">{value}</span>
           {lines.map((l, i) => (
@@ -252,60 +254,69 @@ export function trendSummary(data: TrendPoint[]): { high: Valued; low: Valued; m
   return { high, low, mean: days.reduce((s, d) => s + d.value, 0) / days.length };
 }
 
-/** Hand-made SVG bar chart of the attendance rate per school day, with axis labels, target line, <title> per bar and a summary. */
+/**
+ * Hand-made bar chart of the attendance rate per school day, with axis labels, target line, a title per bar and a summary. The
+ * bars and lines are SVG; every word (axis, days, today's figure) is HTML beside or on top of it, because axe cannot decide a
+ * colour contrast through an <svg>. The figure above today's bar has its own papan-hero ground, so the pair checked is the one painted.
+ */
 export function TrendBarChart({ data, todayIndex = data.length - 1, target, min = 0.9, caption }: TrendBarChartProps) {
-  const W = 620;
-  const H = 220;
-  const left = 40;
-  const bottom = 26;
+  const W = 580;
+  const H = 194;
   const top = 26;
-  const plotH = H - bottom - top;
-  const step = (W - left) / Math.max(data.length, 1);
+  const plotH = H - top;
+  const step = W / Math.max(data.length, 1);
   const barW = Math.min(26, step * 0.62);
   const y = (v: number) => top + plotH - ((Math.min(Math.max(v, min), 1) - min) / (1 - min)) * plotH;
+  const pct = (n: number, total: number) => `${((n / total) * 100).toFixed(2)}%`;
   const ticks = [min, (min + 1) / 2, 1];
   const summary = trendSummary(data);
+  const today = data[todayIndex];
   return (
     <figure className="m-0 flex flex-col gap-3">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="group" aria-label={t.trendChart}>
-        {ticks.map((v) => (
-          <g key={v}>
-            <line x1={left} x2={W} y1={y(v)} y2={y(v)} className="stroke-hairline" strokeWidth="1" />
-            <text x={left - 8} y={y(v) + 4} textAnchor="end" className="fill-tinta-muted text-sumbu">
-              {percentText(v, 0)}
-            </text>
-          </g>
-        ))}
-        {target !== undefined && (
-          <line x1={left} x2={W} y1={y(target)} y2={y(target)} strokeDasharray="5 4" strokeWidth="1.5" className="stroke-grafik-target">
-            <title>{`${t.target} ${percentText(target)}`}</title>
-          </line>
-        )}
-        {data.map((d, i) => {
-          const mid = left + step * i + step / 2;
-          const today = i === todayIndex;
-          return (
-            <g key={`${d.label}-${i}`}>
-              {d.value !== null && (
-                <rect x={mid - barW / 2} y={y(d.value)} width={barW} height={top + plotH - y(d.value)} rx="5" className={today ? 'fill-papan' : 'fill-grafik-batang'}>
+      <div role="group" aria-label={t.trendChart} className="flex flex-col gap-1">
+        <div className="relative ml-10">
+          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full">
+            {ticks.map((v) => (
+              <line key={v} x1={0} x2={W} y1={y(v)} y2={y(v)} className="stroke-hairline" strokeWidth="1" />
+            ))}
+            {target !== undefined && (
+              <line x1={0} x2={W} y1={y(target)} y2={y(target)} strokeDasharray="5 4" strokeWidth="1.5" className="stroke-grafik-target">
+                <title>{`${t.target} ${percentText(target)}`}</title>
+              </line>
+            )}
+            {data.map((d, i) => {
+              if (d.value === null) return null;
+              const mid = step * i + step / 2;
+              return (
+                <rect key={`${d.label}-${i}`} x={mid - barW / 2} y={y(d.value)} width={barW} height={top + plotH - y(d.value)} rx="5" className={i === todayIndex ? 'fill-papan' : 'fill-grafik-batang'}>
                   <title>{`${d.title}: ${percentText(d.value)}`}</title>
                 </rect>
-              )}
-              {today && d.value !== null && (
-                <g>
-                  <rect x={mid - 22} y={y(d.value) - 24} width="44" height="20" rx="6" className="fill-papan-hero" />
-                  <text x={mid} y={y(d.value) - 10} textAnchor="middle" className="fill-on-papan-hero text-sumbu font-bold">
-                    {(d.value * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}
-                  </text>
-                </g>
-              )}
-              <text x={mid} y={H - 8} textAnchor="middle" className={cx('text-sumbu', today ? 'fill-tinta font-bold' : 'fill-tinta-muted')}>
-                {d.label}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+              );
+            })}
+          </svg>
+          {ticks.map((v) => (
+            <span key={v} style={{ top: pct(y(v), H) }} className="absolute right-full -translate-y-1/2 pr-2 text-sumbu text-tinta-muted">
+              {percentText(v, 0)}
+            </span>
+          ))}
+          {today && today.value !== null && (
+            <span
+              style={{ left: pct(step * todayIndex + step / 2, W), top: pct(y(today.value) - 24, H) }}
+              className="absolute -translate-x-1/2 rounded-md bg-papan-hero px-2 py-1 text-sumbu font-bold text-on-papan-hero"
+            >
+              {(today.value * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}
+            </span>
+          )}
+        </div>
+        {/* Phone: a day label is about as wide as its column, so every second one is skipped when there are many days. */}
+        <div className="ml-10 grid" style={{ gridTemplateColumns: `repeat(${Math.max(data.length, 1)}, minmax(0, 1fr))` }}>
+          {data.map((d, i) => (
+            <span key={`${d.label}-${i}`} className={cx('text-center text-sumbu', i === todayIndex ? 'font-bold text-tinta' : 'text-tinta-muted', data.length > 12 && i % 2 === 1 && i !== todayIndex && 'max-sm:invisible')}>
+              {d.label}
+            </span>
+          ))}
+        </div>
+      </div>
       {caption && <span className="-mt-2 pl-10 text-mini text-tinta-muted">{caption}</span>}
       {summary && (
         <figcaption className="flex flex-wrap gap-x-5 gap-y-1 text-small text-tinta-muted">

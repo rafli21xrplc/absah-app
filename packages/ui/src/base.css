@@ -107,10 +107,12 @@ input[type='radio'] {
   }
 }
 
-/* Sign-in (MA1): white that is not flat. The form side has a faint green sheen from the top; the panel beside it is a dot grid
-   with a soft green glow behind the diagram. Background only, never behind text that needs the contrast. */
+/* Sign-in (MA1): white that is not flat. The form side has a faint green sheen from the top (a short layer at the top of the
+   column, AuthShell), the panel beside it is a dot grid with a soft green glow behind the diagram. Axe cannot read a contrast
+   through a gradient, so no text stands on one: the sheen ends above the form, and text on the panel sits on a kapur plate (the
+   diagram's labels and the headline). The tints are pinned against tinta and tinta-muted in tokens.test.ts, light and dark. */
 .auth-sheen {
-  background-image: radial-gradient(ellipse 80% 45% at 50% 0%, var(--papan-tipis), transparent 70%);
+  background-image: radial-gradient(ellipse 80% 100% at 50% 0%, var(--papan-tipis), transparent 70%);
 }
 .auth-dots {
   background-image:

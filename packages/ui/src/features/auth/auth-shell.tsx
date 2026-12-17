@@ -25,7 +25,9 @@ export function AuthShell({ children, panel = true, footer, className }: AuthShe
           {messages.auth.skip}
         </a>
       </nav>
-      <main id="isi-masuk" className="auth-sheen relative box-border flex min-w-0 flex-1 flex-col items-center px-4 py-8 lg:px-8">
+      <main id="isi-masuk" className="relative isolate box-border flex min-w-0 flex-1 flex-col items-center px-4 py-8 lg:px-8">
+        {/* Only the top of the column: the heading and the form stand below it, on plain kapur. */}
+        <div aria-hidden className="auth-sheen pointer-events-none absolute inset-x-0 top-0 -z-10 h-48" />
         {/* Light or dark before signing in: the same choice as in the account menu (saved on this device). */}
         <div className="absolute right-4 top-4 lg:right-6 lg:top-6">
           <ThemeToggle />

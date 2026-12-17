@@ -6,6 +6,10 @@ const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // @absah/contracts is one barrel of zod schemas; each module builds its schemas when it loads, so importing one schema used
+  // to pull in all of them (about 12 kB gzip on every page, see the budget in CLAUDE.md). This makes an import load only the
+  // modules it names.
+  experimental: { optimizePackageImports: ['@absah/contracts'] },
   poweredByHeader: false,
   // The dev badge sits at the right: at the left it covers the account button at the foot of the side menu.
   devIndicators: { position: 'bottom-right' },
