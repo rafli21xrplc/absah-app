@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { choose, createSchool, fillSession, generateSessions, onboardAdmin } from './helpers';
+import { choose, createSchool, fillSession, generateSessions, onboardAdmin, rekapRombel } from './helpers';
 
 test('Rekap: alpa hari ini masuk rekap rombel dan siswa, ekspor e-Rapor dibuat worker, pengisian sesi', async ({ page }) => {
   test.slow(); // onboarding, import, a session and the worker building the file
@@ -25,7 +25,7 @@ test('Rekap: alpa hari ini masuk rekap rombel dan siswa, ekspor e-Rapor dibuat w
   await page.goto('/rekap');
   // On a laptop the label names the popover button; the value sits in the form select next to it.
   await expect(page.getByLabel('Periode').locator('xpath=self::select | following-sibling::select').first()).toHaveValue(/[0-9a-f-]{36}/);
-  const row = page.getByRole('row', { name: /VII A/ });
+  const row = rekapRombel(page, 'VII A');
   await expect(row).toContainText('Admin E2E');
   await expect(row).toContainText('75%'); // 3 of 4 present today
 

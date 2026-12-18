@@ -244,3 +244,23 @@ export async function pickDate(control: Locator, value: string) {
 export function dateField(control: Locator): Locator {
   return control.locator('xpath=self::input | following-sibling::input').first();
 }
+
+/**
+ * One izin on /izin. The page draws a table from 1280 px up and a list of cards under it, both named "Izin <siswa>", so a spec
+ * on a laptop and one on a phone read the same record.
+ */
+export function izinEntry(page: Page, student: string): Locator {
+  return page.getByRole('row', { name: `Izin ${student}` }).or(page.getByRole('listitem', { name: `Izin ${student}` }));
+}
+
+/**
+ * One rombel on /rekap: a table row from 1024 px up, a card of the "Rekap per rombel" list under it. The card's link is named
+ * "Rekap <rombel>", which the table's link (the rombel's name) contains, so `getByRole('link', { name: rombel })` opens either.
+ */
+export function rekapRombel(page: Page, rombel: string): Locator {
+  const card = page
+    .getByRole('list', { name: 'Rekap per rombel' })
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: `Rekap ${rombel}` }) });
+  return page.getByRole('row', { name: new RegExp(`^${rombel}`) }).or(card);
+}

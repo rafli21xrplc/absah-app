@@ -20,8 +20,13 @@ export default defineConfig({
     launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
   },
   projects: [
-    { name: 'laptop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'hp', use: { ...devices['Pixel 7'] } },
+    // presensi-hp.spec.ts opens its own 412 px Pixel 7 context, so it does not depend on the project: it runs once, under `hp`.
+    // A project's testIgnore replaces the global one above, so the measuring specs are listed again here.
+    { name: 'laptop', use: { ...devices['Desktop Chrome'] }, testIgnore: /(kepadatan|uix01-verifikasi|uix01-regresi|uix02-ukur|presensi-hp)\.spec\.ts/ },
+    // A phone, at 500 px: the narrowest width where admin pages open. Under 500 px NarrowScreenGuard (V10, staff-shell.tsx) covers
+    // them with "Buka di layar yang lebih lebar", and almost every spec here is driven by the admin of a school it creates.
+    // Pixel 7 itself is 412 px; the teacher's phone flow at that width is in presensi-hp.spec.ts (a guru, not an admin).
+    { name: 'hp', use: { ...devices['Pixel 7'], viewport: { width: 500, height: 915 } } },
   ],
   webServer: [
     {

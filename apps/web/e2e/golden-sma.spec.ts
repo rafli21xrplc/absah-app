@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { choose, createSchool, fillSession, generateSessions, onboardAdmin } from './helpers';
+import { choose, createSchool, fillSession, generateSessions, onboardAdmin, rekapRombel } from './helpers';
 
 /** ISO weekday (1 = Senin) of today in Jakarta: the lesson is put on today, whatever day CI runs. */
 const todayIsoDay = () => {
@@ -74,8 +74,17 @@ test('SMA: kelompok belajar lintas rombel, sesi kelompok, jam siswa, dan rekap k
 
   // The rekap counts the group session in the home rombel: one A in VII A, none in VII B.
   await page.goto('/rekap');
-  const cells = (rombel: string) => page.getByRole('row', { name: new RegExp(`^${rombel}`) }).getByRole('cell');
-  await expect(cells('VII A').nth(6)).toHaveText('1');
-  await expect(cells('VII B').nth(6)).toHaveText('0');
-  await expect(cells('VII B').nth(3)).toHaveText('100%');
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    // From 1024 px /rekap is a table: Alpa is the 7th cell and Kehadiran the 4th.
+    const cells = (rombel: string) => rekapRombel(page, rombel).getByRole('cell');
+    await expect(cells('VII A').nth(6)).toHaveText('1');
+    await expect(cells('VII B').nth(6)).toHaveText('0');
+    await expect(cells('VII B').nth(3)).toHaveText('100%');
+  } else {
+    // Under 1024 px it is a list of cards (the phone layout): the same three numbers, as a term and its figure.
+    const alpa = (rombel: string) => rekapRombel(page, rombel).locator('dt', { hasText: 'Alpa' }).locator('xpath=following-sibling::dd[1]');
+    await expect(alpa('VII A')).toHaveText('1');
+    await expect(alpa('VII B')).toHaveText('0');
+    await expect(rekapRombel(page, 'VII B').getByText('100%', { exact: true })).toBeVisible();
+  }
 });

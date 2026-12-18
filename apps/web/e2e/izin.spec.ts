@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { choose, createSchool, generateSessions, onboardAdmin } from './helpers';
+import { choose, createSchool, generateSessions, izinEntry, onboardAdmin } from './helpers';
 
 test('Izin dari wali kelas mengisi sesi; dibatalkan, siswa kembali bisa dipilih', async ({ page }) => {
   const { schoolId, inviteUrl, email } = createSchool('SD Negeri Izin E2E', 'sd');
@@ -34,7 +34,7 @@ test('Izin dari wali kelas mengisi sesi; dibatalkan, siswa kembali bisa dipilih'
 
   await page.goto('/izin');
   await page.getByRole('button', { name: 'Semua' }).click();
-  const card = page.getByRole('row', { name: 'Izin ADITYA PRATAMA' });
+  const card = izinEntry(page, 'ADITYA PRATAMA');
   await card.getByRole('button', { name: 'Batalkan izin' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, batalkan izin' }).click();
   await expect(card).toContainText('Dibatalkan');

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { choose, createSchool, fillSession, generateSessions, lastActionLink, onboardAdmin, randomDigits } from './helpers';
+import { choose, createSchool, fillSession, generateSessions, izinEntry, lastActionLink, onboardAdmin, randomDigits } from './helpers';
 
 test('Orang tua membuka tautan aksi, mengajukan izin, wali kelas menyetujui, status sesi berubah', async ({ page, browser }) => {
   test.slow(); // onboarding, import, session, link, approval and the worker in one flow
@@ -66,7 +66,7 @@ test('Orang tua membuka tautan aksi, mengajukan izin, wali kelas menyetujui, sta
   // The same request, as the wali kelas sees it on /izin.
   await page.goto('/izin');
   await page.getByRole('button', { name: 'Semua' }).click();
-  const request = page.getByRole('row', { name: 'Izin ADITYA PRATAMA' });
+  const request = izinEntry(page, 'ADITYA PRATAMA');
   await expect(request).toContainText('Disetujui');
 
   // The worker applies the izin: the session shows Sakit, and so does the parent's page.
