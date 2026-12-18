@@ -250,3 +250,39 @@ Jawaban atas pertanyaan yang memblokir R1, diberikan dalam percakapan. Semuanya 
 | C8 Dasar kode | Surya mengamankan dulu: commit/PR UIX-02 (atau membuangnya) dan memutuskan nasib PR #83-#109. | R1 BELUM dimulai. Mulai setelah Surya menyatakan dasar kode siap. Agent tidak boleh commit, push, atau menggabung. |
 
 Masih terbuka (tidak memblokir R1): B1 (UIX-02 datar vs kartu bento, memblokir R2), B6 (tombol utama hijau atau kuning), B5 (kontrol 44 vs 36 px; baris 56-64 vs 44 px), A4 (rel ikon + pin), A2/A3/A5/A6 dan C1-C14 yang belum dijawab.
+
+---
+
+## D. Dari desain token v8 (sa, 2026-12-18)
+
+Sumber: ADR `../../../docs/adr/0002-token-v8-tema-dan-tipografi.md` dan `token-v8-usulan.md`. Tidak ada yang memblokir R1: bila tidak dijawab, rekomendasi dipakai dan Surya menilai dari tangkapan sebelum/sesudah.
+
+### D1. Latar putih kehijauan juga untuk portal dan halaman masuk
+
+- **Konteks.** Nilai `bg.app` brief `#F4F8F6` dipasang ke `latar-app` dan `sidebar` (area staf). Token `kapur` (`#F5F7F6`, latar portal orang tua, siswa, halaman masuk, dan celah cincin fokus) hampir sama dan tidak disebut brief. Kontras semua pasangan tetap lolos (`token-v8-usulan.md` bagian 4.3).
+- **Pilihan.** (a) `kapur` ikut `#F4F8F6`: satu latar di seluruh aplikasi. (b) `kapur` tetap `#F5F7F6`: portal dan masuk tidak berubah.
+- **Rekomendasi.** (a); selisihnya kecil dan satu latar lebih mudah dijaga.
+
+### D2. Bobot judul: `h2` dan judul kartu 600 atau 700
+
+- **Konteks.** Brief: "Judul bobot 700, bukan 800". Token sekarang: `display`, `h1`, dan angka 700; `h2` (20 px) dan `judul-kartu` (16 px) 600. Tidak ada 800.
+- **Pilihan.** (a) `h1` dan angka 700, `h2`/judul kartu 600 (sekarang). (b) Semua judul 700.
+- **Rekomendasi.** (a): di Inter, 700 pada 16 px di setiap kartu membuat layar padat terasa berat dan bersaing dengan angka besar; kalimat brief dibaca sebagai "jangan lebih dari 700".
+
+### D3. Teks 11-12 px di bawah rentang brief
+
+- **Konteks.** Brief: teks isi desktop 13-15 px, HP 14-16 px. Token `mini` 12 px (chip, lencana, keterangan kecil) dan `sumbu` 11 px (label sumbu grafik) berada di bawahnya.
+- **Pilihan.** (a) Tetap, dengan aturan: hanya untuk chip, lencana, dan sumbu grafik, tidak untuk kalimat. (b) Naikkan ke 13 px (chip dan sumbu lebih lebar; grafik kecil kehilangan label).
+- **Rekomendasi.** (a); qa memeriksa di uji 130% bahwa tidak ada kalimat yang memakai keduanya.
+
+### D4. Kios ikut huruf Inter
+
+- **Konteks.** C10 merekomendasikan kios dikecualikan dari rombak. Kios memakai `tokens.css` yang sama, dan `--font-sans` v8 menunjuk ke Inter. Bila kios tidak memuat Inter, ia jatuh ke Inter perangkat atau `system-ui` (bukan serif; nilai cadangan dijamin ADR 0002).
+- **Pilihan.** (a) Kios memuat berkas Inter yang sama (satu baris di `apps/kiosk/app/fonts.ts`, tanpa perubahan tata letak). (b) Kios tetap Plus Jakarta Sans lewat variabel sendiri.
+- **Rekomendasi.** (a): satu huruf untuk semua layar, dan (b) butuh jalur khusus kios di build token.
+
+### D5. Tulisan merek "Absah" tetap Plus Jakarta Sans
+
+- **Konteks.** B2: Plus Jakarta hanya untuk logo. Tulisan "Absah" di samping tanda (`features/auth/brand.tsx`) tampil di menu dan halaman masuk, jadi berkas Plus Jakarta (27 kB) tetap diunduh sekali per perangkat selain Inter. Logo resmi belum ada (A6).
+- **Pilihan.** (a) Tetap Plus Jakarta dengan `preload: false` sampai logo SVG resmi datang, lalu berkasnya dilepas. (b) Tulisan merek memakai Inter sekarang.
+- **Rekomendasi.** (a); biayanya satu unduhan kecil yang di-cache, dan bentuk merek tidak berubah dua kali.
