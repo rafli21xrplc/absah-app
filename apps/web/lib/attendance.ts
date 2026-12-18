@@ -7,7 +7,7 @@ export type ExceptionStatus = (typeof EXCEPTION_STATUSES)[number];
 
 export const SOURCE_LABELS: Record<AttendanceSource, string> = {
   teacher: 'Guru',
-  gate: 'Gerbang',
+  gate: 'Scan kartu',
   leave: 'Izin disetujui',
   uks: 'Dipulangkan UKS',
   pkl_confirm: 'PKL',

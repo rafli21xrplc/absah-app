@@ -3,20 +3,20 @@ import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
 import { createSchool, onboardAdmin } from './helpers';
 
-test('Ekspor data sekolah: admin meminta, pekerja menyelesaikan, berkas ZIP bisa diunduh (PLT-11)', async ({ page, context }) => {
+test('Unduh data sekolah: admin meminta, pekerja menyelesaikan, berkas ZIP bisa diunduh (PLT-11)', async ({ page, context }) => {
   const { inviteUrl, email } = createSchool('SD Negeri Ekspor E2E', 'sd');
   await onboardAdmin(page, inviteUrl, email);
   await page.goto('/import');
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   // Open it directly: the home page sends an admin of a school still in setup to /setup.
   await page.goto('/ekspor-data');
-  await expect(page.getByText('Belum ada ekspor.')).toBeVisible();
-  await page.getByRole('button', { name: 'Minta ekspor' }).click();
-  await expect(page.getByText(/Ekspor diminta/)).toBeVisible();
+  await expect(page.getByText('Belum ada unduhan.')).toBeVisible();
+  await page.getByRole('button', { name: 'Siapkan berkas' }).click();
+  await expect(page.getByText(/Permintaan diterima/)).toBeVisible();
   await expect(page.getByText('Sedang dibuat').first()).toBeVisible();
 
   // The worker builds it; the page polls by itself.
@@ -37,5 +37,5 @@ test('Ekspor data sekolah: admin meminta, pekerja menyelesaikan, berkas ZIP bisa
   expect(body.includes(Buffer.from('README.txt'))).toBe(true);
 
   // A fresh request is allowed once the first one is done.
-  await expect(page.getByRole('button', { name: 'Minta ekspor' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Siapkan berkas' })).toBeEnabled();
 });

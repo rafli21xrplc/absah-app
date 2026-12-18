@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomInt, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { createSchool, fillSession, generateSessions, onboardAdmin } from './helpers';
+import { choose, createSchool, fillSession, generateSessions, onboardAdmin, pickDate, dateField } from './helpers';
 
 test('MBG: admin mengatur jam batas dan PIC, alpa tidak dihitung hadir', async ({ page }) => {
   test.slow(); // onboarding, import and a session
@@ -12,9 +12,9 @@ test('MBG: admin mengatur jam batas dan PIC, alpa tidak dihitung hadir', async (
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   await page.goto('/jadwal');
-  await page.getByLabel('Wali kelas VII A').selectOption({ label: 'Admin E2E' });
+  await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
   await expect(page.getByText('Wali kelas VII A: Admin E2E.')).toBeVisible();
 
   generateSessions(schoolId);
@@ -39,7 +39,7 @@ test('MBG: admin mengatur jam batas dan PIC, alpa tidak dihitung hadir', async (
   await expect(page.getByText(/belum dihitung\. Dihitung pukul 13\.00/)).toBeVisible();
 
   const phone = `0812${String(randomInt(10_000_000, 99_999_999))}`;
-  await page.getByLabel('Jam batas').fill('09:15');
+  await pickDate(page.getByLabel('Jam batas'), '09:15');
   await page.getByLabel('Nama PIC MBG').fill('Bu Sari SPPG');
   await page.getByLabel(/WhatsApp PIC/).fill(phone);
   await page.getByRole('button', { name: 'Simpan pengaturan' }).click();
@@ -47,8 +47,8 @@ test('MBG: admin mengatur jam batas dan PIC, alpa tidak dihitung hadir', async (
   await expect(page.getByText(`(sekarang +62812****${phone.slice(-4)})`)).toBeVisible();
 
   // Changing only the cutoff keeps the number (the field stays empty).
-  await page.getByLabel('Jam batas').fill('09:30');
+  await pickDate(page.getByLabel('Jam batas'), '09:30');
   await page.getByRole('button', { name: 'Simpan pengaturan' }).click();
   await expect(page.getByText(`(sekarang +62812****${phone.slice(-4)})`)).toBeVisible();
-  await expect(page.getByLabel('Jam batas')).toHaveValue('09:30');
+  await expect(dateField(page.getByLabel('Jam batas'))).toHaveValue('09:30');
 });

@@ -15,11 +15,17 @@ async function violations(page: Page) {
 // Admin pages of a SMK (per-period attendance shows Mapel and Jadwal too). Opened right after onboarding: setup is not required to view them.
 const ADMIN_PAGES: [string, string][] = [
   ['/setup', 'Profil sekolah'],
+  ['/panduan', 'Panduan pemakaian'],
   ['/dasbor', 'Hari ini'],
   ['/siswa', 'Siswa'],
   ['/rombel', 'Rombel'],
   ['/mapel', 'Mata pelajaran'],
   ['/jadwal', 'Jadwal'],
+  ['/import', 'Masukkan data siswa dari Dapodik'],
+  ['/rekap', 'Rekap kehadiran'],
+  ['/jam-siswa', 'Jam siswa'],
+  ['/jurnal', 'Jurnal mengajar'],
+  ['/koreksi', 'Koreksi yang saya ajukan'],
   ['/staf', 'Guru dan staf'],
 ];
 
@@ -41,7 +47,9 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 
   test(`halaman publik tanpa pelanggaran aksesibilitas (${scheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme });
+    // The sample board on /masuk fades its rows in and out in a loop; axe would measure a row halfway through its fade.
+    // Reduced motion shows the end state, which is what the contrast has to hold for (the animation never changes a colour).
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     const report: Record<string, string[]> = {};
     for (const path of ['/masuk', '/lapor?s=bukan-sekolah', '/lapor/lacak']) {
       await page.goto(path);

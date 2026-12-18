@@ -1,6 +1,6 @@
-import { useId } from 'react';
 import { messages } from '../../../messages/id';
 import { cx } from '../../cx';
+import { Glyph } from '../../components/glyph';
 import { initials } from '../../components/initials';
 import { StatusPill } from '../../components/status-pill';
 import { statusTokens } from '../../status';
@@ -20,26 +20,21 @@ const BOX = 'flex min-h-16 w-full box-border items-center gap-3 rounded-md borde
 
 /**
  * One student. A row is one <button> named "{nama}: {kata}. Ketuk untuk mengubah.", so a screen reader gets the name and the
- * answer in one go. The small line is read after the name through aria-describedby. A student the teacher cannot change
- * (an official source filled it) is a plain row and says so in words.
+ * answer in one go. A small line (source, rombel of a mixed group) goes into the name too: "{nama}, {baris kecil}: {kata}. ...".
+ * The visible words (name, small line, status word) are separated by spaces and all appear in the name in the same order, so the
+ * name contains what is printed on the button (WCAG 2.5.3, axe label-content-name-mismatch, UIX-01 B4). A student the teacher
+ * cannot change (an official source filled it) is a plain row and says so in words.
  */
 export function AttendanceRow({ name, detail, mark, fixed = false, onOpen }: AttendanceRowProps) {
-  const detailId = useId();
   const word = statusTokens(mark).kata;
   const inner = (
     <>
-      <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-garis bg-kapur text-small font-bold text-tinta">
-        {initials(name)}
-      </span>
+      <Glyph text={initials(name)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-garis bg-kapur text-small font-bold text-tinta" />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-body-strong">{name}</span>
-        {detail && (
-          <span id={detailId} className="text-small text-tinta-muted">
-            {detail}
-          </span>
-        )}
-      </span>
-      <StatusPill code={mark} chevron={!fixed} />
+        <span className="text-body-strong">{name}</span>{' '}
+        {detail && <span className="text-small text-tinta-muted">{detail}</span>}
+      </span>{' '}
+      <StatusPill code={mark} chevron={!fixed} drawLetter />
     </>
   );
   if (fixed) {
@@ -49,8 +44,7 @@ export function AttendanceRow({ name, detail, mark, fixed = false, onOpen }: Att
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${name}: ${word}. ${messages.presensi.rowHint}`}
-      aria-describedby={detail ? detailId : undefined}
+      aria-label={`${detail ? `${name}, ${detail}` : name}: ${word}. ${messages.presensi.rowHint}`}
       className={cx(BOX, 'cursor-pointer')}
     >
       {inner}

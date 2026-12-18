@@ -1,7 +1,7 @@
 'use client';
 
 import { PklSupervisionDay } from '@absah/contracts';
-import { Button } from '@absah/ui';
+import { Button, DateInput } from '@absah/ui';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
@@ -83,7 +83,7 @@ export default function DudiHome() {
       <h1 className={styles.title}>Kehadiran siswa PKL</h1>
       <label>
         Tanggal{' '}
-        <input type="date" value={date} max={todayIn(timezone)} onChange={(e) => e.target.value && setDate(e.target.value)} />
+        <DateInput type="date" value={date} max={todayIn(timezone)} onChange={(e) => e.target.value && setDate(e.target.value)} />
       </label>
       {error && <p role="alert">{error}</p>}
       {day && day.pending > 0 && (
@@ -104,7 +104,7 @@ export default function DudiHome() {
                 {item.checkOut && ` · pulang ${clockIn(item.checkOut.recordedAt, timezone)}`}
               </>
             ) : (
-              'Belum check-in'
+              'Belum absen'
             )}
             {item.checkIn?.confirmStatus === 'pending' && disputing !== item.checkIn.id && (
               <div>
@@ -139,10 +139,12 @@ export default function DudiHome() {
           </li>
         ))}
       </ul>
-      <p>Check-in yang tidak disanggah dalam 24 jam dianggap benar.</p>
+      <p>Absen yang tidak disanggah dalam 24 jam dianggap benar.</p>
       <Link href="/dudi/jurnal">Jurnal siswa</Link>
       {' · '}
       <Link href="/dudi/penilaian">Penilaian siswa</Link>
+      {' · '}
+      <Link href="/dudi/panduan">Panduan pemakaian</Link>
     </main>
   );
 }

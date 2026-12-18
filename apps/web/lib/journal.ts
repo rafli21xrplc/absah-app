@@ -1,4 +1,4 @@
-import type { Role } from '@absah/contracts';
+import type { JournalEntry, Role } from '@absah/contracts';
 
 /** Mirror absah-api canReadAllJournals (the API enforces it): every other teacher sees only their own. */
 export const JOURNAL_MANAGERS: Role[] = ['admin', 'kepsek', 'wakasek'];
@@ -37,4 +37,50 @@ export function byTeacher<T extends { teacher: { id: string; name: string } | nu
     groups.set(key, group);
   }
   return [...groups.values()].sort((a, b) => (a.teacher?.name ?? '').localeCompare(b.teacher?.name ?? '', 'id'));
+}
+
+/** The roles that may fill another teacher's lesson (absah-api canFillAny). */
+export const LESSON_FILLERS: Role[] = ['admin', 'operator', 'wakasek', 'piket'];
+
+/** The month in the address (?bulan=) when it is a real month not after this one, else this month. */
+export function monthFrom(value: string | null, current: string): string {
+  return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) && value <= current ? value : current;
+}
+
+export function shiftMonth(month: string, by: number): string {
+  const [year, number] = month.split('-').map(Number);
+  return new Date(Date.UTC(year ?? 0, (number ?? 1) - 1 + by, 1)).toISOString().slice(0, 7);
+}
+
+/** "2026-11-09" -> "Senin, 9 November". */
+export function dayHeading(date: string): string {
+  return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/** What a lesson's journal line is missing: nothing, only the topic, or the whole lesson (still open, or never filled). */
+export type EntryState = 'topic' | 'noTopic' | 'open' | 'missed';
+
+export function entryState(entry: Pick<JournalEntry, 'topic' | 'status'>): EntryState {
+  if (entry.topic) return 'topic';
+  if (entry.status === 'open') return 'open';
+  return entry.status === 'missed' ? 'missed' : 'noTopic';
+}
+
+export interface JournalCounts extends Record<EntryState, number> {
+  total: number;
+  /** Lessons with a topic, 0..1; null without any lesson. */
+  rate: number | null;
+}
+
+export function journalCounts(entries: readonly Pick<JournalEntry, 'topic' | 'status'>[]): JournalCounts {
+  const counts = { topic: 0, noTopic: 0, open: 0, missed: 0 };
+  for (const e of entries) counts[entryState(e)] += 1;
+  return { ...counts, total: entries.length, rate: entries.length === 0 ? null : counts.topic / entries.length };
+}
+
+/** Entries by school date, newest day first, each day in lesson order (as the API sends them). */
+export function byDate<T extends { schoolDate: string }>(entries: readonly T[]): { date: string; entries: T[] }[] {
+  const days = new Map<string, T[]>();
+  for (const e of entries) days.set(e.schoolDate, [...(days.get(e.schoolDate) ?? []), e]);
+  return [...days].sort(([a], [b]) => b.localeCompare(a)).map(([date, list]) => ({ date, entries: list }));
 }

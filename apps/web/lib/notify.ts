@@ -26,7 +26,7 @@ export const TEMPLATE_LABELS: Record<TemplateCode, string> = {
   tppk_report_received: 'Laporan TPPK baru',
   tppk_team_changed: 'Tim TPPK diubah',
   pkl_mentor_assigned: 'Akses pembimbing industri',
-  pkl_checkin_missing: 'Pengingat check-in PKL',
+  pkl_checkin_missing: 'Pengingat absen PKL',
   student_discipline_threshold: 'Catatan kesiswaan perlu dibicarakan',
   student_bill_due: 'Pengingat tagihan sekolah yang segera jatuh tempo',
   tracer_invitation: 'Undangan kabar alumni',
@@ -41,4 +41,18 @@ export function errorLabel(code: string | null): string {
   if (code.startsWith('http_429')) return 'Batas kirim WhatsApp tercapai';
   if (code === 'wa_131026' || code.includes(':131026')) return 'Nomor tidak bisa menerima WhatsApp';
   return 'Ditolak WhatsApp';
+}
+
+/** What the admin can do about a failure, in one line under the reason. */
+export function errorAdvice(code: string | null): string {
+  if (code === 'template_not_approved' || code === 'no_template') return 'Pesan jenis ini menunggu persetujuan WhatsApp. Hubungi tim Absah.';
+  if (code === 'network' || code?.startsWith('http_429')) return 'Biasanya sementara. Pesan baru akan dicoba seperti biasa.';
+  if (code === 'wa_131026' || code?.includes(':131026')) return 'Periksa nomor WhatsApp orang tua di Kontak siswa.';
+  return 'Hubungi orang tua lewat telepon bila pesannya penting.';
+}
+
+/** Share of today's messages that reached the phone (diterima or dibaca), or null when none were sent. */
+export function deliveredShare(counts: Partial<Record<NotificationStatus, number>>): number | null {
+  const total = Object.values(counts).reduce((s, n) => s + (n ?? 0), 0);
+  return total === 0 ? null : ((counts.delivered ?? 0) + (counts.read ?? 0)) / total;
 }

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { KIOSK_URL } from './env';
-import { createSchool, onboardAdmin } from './helpers';
+import { choose, createSchool, onboardAdmin } from './helpers';
 
 test('Buku tamu: tamu mengisi form di kios (offline tidak mencatat ganda), piket menandai keluar', async ({ page, browser }) => {
   const { schoolId, inviteUrl, email } = createSchool('SMP Buku Tamu E2E', 'smp');
@@ -13,17 +13,17 @@ test('Buku tamu: tamu mengisi form di kios (offline tidak mencatat ganda), piket
   expect(enabled.ok()).toBe(true);
 
   await page.goto('/gerbang');
-  await page.getByRole('link', { name: 'Kelola kios gerbang' }).click();
-  await page.getByRole('button', { name: 'Buat kode pasang' }).click();
-  await expect(page.getByRole('img', { name: 'QR kode pasang kios' })).toBeVisible();
+  await page.getByRole('link', { name: 'Atur alat scan' }).click();
+  await page.getByRole('button', { name: 'Buat kode sambung' }).click();
+  await expect(page.getByRole('img', { name: 'QR kode sambung alat scan' })).toBeVisible();
   const pairingCode = (await page.getByTestId('pairing-code').textContent())?.trim() ?? '';
 
   const kioskContext = await browser.newContext({ serviceWorkers: 'block' });
   const kiosk = await kioskContext.newPage();
   await kiosk.goto(KIOSK_URL);
-  await kiosk.getByLabel('Kode pasang').fill(pairingCode);
-  await kiosk.getByLabel('Nama kios').fill('Gerbang depan');
-  await kiosk.getByRole('button', { name: 'Pasang', exact: true }).click();
+  await kiosk.getByLabel('Kode sambung').fill(pairingCode);
+  await kiosk.getByLabel('Nama alat (contoh: Gerbang depan)').fill('Gerbang depan');
+  await kiosk.getByRole('button', { name: 'Hubungkan', exact: true }).click();
   await expect(kiosk.getByTestId('kiosk-status')).toHaveText('Tersambung');
 
   // The guest book button appears once the kiosk knows the school uses it.
@@ -35,7 +35,7 @@ test('Buku tamu: tamu mengisi form di kios (offline tidak mencatat ganda), piket
   await kiosk.getByLabel('Nama', { exact: true }).fill('Pak Hendra');
   await kiosk.getByLabel('Instansi (boleh dikosongkan)').fill('Dinas Pendidikan');
   await kiosk.getByLabel('Tujuan kunjungan').fill('Monitoring BOS');
-  await kiosk.getByLabel('Bertemu dengan (boleh dikosongkan)').selectOption({ label: 'Admin E2E' });
+  await choose(kiosk.getByLabel('Bertemu dengan (boleh dikosongkan)'), { label: 'Admin E2E' });
 
   // The connection drops: the form says so, keeps what was typed, and nothing is recorded.
   await kioskContext.setOffline(true);

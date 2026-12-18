@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { createSchool, onboardAdmin } from './helpers';
+import { choose, createSchool, onboardAdmin, pickDate } from './helpers';
 
 test('Tagihan siswa: admin membuat jenis, menerbitkan ke rombel dua kali, membatalkan satu tagihan, melihat rekap', async ({ page }) => {
   test.slow();
@@ -12,7 +12,7 @@ test('Tagihan siswa: admin membuat jenis, menerbitkan ke rombel dua kali, membat
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   const enabled = await page.request.put('/api/v1/school/capabilities', {
     headers: { 'x-school-id': schoolId, 'idempotency-key': randomUUID() },
     data: { values: { 'student.billing': true } },
@@ -28,10 +28,10 @@ test('Tagihan siswa: admin membuat jenis, menerbitkan ke rombel dua kali, membat
 
   // Issue it to one rombel; issuing it again creates nothing twice.
   await page.goto('/tagihan-siswa/terbitkan');
-  await page.getByLabel('Jenis tagihan').selectOption({ label: 'SPP (Rp250.000)' });
+  await choose(page.getByLabel('Jenis tagihan'), { label: 'SPP (Rp250.000)' });
   await page.getByLabel(/^Periode/).fill('2026-11');
-  await page.getByRole('combobox', { name: /^Rombel/ }).selectOption({ index: 1 });
-  await page.getByLabel('Jatuh tempo', { exact: true }).fill('2099-12-10');
+  await choose(page.getByRole('combobox', { name: /^Rombel/ }), { index: 1 });
+  await pickDate(page.getByLabel('Jatuh tempo', { exact: true }), '2099-12-10');
   await page.getByRole('button', { name: 'Terbitkan' }).click();
   await expect(page.getByRole('status').filter({ hasText: /tagihan dibuat, total/ })).toBeVisible();
   // The same click again replays the same answer (one Idempotency-Key per form state); a changed form is a new request.
@@ -45,10 +45,12 @@ test('Tagihan siswa: admin membuat jenis, menerbitkan ke rombel dua kali, membat
   await expect(rows.first()).toContainText(/Rp250\.000/);
   const before = await rows.count();
   expect(before).toBeGreaterThan(0);
-  page.once('dialog', (dialog) => void dialog.accept('Salah terbit'));
   await rows.first().getByRole('button', { name: 'Batalkan' }).click();
+  const confirm = page.getByRole('alertdialog');
+  await confirm.getByLabel('Alasan').fill('Salah terbit');
+  await confirm.getByRole('button', { name: 'Ya, batalkan' }).click();
   await expect(rows).toHaveCount(before - 1);
-  await page.getByLabel('Status').selectOption({ label: 'Dibatalkan' });
+  await page.getByRole('group', { name: 'Status' }).getByRole('button', { name: 'Dibatalkan' }).click();
   await expect(page.getByRole('row').filter({ hasText: 'Salah terbit' })).toHaveCount(1);
 
   // The recap opens for the month and shows what is still owed per rombel.

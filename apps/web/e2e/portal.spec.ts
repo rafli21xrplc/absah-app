@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { createSchool, fillSession, generateSessions, lastActionLink, onboardAdmin, randomDigits } from './helpers';
+import { choose, createSchool, fillSession, generateSessions, izinEntry, lastActionLink, onboardAdmin, randomDigits } from './helpers';
 
 test('Orang tua membuka tautan aksi, mengajukan izin, wali kelas menyetujui, status sesi berubah', async ({ page, browser }) => {
   test.slow(); // onboarding, import, session, link, approval and the worker in one flow
@@ -11,9 +11,9 @@ test('Orang tua membuka tautan aksi, mengajukan izin, wali kelas menyetujui, sta
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   await page.goto('/jadwal');
-  await page.getByLabel('Wali kelas VII A').selectOption({ label: 'Admin E2E' });
+  await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
   await expect(page.getByText('Wali kelas VII A: Admin E2E.')).toBeVisible();
 
   // The parent's WhatsApp number, entered by the school.
@@ -23,7 +23,7 @@ test('Orang tua membuka tautan aksi, mengajukan izin, wali kelas menyetujui, sta
   await page.getByRole('textbox', { name: /^Ibu:/ }).fill(parentPhone);
   await page.getByRole('button', { name: 'Simpan kontak' }).click();
   await expect(page.getByText('Kontak tersimpan.')).toBeVisible();
-  await expect(page.getByText(/Ibu: .*\(sekarang \+62812\*\*\*\*/)).toBeVisible();
+  await expect(page.getByText(/Sekarang \+62812\*\*\*\*/)).toBeVisible();
 
   // Alpa in today's session -> the worker queues a WhatsApp message with an action link.
   generateSessions(schoolId);
@@ -66,7 +66,7 @@ test('Orang tua membuka tautan aksi, mengajukan izin, wali kelas menyetujui, sta
   // The same request, as the wali kelas sees it on /izin.
   await page.goto('/izin');
   await page.getByRole('button', { name: 'Semua' }).click();
-  const request = page.getByRole('listitem', { name: 'Izin ADITYA PRATAMA' });
+  const request = izinEntry(page, 'ADITYA PRATAMA');
   await expect(request).toContainText('Disetujui');
 
   // The worker applies the izin: the session shows Sakit, and so does the parent's page.

@@ -1,7 +1,7 @@
 'use client';
 
 import { PklAssessmentAspectList, PklAssessmentList } from '@absah/contracts';
-import { Button } from '@absah/ui';
+import { Button, EmptyState, LoadingState } from '@absah/ui';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
@@ -13,7 +13,7 @@ import { useWorkspace } from '@/lib/workspace';
 import styles from '../../data.module.css';
 import { AspectsEditor } from './aspects-editor';
 
-/** Penilaian DUDI (PKL-04): the aspects (managers) and the results the caller may see, as a table and as Excel or PDF. */
+/** Nilai dari tempat PKL (PKL-04): the aspects (managers) and the results the caller may see, as a table and as Excel or PDF. */
 export default function PklPenilaianPage() {
   const { schoolId, hasRole } = useWorkspace();
   const manager = hasRole(...PKL_MANAGERS);
@@ -59,14 +59,14 @@ export default function PklPenilaianPage() {
         <Link className={styles.back} href="/pkl">
           ← PKL
         </Link>
-        <h1 className={styles.title}>Penilaian DUDI</h1>
+        <h1 className={styles.title}>Nilai dari tempat PKL</h1>
         {error && <p role="alert">{error}</p>}
         {manager && schoolId && aspects && <AspectsEditor schoolId={schoolId} aspects={aspects} onSaved={load} />}
 
         <section className={styles.section} aria-labelledby="hasil">
           <h2 id="hasil">Hasil penilaian</h2>
-          {!results && !error && <p role="status">Memuat…</p>}
-          {results && results.length === 0 && <p className={styles.empty}>Belum ada penempatan PKL yang bisa Anda lihat.</p>}
+          {!results && !error && <LoadingState variant="table" />}
+          {results && results.length === 0 && <EmptyState bare headingLevel="p" kind="empty" title="Belum ada penempatan PKL yang bisa Anda lihat." />}
           {results && results.length > 0 && (
             <>
               <p className={styles.muted}>

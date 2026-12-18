@@ -3,11 +3,12 @@
 import { ClassList, LearningGroupList, SchedulePeriodsResponse, SubjectList, TeacherList } from '@absah/contracts';
 import { Banner, DataHeader, ErrorState, PageMain, SkeletonRows, Tabs, TabsContent, TabsList, TabsTrigger, messages } from '@absah/ui';
 import Link from 'next/link';
-import { useState } from 'react';
+import { Suspense } from 'react';
 import type { z } from 'zod';
 import { api } from '@/lib/api';
 import { useCapability } from '@/lib/capabilities';
 import { SCHEDULE_MANAGERS, SCHEDULE_PAGE_READERS } from '@/lib/schedule-access';
+import { useUrlState } from '@/lib/url-state';
 import { useSection } from '@/lib/use-section';
 import { useWorkspace } from '@/lib/workspace';
 import { ScheduleGrid } from './grid';
@@ -31,16 +32,24 @@ export interface ScheduleData {
 type Tab = 'grid' | 'groups' | 'periods' | 'homeroom' | 'import';
 
 /**
- * Jadwal pelajaran, jam pelajaran, wali kelas and the Excel template (AKD-05; U6d). The frame and the two tabs people use most (the
- * week grid and wali kelas) are on the Data page pattern; Kelompok belajar, Jam pelajaran and Import Excel keep their forms for now.
+ * Jadwal pelajaran, kelompok belajar, jam pelajaran, wali kelas and the Excel template (AKD-05; U6d).
  */
 export default function JadwalPage() {
+  return (
+    <Suspense fallback={null}>
+      <Jadwal />
+    </Suspense>
+  );
+}
+
+function Jadwal() {
   const { schoolId, hasRole } = useWorkspace();
   const mode = useCapability('attendance.mode');
   const groupsOn = useCapability('attendance.learningGroups') === true;
   const allowed = hasRole(...SCHEDULE_PAGE_READERS);
   const canEdit = hasRole(...SCHEDULE_MANAGERS);
-  const [tab, setTab] = useState<Tab | null>(null);
+  // The tab and the rombel live in the address, so a reload or a shared link opens the same view.
+  const [params, setParams] = useUrlState();
 
   const section = useSection<ScheduleData>(
     `${schoolId ?? ''}:schedule:${canEdit}:${groupsOn}`,
@@ -65,7 +74,7 @@ export default function JadwalPage() {
 
   if (!allowed) {
     return (
-      <PageMain width="xl">
+      <PageMain width="full">
         <h1 className="m-0 text-h1">{t.title}</h1>
         <p role="alert" className="m-0 text-body">
           {d.forbidden}
@@ -75,7 +84,6 @@ export default function JadwalPage() {
   }
 
   const daily = mode === 'daily';
-  const current: Tab = tab ?? (daily ? 'homeroom' : 'grid');
   const tabs: [Tab, string][] = [
     ['grid', t.tabGrid],
     ...(groupsOn ? ([['groups', t.tabGroups]] as [Tab, string][]) : []),
@@ -83,10 +91,11 @@ export default function JadwalPage() {
     ['homeroom', t.tabHomeroom],
     ...(canEdit ? ([['import', t.tabImport]] as [Tab, string][]) : []),
   ];
+  const current: Tab = tabs.find(([id]) => id === params.get('tab'))?.[0] ?? (daily ? 'homeroom' : 'grid');
   const year = data?.classes.academicYear?.name;
 
   return (
-    <PageMain width="xl">
+    <PageMain width="full">
       <DataHeader title={year ? `${t.title} ${year}` : t.title} />
       {daily && <Banner kind="info">{t.dailyNote}</Banner>}
       {section.state === 'offline' && <Banner kind="offline">{d.offlineBody}</Banner>}
@@ -103,7 +112,7 @@ export default function JadwalPage() {
         </Banner>
       )}
       {data?.classes.academicYear && (
-        <Tabs value={current} onValueChange={(v) => setTab(v as Tab)} className="flex flex-col gap-4">
+        <Tabs value={current} onValueChange={(v) => setParams({ tab: v })} className="flex flex-col gap-4">
           <TabsList label={t.tabsLabel}>
             {tabs.map(([id, label]) => (
               <TabsTrigger key={id} value={id}>
@@ -112,7 +121,7 @@ export default function JadwalPage() {
             ))}
           </TabsList>
           <TabsContent value="grid">
-            <ScheduleGrid data={data} canEdit={canEdit} onChanged={load} />
+            <ScheduleGrid data={data} canEdit={canEdit} wanted={params.get('rombel')} onOwner={(owner) => setParams({ rombel: owner })} onChanged={load} />
           </TabsContent>
           {groupsOn && (
             <TabsContent value="groups">

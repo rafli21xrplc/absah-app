@@ -15,7 +15,7 @@ describe('workspace export helpers (PLT-11)', () => {
   it('summarises each state in one line', () => {
     expect(exportSummary(base)).toBe('74 tabel · 21 berkas · 12,4 MB');
     expect(exportSummary({ ...base, includeFiles: false, includesTppk: true, files: 0 })).toBe('74 tabel · termasuk data TPPK · 12,4 MB');
-    expect(exportSummary({ ...base, status: 'queued', tables: null, files: null, sizeBytes: null, finishedAt: null })).toContain('Menunggu');
+    expect(exportSummary({ ...base, status: 'queued', tables: null, files: null, sizeBytes: null, finishedAt: null })).toContain('sedang disiapkan');
     expect(exportSummary({ ...base, status: 'failed', error: 'Berkas gagal dibuat. Coba minta ekspor lagi.' })).toBe('Berkas gagal dibuat. Coba minta ekspor lagi.');
     expect(exportSummary({ ...base, status: 'expired' })).toContain('sudah dihapus');
   });

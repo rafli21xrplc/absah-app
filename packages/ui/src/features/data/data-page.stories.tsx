@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Banner } from '../../components/banner';
 import { Button } from '../../components/button';
 import { DataToolbar } from '../../components/data-toolbar';
-import { Field, Select } from '../../components/field';
+import { Field } from '../../components/field';
+import { Select } from '../../components/select';
 import { PageMain } from '../../components/frames';
 import { SegmentedControl } from '../../components/segmented-control';
 import { Drawer } from '../../components/drawer';
@@ -29,7 +30,7 @@ function Page({ missing = false }: { missing?: boolean }) {
   const rows = missing ? ROWS.filter((r) => r[4] === 'Calon keluar') : ROWS;
   return (
     <PageMain width="xl">
-      <DataHeader title="Siswa" subtitle="36 rombel" actions={<Button variant="secondary" size="48">Import dari Dapodik</Button>} />
+      <DataHeader title="Siswa" subtitle="36 rombel" actions={<Button variant="secondary" size="48">Ambil data dari Dapodik</Button>} />
       <DataToolbar search={{ label: 'Cari siswa', value: '', onChange: () => undefined, placeholder: 'Nama, NISN, atau NIPD' }}>
         <Field label="Rombel" className="min-w-44">
           <Select defaultValue="">
@@ -39,7 +40,7 @@ function Page({ missing = false }: { missing?: boolean }) {
         </Field>
         <SegmentedControl label="Status" value={missing ? 'missing' : 'active'} onChange={() => undefined} options={[{ value: 'active', label: 'Aktif' }, { value: 'missing', label: 'Calon keluar' }, { value: 'all', label: 'Semua' }]} />
       </DataToolbar>
-      {missing && <Banner kind="info">Siswa ini tidak ada di import Dapodik terakhir. Pastikan statusnya: tetap bersekolah, pindah, atau keluar.</Banner>}
+      {missing && <Banner kind="info">Siswa ini tidak ada di data Dapodik terakhir. Pastikan statusnya: tetap bersekolah, pindah, atau keluar.</Banner>}
       <Table caption="Daftar siswa" className="min-w-160">
         <TableHead>
           <TableRow>
@@ -114,7 +115,7 @@ const CLASSES: [string, string, string, number, number][] = [
 export const Rombel: Story = {
   render: () => (
     <PageMain width="xl">
-      <DataHeader title="Rombel 2026/2027" subtitle="36 rombel" actions={<Button variant="secondary" size="48">Import data siswa</Button>} />
+      <DataHeader title="Rombel 2026/2027" subtitle="36 rombel" actions={<Button variant="secondary" size="48">Masukkan data siswa</Button>} />
       <DataToolbar search={{ label: 'Cari rombel', value: '', onChange: () => undefined, placeholder: 'Nama rombel' }}>
         <Field label="Kelas" className="min-w-44">
           <Select defaultValue="">

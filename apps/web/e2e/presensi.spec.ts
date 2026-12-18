@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { createSchool, fillSession, generateSessions, onboardAdmin, pickStatus, sendReview } from './helpers';
+import { choose, createSchool, fillSession, generateSessions, onboardAdmin, pickStatus, sendReview } from './helpers';
 
 test('Presensi harian SD: Hari ini, Semua hadir lalu yang tidak hadir, resubmit', async ({ page }) => {
   const { schoolId, inviteUrl, email } = createSchool('SD Negeri Presensi E2E', 'sd');
@@ -11,12 +11,12 @@ test('Presensi harian SD: Hari ini, Semua hadir lalu yang tidak hadir, resubmit'
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   // SD runs on daily sessions owned by the wali kelas.
   await page.goto('/jadwal');
   await expect(page.getByRole('tab', { name: 'Wali kelas', selected: true })).toBeVisible();
-  await page.getByLabel('Wali kelas VII A').selectOption({ label: 'Admin E2E' });
+  await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
   await expect(page.getByText('Wali kelas VII A: Admin E2E.')).toBeVisible();
   generateSessions(schoolId);
 

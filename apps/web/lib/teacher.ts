@@ -80,3 +80,80 @@ export const rateLabel = (rate: number | null): string => (rate === null ? '–'
 
 /** Days on approved izin in one number (sakit + izin + dinas). */
 export const leaveDays = (leave: { sakit: number; izin: number; dinas: number }): number => leave.sakit + leave.izin + leave.dinas;
+
+/** "Sakit 1 · Izin 2" for the kinds that happened; "–" when none did. */
+export function leaveText(leave: { sakit: number; izin: number; dinas: number }): string {
+  const parts = [leave.sakit && `Sakit ${leave.sakit}`, leave.izin && `Izin ${leave.izin}`, leave.dinas && `Dinas ${leave.dinas}`].filter(Boolean);
+  return parts.length ? parts.join(' · ') : '–';
+}
+
+/** Teacher-days a report counts: every teacher for every school day so far. */
+export const teacherDays = (report: { schoolDays: number; items: readonly unknown[] }): number => report.schoolDays * report.items.length;
+
+/** The report's rate is a percent with one decimal (62.5); the bars and the shared `percent` take 0..1. */
+export const rateShare = (rate: number | null): number | null => (rate === null ? null : rate / 100);
+
+/** "6 Des 2026" for a school date, whatever the device's time zone. */
+export function dayLabel(date: string): string {
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/** Calendar days an izin covers, both ends counted (6 Des – 8 Des = 3). */
+export function leaveSpanDays(startsOn: string, endsOn: string): number {
+  return Math.round((Date.parse(`${endsOn}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86_400_000) + 1;
+}
+
+/** When an izin happens, against today on the school's calendar: "Hari ini", "Berlangsung", "Besok", "3 hari lagi", or null once over. */
+export function leaveTiming(leave: { startsOn: string; endsOn: string }, today: string): string | null {
+  if (leave.endsOn < today) return null;
+  if (leave.startsOn <= today) return leave.startsOn === leave.endsOn ? 'Hari ini' : 'Sedang berlangsung';
+  const ahead = leaveSpanDays(today, leave.startsOn) - 1;
+  return ahead === 1 ? 'Besok' : `${ahead} hari lagi`;
+}
+
+/** The queue for a decider: the earliest start first (the most urgent), the one asked first on a tie. */
+export function waitingFirst<T extends { startsOn: string; createdAt: string }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.createdAt.localeCompare(b.createdAt));
+}
+
+/** A teacher's own izin: still to come or running (pending, or approved and not over) vs the rest; each newest-first except the active, soonest-first. */
+export function splitMyLeaves<T extends { status: LeaveStatus; startsOn: string; endsOn: string }>(items: readonly T[], today: string): { active: T[]; history: T[] } {
+  const active = items.filter((l) => mayCancelTeacherLeave(l, today)).sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+  const history = items.filter((l) => !mayCancelTeacherLeave(l, today)).sort((a, b) => b.startsOn.localeCompare(a.startsOn));
+  return { active, history };
+}
+
+interface SubstitutionRow {
+  status: 'needed' | 'assigned';
+  session: { id: string; period: { number: number } | null; owner: { name: string } };
+}
+
+/** The day's sessions in lesson order (daily sessions first), the rombel's name on a tie. */
+export function orderSubstitutions<T extends SubstitutionRow>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => (a.session.period?.number ?? 0) - (b.session.period?.number ?? 0) || a.session.owner.name.localeCompare(b.session.owner.name, 'id'));
+}
+
+export type SubstitutionView = 'semua' | 'belum' | 'sudah';
+
+export function substitutionCounts(items: readonly Pick<SubstitutionRow, 'status'>[]): Record<SubstitutionView, number> {
+  const belum = items.filter((i) => i.status === 'needed').length;
+  return { semua: items.length, belum, sudah: items.length - belum };
+}
+
+/** Short facts about a candidate, each with the tone it is shown in; the same facts as candidateNotes. */
+export function candidateFacts(c: { checkedIn: boolean; sameSubject: boolean; substitutionsThisMonth: number }): { label: string; tone: 'hadir' | 'papan' | 'neutral' | 'telat' }[] {
+  return [
+    c.checkedIn ? { label: 'Sudah absen', tone: 'hadir' } : { label: 'Belum absen', tone: 'telat' },
+    ...(c.sameSubject ? [{ label: 'Mapel sama', tone: 'papan' as const }] : []),
+    { label: c.substitutionsThisMonth === 0 ? 'Belum mengganti bulan ini' : `${c.substitutionsThisMonth}× mengganti bulan ini`, tone: 'neutral' },
+  ];
+}
+
+/** Time at school between check-in and check-out (or now), "7 jam 20 menit"; under a minute is "kurang dari 1 menit". */
+export function workedLabel(fromIso: string, toIso: string): string {
+  const minutes = Math.max(0, Math.floor((new Date(toIso).getTime() - new Date(fromIso).getTime()) / 60_000));
+  if (minutes === 0) return 'kurang dari 1 menit';
+  if (minutes < 60) return `${minutes} menit`;
+  const rest = minutes % 60;
+  return rest === 0 ? `${Math.floor(minutes / 60)} jam` : `${Math.floor(minutes / 60)} jam ${rest} menit`;
+}

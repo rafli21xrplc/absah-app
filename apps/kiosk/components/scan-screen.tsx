@@ -23,7 +23,7 @@ function view(f: ScanFeedback) {
     case 'rejected':
       return { ...FEEDBACK.rejected, name: null, detail: REJECT_HINTS[f.reason], sound: 'error' } as const;
     case 'queued':
-      return { color: 'var(--absah-primary)', label: 'Tersimpan', name: null, detail: 'Diperiksa saat kios tersambung.', sound: 'ok' } as const;
+      return { color: 'var(--absah-primary)', label: 'Tersimpan', name: null, detail: 'Diperiksa saat tablet tersambung internet.', sound: 'ok' } as const;
   }
 }
 
@@ -54,7 +54,7 @@ export function ScanScreen({ state, scan, onVisitor, onCheckout }: { state: Read
     return () => window.removeEventListener('keydown', onKey);
   }, [onCode]);
 
-  const status = state.online ? 'Tersambung' : 'Offline';
+  const status = state.online ? 'Tersambung' : 'Tanpa internet';
   return (
     <main className={styles.kiosk}>
       <header className={styles.bar}>
@@ -63,7 +63,7 @@ export function ScanScreen({ state, scan, onVisitor, onCheckout }: { state: Read
         </span>
         <span data-testid="kiosk-status">
           {status}
-          {state.queueSize > 0 ? ` · antrean ${state.queueSize}` : ''}
+          {state.queueSize > 0 ? ` · ${state.queueSize} belum terkirim` : ''}
           {state.day ? '' : ' · data hari ini belum terunduh'}
         </span>
       </header>

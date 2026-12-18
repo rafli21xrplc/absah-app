@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import { Banner, Card, DataHeader, PageMain } from '@absah/ui';
 import { useCapability } from '@/lib/capabilities';
 import { useWorkspace } from '@/lib/workspace';
-import styles from '../data.module.css';
 import { Keys } from './keys';
 import { Webhooks } from './webhooks';
 
@@ -14,23 +13,28 @@ export default function IntegrasiPage() {
   const timezone = me.schools.find((s) => s.id === schoolId)?.timezone ?? 'Asia/Jakarta';
 
   return (
-    <main className={styles.main}>
-      <Link className={styles.back} href="/">
-        ← Beranda
-      </Link>
-      <h1 className={styles.title}>Integrasi</h1>
+    <PageMain width="full">
+      <DataHeader title="Hubungkan aplikasi lain" subtitle="Kunci API dan webhook untuk sistem lain yang membaca presensi sekolah." />
       {!isAdmin ? (
-        <p role="alert">Integrasi hanya untuk admin sekolah.</p>
+        <Banner kind="warning" title="Khusus admin">
+          <span role="alert">Halaman ini hanya untuk admin sekolah.</span>
+        </Banner>
       ) : !on ? (
-        <p role="alert">API terbuka belum diaktifkan untuk sekolah Anda. Hubungi tim Absah bila Anda memerlukannya.</p>
+        <Banner kind="info" title="Belum aktif">
+          <span role="alert">API terbuka belum diaktifkan untuk sekolah Anda. Hubungi tim Absah bila Anda memerlukannya.</span>
+        </Banner>
       ) : (
         schoolId && (
-          <>
-            <Keys schoolId={schoolId} timezone={timezone} />
-            <Webhooks schoolId={schoolId} />
-          </>
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 2xl:grid-cols-2">
+            <Card className="flex min-w-0 flex-col gap-3">
+              <Keys schoolId={schoolId} timezone={timezone} />
+            </Card>
+            <Card className="flex min-w-0 flex-col gap-3">
+              <Webhooks schoolId={schoolId} />
+            </Card>
+          </div>
         )
       )}
-    </main>
+    </PageMain>
   );
 }

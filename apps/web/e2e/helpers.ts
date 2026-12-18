@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 import { API_ENV, API_SERVER_DIR } from './env';
@@ -88,7 +88,7 @@ export async function acceptInvite(page: Page, inviteUrl: string, email: string)
 
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByLabel('Kata sandi').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Masuk' }).click();
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click();
   // Signed in once the app leaves /masuk (a page opened earlier would race the session cookie).
   await page.waitForURL((url) => !url.pathname.startsWith('/masuk'));
 }
@@ -178,8 +178,8 @@ export async function otpLogin(page: Page, localPhone: string, next: string) {
   await expect(page.getByLabel('Kode dari WhatsApp')).toBeVisible();
   const code = lastOtp(`+62${localPhone.replace(/^0/, '')}`);
   if (!code) throw new Error('no login code');
+  // The six boxes send themselves on the last digit: there is no button to press.
   await page.getByLabel('Kode dari WhatsApp').fill(code);
-  await page.getByRole('button', { name: 'Masuk' }).click();
   await page.waitForURL((url) => url.pathname === next);
 }
 
@@ -219,4 +219,48 @@ export async function fillSession(page: Page, exceptions: { name: string; status
   await markStudents(page, exceptions);
   await sendReview(page);
   await page.getByRole('heading', { name: /^Presensi .+ terkirim$/ }).waitFor();
+}
+
+/**
+ * Picks an option in a dropdown. A phone shows the browser's <select>; a laptop shows a popover button (role combobox) with the
+ * real <select> kept beside it as the form control. Either way the pick goes through that <select>, so one call serves both.
+ * The popover itself is clicked by hand in popover.spec.ts.
+ */
+export async function choose(control: Locator, option: string | { label?: string; index?: number; value?: string }) {
+  // Resolved at action time: on a laptop the native select is swapped for the popover button a moment after the page loads.
+  await control.locator('xpath=self::select | preceding-sibling::select | following-sibling::select').first().selectOption(option);
+}
+
+/**
+ * Fills a date, month or time box (DateInput). A phone shows the browser's <input>; a laptop shows a button that opens a
+ * calendar in a popover, with the real <input> kept beside it as the form control. Either way the value goes through that
+ * <input>, so one call serves both. The calendar itself is clicked in packages/ui date-input.test.tsx.
+ */
+export async function pickDate(control: Locator, value: string) {
+  await dateField(control).fill(value);
+}
+
+/** The real <input> behind a DateInput (itself on a phone), for reading its value. */
+export function dateField(control: Locator): Locator {
+  return control.locator('xpath=self::input | following-sibling::input').first();
+}
+
+/**
+ * One izin on /izin. The page draws a table from 1280 px up and a list of cards under it, both named "Izin <siswa>", so a spec
+ * on a laptop and one on a phone read the same record.
+ */
+export function izinEntry(page: Page, student: string): Locator {
+  return page.getByRole('row', { name: `Izin ${student}` }).or(page.getByRole('listitem', { name: `Izin ${student}` }));
+}
+
+/**
+ * One rombel on /rekap: a table row from 1024 px up, a card of the "Rekap per rombel" list under it. The card's link is named
+ * "Rekap <rombel>", which the table's link (the rombel's name) contains, so `getByRole('link', { name: rombel })` opens either.
+ */
+export function rekapRombel(page: Page, rombel: string): Locator {
+  const card = page
+    .getByRole('list', { name: 'Rekap per rombel' })
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: `Rekap ${rombel}` }) });
+  return page.getByRole('row', { name: new RegExp(`^${rombel}`) }).or(card);
 }

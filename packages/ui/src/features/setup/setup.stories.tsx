@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../../components/button';
-import { Field, Input, Select } from '../../components/field';
+import { Field, Input } from '../../components/field';
+import { Select } from '../../components/select';
 import { PageMain } from '../../components/frames';
 import { ChoiceGroup, PresetSummary, Stepper, WizardNav, type StepperItem } from './setup-parts';
 
-const meta = { title: 'Setup/Wizard jenjang', component: Stepper, parameters: { layout: 'fullscreen', ownsMain: true }, args: { items: [], current: 0, label: 'Langkah setup', skippedText: 'dilewati' } } satisfies Meta<typeof Stepper>;
+const meta = { title: 'Setup/Wizard jenjang', component: Stepper, parameters: { layout: 'fullscreen', ownsMain: true }, args: { items: [], current: 0, label: 'Langkah pengaturan awal', skippedText: 'dilewati' } } satisfies Meta<typeof Stepper>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -16,7 +17,7 @@ export const Profil: Story = {
     <PageMain width="md">
       <header className="flex flex-col gap-3">
         <p className="m-0 text-small text-tinta-muted">Langkah 1 dari 6 · SD Negeri 3 Contoh</p>
-        <Stepper items={ITEMS(0)} current={0} label="Langkah setup" skippedText="dilewati" />
+        <Stepper items={ITEMS(0)} current={0} label="Langkah pengaturan awal" skippedText="dilewati" />
       </header>
       <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
         <h1 className="m-0 text-h1">Profil sekolah</h1>
@@ -35,7 +36,7 @@ export const Jenjang: Story = {
     <PageMain width="md">
       <header className="flex flex-col gap-3">
         <p className="m-0 text-small text-tinta-muted">Langkah 2 dari 6 · SD Negeri 3 Contoh</p>
-        <Stepper items={ITEMS(1)} current={1} label="Langkah setup" skippedText="dilewati" />
+        <Stepper items={ITEMS(1)} current={1} label="Langkah pengaturan awal" skippedText="dilewati" />
       </header>
       <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
         <h1 className="m-0 text-h1">Jenjang sekolah</h1>
@@ -53,7 +54,7 @@ export const MBG: Story = {
     <PageMain width="md">
       <header className="flex flex-col gap-3">
         <p className="m-0 text-small text-tinta-muted">Langkah 3 dari 6 · SD Negeri 3 Contoh</p>
-        <Stepper items={ITEMS(2)} current={2} label="Langkah setup" skippedText="dilewati" />
+        <Stepper items={ITEMS(2)} current={2} label="Langkah pengaturan awal" skippedText="dilewati" />
       </header>
       <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
         <h1 className="m-0 text-h1">Penerima Makan Bergizi Gratis?</h1>

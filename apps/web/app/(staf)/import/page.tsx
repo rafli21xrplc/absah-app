@@ -1,16 +1,18 @@
 'use client';
 
-import { CreateImportResponse, StudentImportList, StudentImportResponse, XLSX_CONTENT_TYPE, IMPORT_MAX_BYTES } from '@absah/contracts';
-import { Button } from '@absah/ui';
-import Link from 'next/link';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CreateImportResponse, StudentImportList, StudentImportResponse, XLSX_CONTENT_TYPE } from '@absah/contracts';
+import { Banner, Button, Card, DataHeader, PageMain, Spinner, cx, fill, messages } from '@absah/ui';
+import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { useCapability } from '@/lib/capabilities';
 import { STUDENT_MANAGERS } from '@/lib/student-access';
 import { useWorkspace } from '@/lib/workspace';
-import forms from '../../forms.module.css';
-import styles from '../data.module.css';
+import { ImportHistory } from './history';
 import { ImportPreview } from './preview';
+import { SOURCES, UploadStep } from './upload';
+
+const t = messages.studentImport;
+const STEPS = [t.stepFile, t.stepPreview, t.stepDone];
 
 type Import = StudentImportResponse;
 const POLL_MS = 1500;
@@ -18,15 +20,9 @@ const POLL_LIMIT = 120;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Wording per data.source: Dapodik (schools) or EMIS (madrasah, AKD-09); same flow behind both. */
-const SOURCES = {
-  dapodik: { name: 'Dapodik', file: 'Berkas Daftar Peserta Didik (.xlsx)', hint: 'Di Dapodik: menu Peserta Didik, lalu unduh Excel.' },
-  emis: { name: 'EMIS', file: 'Berkas data siswa EMIS (.xlsx)', hint: 'Di EMIS: menu Siswa, lalu ekspor data siswa ke Excel.' },
-} as const;
-
 /** Student import (AKD-03, AKD-09): upload the export, check the preview, then apply it. */
 export default function ImportPage() {
-  const { schoolId, hasRole } = useWorkspace();
+  const { schoolId, hasRole, me } = useWorkspace();
   const source = useCapability('data.source');
   const allowed = hasRole(...STUDENT_MANAGERS);
   const from = source ?? 'dapodik';
@@ -71,26 +67,17 @@ export default function ImportPage() {
       if (err instanceof ApiError && (err.body.details as { reason?: string } | undefined)?.reason === 'stale_preview') {
         setStale(true);
       } else {
-        setError(err instanceof ApiError ? err.message : 'Tidak bisa terhubung atau proses terlalu lama. Coba lagi.');
+        setError(err instanceof ApiError ? err.message : t.noConnection);
       }
     } finally {
       setStep('idle');
     }
   }
 
-  const upload = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const file = new FormData(event.currentTarget).get('file');
-    if (!(file instanceof File) || file.size === 0) {
-      setError(`Pilih berkas .xlsx hasil ekspor ${words.name}.`);
-      return;
-    }
-    if (file.size > IMPORT_MAX_BYTES) {
-      setError('Berkas maksimal 10 MB.');
-      return;
-    }
+  const upload = (file: File) => {
     void run(async () => {
       setStep('uploading');
+      setCurrent(null);
       const contentType = file.type === XLSX_CONTENT_TYPE ? XLSX_CONTENT_TYPE : 'application/octet-stream';
       const created = await api(`/imports/${from}`, CreateImportResponse, {
         method: 'POST',
@@ -102,6 +89,23 @@ export default function ImportPage() {
       if (!put.ok) throw new Error('upload failed');
       await parse(created.import.id);
     });
+  };
+
+  /** Takes up an upload that was checked but not applied. */
+  const resume = (id: string) => {
+    void run(async () => {
+      const imp = await api(`/imports/${id}`, StudentImportResponse, { schoolId });
+      commitKey.current = null;
+      setStale(false);
+      setCurrent(imp);
+      window.scrollTo({ top: 0 });
+    });
+  };
+
+  const startOver = () => {
+    setError(null);
+    setStale(false);
+    setCurrent(null);
   };
 
   const commit = () => {
@@ -116,95 +120,73 @@ export default function ImportPage() {
 
   if (!allowed) {
     return (
-      <main className={styles.main}>
-        <p>Import data siswa hanya untuk admin dan operator.</p>
-      </main>
+      <PageMain width="full">
+        <p role="alert" className="m-0 text-body">
+          {t.forbidden}
+        </p>
+      </PageMain>
     );
   }
 
-  const busyText = { uploading: 'Mengunggah berkas…', parsing: 'Membaca berkas… biasanya kurang dari satu menit.', committing: 'Menerapkan perubahan…' };
+  const previewing = current?.status === 'ready' || current?.status === 'committed';
+  const at = current?.status === 'committed' ? 2 : previewing ? 1 : 0;
+  const busy = step !== 'idle';
+
+  const problems = (
+    <>
+      {error && <Banner kind="error">{error}</Banner>}
+      {stale && current && (
+        <Banner
+          kind="error"
+          action={
+            <Button variant="secondary" disabled={busy} onClick={() => void run(() => parse(current.id))}>
+              {t.reload}
+            </Button>
+          }
+        >
+          {t.stale}
+        </Banner>
+      )}
+    </>
+  );
 
   return (
-    <main className={styles.main}>
-      <Link className={styles.back} href="/">
-        ← Beranda
-      </Link>
-      <h1 className={styles.title}>Import data siswa dari {words.name}</h1>
+    <PageMain width="full">
+      <DataHeader title={fill(t.title, { source: words.name })} subtitle={t.subtitle} />
 
-      {(!current || current.status === 'failed' || current.status === 'committed') && (
-        <form className={styles.dropzone} onSubmit={upload}>
-          <label className={forms.field}>
-            <span className={forms.label}>{words.file}</span>
-            <input className={forms.input} name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-            <span className={forms.hint}>
-              {words.hint} Data yang sudah ada tidak dihapus; Anda melihat pratinjau dulu sebelum menerapkan.
+      <ol aria-label={t.stepsLabel} className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+        {STEPS.map((label, i) => (
+          <li
+            key={label}
+            aria-current={i === at ? 'step' : undefined}
+            className={cx('flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-small font-semibold', i === at ? 'bg-papan-soft text-papan' : 'bg-track text-tinta-muted')}
+          >
+            <span aria-hidden className={cx('inline-flex size-6 items-center justify-center rounded-full text-mini', i <= at ? 'bg-papan text-on-papan' : 'bg-kapur-raised')}>
+              {i + 1}
             </span>
-          </label>
-          <div>
-            <Button type="submit" disabled={step !== 'idle'}>
-              Unggah dan periksa
-            </Button>
-          </div>
-        </form>
+            {label}
+          </li>
+        ))}
+      </ol>
+
+      {step !== 'idle' && step !== 'committing' && (
+        <Card role="status" className="flex items-center gap-3">
+          <Spinner />
+          <span className="text-body-strong">{t[step]}</span>
+        </Card>
+      )}
+      {current?.status === 'failed' && <Banner kind="error">{fill(t.failed, { reason: current.error ?? '' })}</Banner>}
+
+      {!previewing && (
+        <>
+          {problems}
+          <UploadStep words={words} busy={busy} onUpload={upload} />
+        </>
       )}
 
-      {step !== 'idle' && (
-        <p role="status" className={styles.notice}>
-          {busyText[step]}
-        </p>
-      )}
-      {error && (
-        <p className={forms.error} role="alert">
-          {error}
-        </p>
-      )}
-      {current?.status === 'failed' && (
-        <p className={styles.notice} role="alert">
-          Berkas tidak bisa dipakai: {current.error}
-        </p>
-      )}
-      {stale && current && (
-        <div className={styles.notice} role="alert">
-          <p>Data siswa berubah sejak pratinjau ini dibuat. Muat ulang pratinjau, periksa lagi, lalu terapkan.</p>
-          <Button variant="secondary" disabled={step !== 'idle'} onClick={() => void run(() => parse(current.id))}>
-            Muat ulang pratinjau
-          </Button>
-        </div>
-      )}
+      {current && previewing && <ImportPreview key={current.id} imp={current} committing={step === 'committing'} notice={problems} onCommit={commit} onCancel={startOver} />}
 
-      {current && (current.status === 'ready' || current.status === 'committed') && (
-        <ImportPreview imp={current} committing={step === 'committing'} onCommit={commit} onCancel={() => setCurrent(null)} />
-      )}
-
-      {!current && recent.length > 0 && (
-        <section className={styles.section}>
-          <h2>Import terakhir</h2>
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Berkas</th>
-                  <th>Waktu</th>
-                  <th>Status</th>
-                  <th className={styles.num}>Baru</th>
-                  <th className={styles.num}>Berubah</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recent.map((r) => (
-                  <tr key={r.id}>
-                    <td>{r.fileName}</td>
-                    <td>{new Date(r.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</td>
-                    <td>{{ awaiting_upload: 'Belum diunggah', parsing: 'Dibaca', ready: 'Siap diterapkan', failed: 'Gagal', committed: 'Diterapkan' }[r.status]}</td>
-                    <td className={styles.num}>{r.counts?.created ?? '–'}</td>
-                    <td className={styles.num}>{r.counts?.changed ?? '–'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-    </main>
+      {!previewing && <ImportHistory items={recent} timezone={me.schools.find((x) => x.id === schoolId)?.timezone ?? 'Asia/Jakarta'} busy={busy} onResume={resume} />}
+    </PageMain>
   );
 }

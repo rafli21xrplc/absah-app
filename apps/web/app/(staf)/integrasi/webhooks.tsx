@@ -1,7 +1,7 @@
 'use client';
 
 import { CreatedWebhook, Webhook, WebhookDeliveryList, WebhookList, WebhookTestQueued, WEBHOOK_EVENTS, type WebhookDelivery, type WebhookEventType } from '@absah/contracts';
-import { Button } from '@absah/ui';
+import { Button, Input, LoadingState } from '@absah/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
@@ -80,7 +80,7 @@ function Activity({ hook, schoolId }: { hook: Webhook; schoolId: string }) {
       )}
       {open && (
         <div aria-live="polite">
-          {!items && !message && <p role="status">Memuat…</p>}
+          {!items && !message && <LoadingState />}
           {items?.length === 0 && <p className={styles.muted}>Belum ada pengiriman.</p>}
           <ul>
             {items?.map((d) => (
@@ -157,7 +157,7 @@ export function Webhooks({ schoolId }: { schoolId: string }) {
   }
 
   return (
-    <section className={styles.section} aria-labelledby="webhook">
+    <section className="flex flex-col gap-3 [&_h2]:m-0 [&_h2]:text-body-strong" aria-labelledby="webhook">
       <h2 id="webhook">Webhook</h2>
       <p className={styles.muted}>
         Absah mengirim kabar ke alamat Anda saat kejadian terpilih terjadi. Isinya hanya id dan jumlah, tanpa nama siswa; sistem Anda mengambil rinciannya lewat kunci API. Alamat harus https dan bisa
@@ -174,7 +174,7 @@ export function Webhooks({ schoolId }: { schoolId: string }) {
       >
         <label className={forms.field}>
           <span className={forms.label}>Alamat penerima</span>
-          <input className={forms.input} type="url" value={url} onChange={(e) => { createKey.current = null; setUrl(e.target.value); }} placeholder="https://sistem-anda.example/absah" required />
+          <Input type="url" value={url} onChange={(e) => { createKey.current = null; setUrl(e.target.value); }} placeholder="https://sistem-anda.example/absah" required />
           <span className={forms.hint}>Alamat disimpan terenkripsi dan setelah ini hanya tampil nama hostnya.</span>
         </label>
         <fieldset className={local.checks}>
@@ -195,7 +195,7 @@ export function Webhooks({ schoolId }: { schoolId: string }) {
         </p>
       )}
 
-      {!items && !message && <p role="status">Memuat…</p>}
+      {!items && !message && <LoadingState />}
       {items?.length === 0 && <p className={styles.muted}>Belum ada webhook.</p>}
       <ul>
         {items?.map((h) => (

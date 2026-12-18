@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { messages } from '../../../messages/id';
 import { cx } from '../../cx';
+import { CARD_SHELL } from '../../components/card-shell';
 import { Banner } from '../../components/banner';
 import { Button } from '../../components/button';
 import { EmptyState } from '../../components/empty-state';
@@ -28,14 +29,15 @@ export function StatusBoard({ items, label = t.summaryLabel }: { items: readonly
       {items.map((it) => {
         const { huruf, kata } = statusTokens(it.code);
         return (
-          <li key={it.code} className={cx('box-border flex min-h-28 flex-col gap-1 rounded-lg border p-4', STATUS_LOOK[it.code].pill)}>
-            <span className="flex items-center gap-2 text-body-strong">
+          // White cards: the colour is only the letter chip (palet CMS: 80% neutral; full green only on the Hadir chip).
+          <li key={it.code} className="card-surface box-border flex min-h-28 flex-col gap-2 rounded-lg border border-garis bg-kapur-raised p-4 text-tinta">
+            <span className="flex items-center gap-2 text-body-strong text-tinta-muted">
               <span aria-hidden className={cx('inline-flex size-7 items-center justify-center rounded-sm text-small font-bold', STATUS_LOOK[it.code].chip)}>
                 {huruf}
               </span>
               {kata}
             </span>
-            <span className="text-h1 tabular-nums">{it.count}</span>
+            <span className="text-angka">{it.count}</span>
             {it.caption && <span className="text-small text-tinta-muted">{it.caption}</span>}
           </li>
         );
@@ -50,8 +52,12 @@ export type SectionState = 'loading' | 'ready' | 'empty' | 'error' | 'offline';
 export interface BoardSectionProps {
   /** The section's own name; it is the h2 and the region's label. */
   title: string;
-  /** Small line next to the title ("6 sesi", "Peringatan dini dari pola kehadiran"). */
+  /** Small line next to the title ("6 sesi", "Dilihat dari pola kehadiran"). */
   aside?: ReactNode;
+  /** v3: a line under the title ("Diurutkan dari yang paling lama terlewat"). */
+  subtitle?: ReactNode;
+  /** v3: the list's count as a badge next to the action ("6 sesi"). Lists always say how many. */
+  count?: string;
   /** A button or link at the right of the title. */
   action?: ReactNode;
   state: SectionState;
@@ -63,7 +69,7 @@ export interface BoardSectionProps {
 }
 
 /** One part of the board. A slow or broken part shows its own state and never holds back the others. */
-export function BoardSection({ title, aside, action, state, emptyText, onRetry, children, className }: BoardSectionProps) {
+export function BoardSection({ title, aside, subtitle, count, action, state, emptyText, onRetry, children, className }: BoardSectionProps) {
   const id = `sec-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   const retry = onRetry && (
     <Button variant="secondary" onClick={onRetry}>
@@ -71,18 +77,26 @@ export function BoardSection({ title, aside, action, state, emptyText, onRetry, 
     </Button>
   );
   return (
-    <section aria-labelledby={id} aria-busy={state === 'loading'} className={cx('box-border flex min-w-0 flex-col gap-3 rounded-lg border border-garis bg-kapur-raised p-5', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 id={id} className="m-0 text-h2">
-            {title}
-          </h2>
-          {aside && <span className="text-small text-tinta-muted">{aside}</span>}
+    <section aria-labelledby={id} aria-busy={state === 'loading'} className={cx(CARD_SHELL, 'flex flex-col gap-3', className)}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col gap-0">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 id={id} className="m-0 text-judul-kartu text-tinta">
+              {title}
+            </h2>
+            {aside && <span className="text-small text-tinta-muted">{aside}</span>}
+          </div>
+          {subtitle && <p className="m-0 text-small text-tinta-muted">{subtitle}</p>}
         </div>
-        {state === 'ready' && action}
+        {(count || (state === 'ready' && action)) && (
+          <div className="flex shrink-0 items-center gap-2">
+            {count && <span className="inline-flex h-6 items-center rounded-full bg-stabilo-soft px-2 text-mini font-bold text-on-stabilo-soft">{count}</span>}
+            {state === 'ready' && action}
+          </div>
+        )}
       </div>
       {state === 'loading' && <SkeletonRows count={2} />}
-      {state === 'empty' && <EmptyState title={emptyText ?? ''} headingLevel="h3" />}
+      {state === 'empty' && <EmptyState bare title={emptyText ?? ''} headingLevel="h3" />}
       {state === 'error' && (
         <ErrorState title={t.loadFailed.replace('{title}', title)} onRetry={onRetry} headingLevel="h3">
           {t.loadFailedBody}
@@ -139,11 +153,11 @@ export interface BarItem {
 }
 
 /** A list of horizontal bars (rombel today, the last school days). The bar is decoration: the number and the flag say it. */
-export function BarList({ items, label }: { items: readonly BarItem[]; label: string }) {
+export function BarList({ items, label, columns = 3, dense = false }: { items: readonly BarItem[]; label: string; columns?: 1 | 3; dense?: boolean }) {
   return (
-    <ul aria-label={label} className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
+    <ul aria-label={label} className={cx('m-0 grid list-none grid-cols-1 p-0', dense ? 'gap-1' : 'gap-2', columns === 3 && 'sm:grid-cols-2 lg:grid-cols-3')}>
       {items.map((b) => (
-        <li key={b.key} className={cx('flex items-center gap-3 rounded-md border px-3 py-2', b.flag ? 'border-alpa-soft bg-alpa-soft' : 'border-garis bg-kapur')}>
+        <li key={b.key} className={cx('flex items-center gap-3 rounded-md border px-3', dense ? 'py-1' : 'py-2', b.flag ? 'border-alpa-soft bg-alpa-soft' : 'border-garis bg-kapur')}>
           <span className="w-20 shrink-0 truncate text-body-strong">{b.label}</span>
           <span role="img" aria-label={b.name} className="block h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-garis">
             <span className="block h-full rounded-full bg-papan" style={{ width: `${b.value === null ? 0 : Math.round(Math.max(0, Math.min(1, b.value)) * 100)}%` }} />

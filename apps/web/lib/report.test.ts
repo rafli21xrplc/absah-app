@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { percent, periodFrom, periodQuery, semesterLabel, streamsOf } from './report';
+import { nextSort, parseSort, percent, periodFrom, periodQuery, periodText, semesterLabel, sortRows, streamsOf, sumRecap } from './report';
 
 const semesters = [
   { id: '00000000-0000-4000-8000-000000000001', academicYear: '2026/2027', number: 1, startsOn: '2026-07-13', endsOn: '2026-12-19' },
@@ -36,5 +36,40 @@ describe('streamsOf', () => {
   it('lists the jurusan present, in catalog order', () => {
     expect(streamsOf([{ stream: 'ips' }, { stream: null }, { stream: 'ipa' }, { stream: 'ips' }])).toEqual(['ipa', 'ips']);
     expect(streamsOf([{ stream: null }])).toEqual([]);
+  });
+});
+
+describe('recap table', () => {
+  it('adds the rows up like the API totals a rombel', () => {
+    const total = sumRecap([
+      { counts: { H: 2, T: 1, S: 1, I: 0, A: 0 }, days: 4 },
+      { counts: { H: 0, T: 0, S: 0, I: 0, A: 2 }, days: 2 },
+    ]);
+    expect(total).toEqual({ counts: { H: 2, T: 1, S: 1, I: 0, A: 2 }, days: 6, presentRate: 0.5 });
+    expect(sumRecap([]).presentRate).toBeNull();
+  });
+
+  it('cycles a column: numbers largest first, names A first, then back to the API order', () => {
+    expect(nextSort(null, 'alpa', false)).toBe('-alpa');
+    expect(nextSort(parseSort('-alpa'), 'alpa', false)).toBe('alpa');
+    expect(nextSort(parseSort('alpa'), 'alpa', false)).toBeNull();
+    expect(nextSort(null, 'nama', true)).toBe('nama');
+    expect(nextSort(parseSort('nama'), 'nama', true)).toBe('-nama');
+    expect(nextSort(parseSort('-nama'), 'nama', true)).toBeNull();
+  });
+
+  it('sorts a copy and keeps rows without a value last', () => {
+    const rows = [{ n: 'VII B', r: null }, { n: 'VII A', r: 0.5 }, { n: 'VII C', r: 0.9 }];
+    const read = { rate: (x: (typeof rows)[number]) => x.r, name: (x: (typeof rows)[number]) => x.n };
+    expect(sortRows(rows, parseSort('rate'), read).map((x) => x.n)).toEqual(['VII A', 'VII C', 'VII B']);
+    expect(sortRows(rows, parseSort('-rate'), read).map((x) => x.n)).toEqual(['VII C', 'VII A', 'VII B']);
+    expect(sortRows(rows, parseSort('name'), read).map((x) => x.n)).toEqual(['VII A', 'VII B', 'VII C']);
+    expect(sortRows(rows, null, read)).toEqual(rows);
+    expect(rows[0]?.n).toBe('VII B');
+  });
+
+  it('writes the period in words', () => {
+    expect(periodText({ from: '2026-07-13', to: '2026-07-13' })).toBe('13 Jul 2026');
+    expect(periodText({ from: '2026-07-13', to: '2026-12-19' })).toBe('13 Jul 2026 – 19 Des 2026');
   });
 });

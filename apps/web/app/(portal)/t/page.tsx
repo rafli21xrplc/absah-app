@@ -1,7 +1,7 @@
 'use client';
 
 import { ActionLinkContext, ActionLinkLeave, CardDeviceKeys, LinkHeldPickups, PickupPhotoLink, type LeaveKind, type LinkHeldPickup } from '@absah/contracts';
-import { Button } from '@absah/ui';
+import { Button, DateInput, Textarea, LoadingState } from '@absah/ui';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, fieldError } from '@/lib/api';
 import { STATUS_LABELS } from '@/lib/attendance';
@@ -66,7 +66,7 @@ export default function ActionLinkPage() {
     });
   }, [refresh]);
 
-  if (load.state === 'loading') return <main className={styles.main}><p role="status">Memuat…</p></main>;
+  if (load.state === 'loading') return <main className={styles.main}><LoadingState variant="detail" /></main>;
   if (load.state === 'error' || !token) {
     return (
       <main className={styles.main}>
@@ -168,15 +168,15 @@ function LeaveForm({ token, today, onDone }: { token: string; today: string; onD
       </fieldset>
       <label className={forms.field}>
         <span className={forms.label}>Dari tanggal</span>
-        <input className={forms.input} type="date" name="startsOn" defaultValue={today} required />
+        <DateInput type="date" name="startsOn" defaultValue={today} required />
       </label>
       <label className={forms.field}>
         <span className={forms.label}>Sampai tanggal</span>
-        <input className={forms.input} type="date" name="endsOn" defaultValue={today} required />
+        <DateInput type="date" name="endsOn" defaultValue={today} required />
       </label>
       <label className={forms.field}>
         <span className={forms.label}>Alasan</span>
-        <textarea className={forms.input} name="reason" rows={3} minLength={3} maxLength={500} required />
+        <Textarea name="reason" rows={3} minLength={3} maxLength={500} required />
       </label>
       {message && (
         <p className={forms.error} role="alert">

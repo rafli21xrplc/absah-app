@@ -1,16 +1,16 @@
 'use client';
 
 import { LearningGroup, LearningGroupDetail, ScheduleConflictDetail, StudentList, type LearningGroupDetail as Detail } from '@absah/contracts';
-import { Button } from '@absah/ui';
+import { Banner, Button, Card, Chip, EmptyState, Field, IconButton, Input, LoadingState, Select, Table, TableBody, TableHead, TableRow, Td, Th, cx, fill, messages } from '@absah/ui';
+import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { useWorkspace } from '@/lib/workspace';
-import forms from '../../forms.module.css';
-import styles from '../data.module.css';
 import { conflictText } from './grid';
 import type { ScheduleData } from './page';
 
+const t = messages.schedule;
 const Conflicts = z.object({ conflicts: z.array(ScheduleConflictDetail) });
 type Member = Detail['members'][number];
 
@@ -20,7 +20,7 @@ function MembersEditor({ groupId, data, canEdit, onSaved }: { groupId: string; d
   const [group, setGroup] = useState<Detail | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [classId, setClassId] = useState('');
-  const [roster, setRoster] = useState<Member[] | null>(null);
+  const [roster, setRoster] = useState<{ classId: string; items: Member[] } | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [conflicts, setConflicts] = useState<ScheduleConflictDetail[]>([]);
   const [busy, setBusy] = useState(false);
@@ -33,20 +33,26 @@ function MembersEditor({ groupId, data, canEdit, onSaved }: { groupId: string; d
         setGroup(g);
         setMembers(g.members);
       })
-      .catch(() => setMessage({ ok: false, text: 'Tidak bisa memuat anggota.' }));
+      .catch(() => setMessage({ ok: false, text: t.membersFailed }));
   }, [schoolId, groupId]);
 
   useEffect(() => {
     if (!schoolId || !classId) return;
+    let alive = true;
     api(`/students?classId=${classId}&limit=100`, StudentList, { schoolId })
-      .then((l) => setRoster(l.items.flatMap((s) => (s.enrollment ? [{ enrollmentId: s.enrollment.id, studentId: s.id, name: s.name, className: s.enrollment.className }] : []))))
-      .catch(() => setMessage({ ok: false, text: 'Tidak bisa memuat siswa rombel.' }));
+      .then((l) => alive && setRoster({ classId, items: l.items.flatMap((s) => (s.enrollment ? [{ enrollmentId: s.enrollment.id, studentId: s.id, name: s.name, className: s.enrollment.className }] : [])) }))
+      .catch(() => alive && setMessage({ ok: false, text: t.rosterFailed }));
+    return () => {
+      alive = false;
+    };
   }, [schoolId, classId]);
 
-  const toggle = (m: Member, on: boolean) => {
+  const change = (next: (prev: Member[]) => Member[]) => {
     key.current = null; // another list = another request
-    setMembers((prev) => (on ? [...prev, m] : prev.filter((x) => x.enrollmentId !== m.enrollmentId)));
+    setMessage(null);
+    setMembers(next);
   };
+  const toggle = (m: Member, on: boolean) => change((prev) => (on ? [...prev, m] : prev.filter((x) => x.enrollmentId !== m.enrollmentId)));
 
   async function save() {
     key.current ??= newIdempotencyKey();
@@ -56,81 +62,91 @@ function MembersEditor({ groupId, data, canEdit, onSaved }: { groupId: string; d
     try {
       await api(`/learning-groups/${groupId}/members`, LearningGroupDetail, { method: 'PUT', schoolId, idempotencyKey: key.current, body: { enrollmentIds: members.map((m) => m.enrollmentId) } });
       key.current = null;
-      setMessage({ ok: true, text: `Anggota tersimpan: ${members.length} siswa.` });
+      setMessage({ ok: true, text: fill(t.membersSaved, { n: members.length }) });
       await onSaved();
     } catch (err) {
       const details = err instanceof ApiError && err.code === 'SCHEDULE_CONFLICT' ? Conflicts.safeParse(err.body.details) : null;
       if (details?.success) setConflicts(details.data.conflicts);
-      else setMessage({ ok: false, text: err instanceof ApiError ? err.message : 'Tidak bisa menyimpan. Coba lagi.' });
+      else setMessage({ ok: false, text: err instanceof ApiError ? err.message : t.saveFailed });
     } finally {
       setBusy(false);
     }
   }
 
-  if (!group) return message ? <p role="alert">{message.text}</p> : <p role="status">Memuat…</p>;
+  if (!group) return message ? <Banner kind="error">{message.text}</Banner> : <LoadingState />;
   const chosen = new Set(members.map((m) => m.enrollmentId));
+  const list = roster?.classId === classId ? roster.items : null;
+  const rest = list?.filter((m) => !chosen.has(m.enrollmentId)) ?? [];
   return (
-    <section className={styles.section} aria-label={`Anggota ${group.name}`}>
-      <h2>
-        Anggota {group.name} ({members.length})
-      </h2>
-      <ul>
-        {members.map((m) => (
-          <li key={m.enrollmentId}>
-            {m.name} · {m.className}{' '}
-            {canEdit && (
-              <button type="button" onClick={() => toggle(m, false)} aria-label={`Keluarkan ${m.name}`}>
-                Keluarkan
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {members.length === 0 && <p className={styles.muted}>Belum ada anggota.</p>}
+    <Card as="section" aria-label={`Anggota ${group.name}`} className="flex flex-col gap-4">
+      <h2 className="m-0 text-h2">{fill(t.membersTitle, { name: group.name, n: members.length })}</h2>
+      {members.length === 0 ? (
+        <p className="m-0 text-small text-tinta-muted">{t.noMembers}</p>
+      ) : (
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          {members.map((m) => (
+            <li key={m.enrollmentId} className="flex items-center gap-2 rounded-full bg-ubin py-1 pl-3 pr-1 text-small">
+              <span className="font-semibold">{m.name}</span>
+              <span className="text-mini text-tinta-muted">{m.className}</span>
+              {canEdit && <IconButton className="size-8 rounded-full" label={`Keluarkan ${m.name}`} icon={<X strokeWidth={2} className="size-3" />} onClick={() => toggle(m, false)} />}
+            </li>
+          ))}
+        </ul>
+      )}
       {canEdit && (
         <>
-          <label className={forms.field}>
-            <span className={forms.label}>Tambah dari rombel</span>
-            <select className={forms.input} value={classId} onChange={(e) => setClassId(e.target.value)}>
-              <option value="">Pilih rombel…</option>
-              {data.classes.items.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {classId && roster && (
-            <fieldset>
-              <legend>Siswa rombel ini</legend>
-              {roster.map((m) => (
-                <p key={m.enrollmentId}>
-                  <label>
-                    <input type="checkbox" checked={chosen.has(m.enrollmentId)} onChange={(e) => toggle(m, e.target.checked)} /> {m.name}
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label={t.addFromClass} className="w-60">
+              <Select value={classId} onChange={(e) => setClassId(e.target.value)}>
+                <option value="">{t.pickClass}</option>
+                {data.classes.items.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {rest.length > 0 && (
+              <Button type="button" variant="secondary" onClick={() => change((prev) => [...prev, ...rest])}>
+                {fill(t.addAll, { n: rest.length })}
+              </Button>
+            )}
+          </div>
+          {classId && !list && <LoadingState />}
+          {list && (
+            <fieldset className="m-0 min-w-0 border-0 p-0">
+              <legend className="sr-only">{t.classRoster}</legend>
+              <div className="grid gap-1 md:grid-cols-2 xl:grid-cols-3">
+                {list.map((m) => (
+                  <label key={m.enrollmentId} className={cx('flex min-h-11 cursor-pointer items-center gap-3 rounded-ubin px-3 text-small', chosen.has(m.enrollmentId) ? 'bg-papan-soft font-semibold' : 'bg-ubin')}>
+                    <input type="checkbox" className="m-0 size-4 accent-papan" checked={chosen.has(m.enrollmentId)} onChange={(e) => toggle(m, e.target.checked)} />
+                    {m.name}
                   </label>
-                </p>
-              ))}
+                ))}
+              </div>
             </fieldset>
           )}
-          <p>
-            <Button onClick={() => void save()} disabled={busy}>
-              {busy ? 'Menyimpan…' : 'Simpan anggota'}
-            </Button>
-          </p>
+          <Button className="self-start" onClick={() => void save()} loading={busy}>
+            {t.saveMembers}
+          </Button>
         </>
       )}
       {conflicts.length > 0 && (
-        <div role="alert">
-          <p>Bentrok dengan jadwal lain:</p>
-          <ul>
+        <div role="alert" className="flex flex-col gap-1 rounded-md border border-alpa bg-alpa-soft p-3 text-body text-tinta">
+          <p className="m-0 text-body-strong">{t.conflictTitle}</p>
+          <ul className="m-0 pl-5">
             {conflicts.map((c, i) => (
               <li key={i}>{conflictText(c)}</li>
             ))}
           </ul>
         </div>
       )}
-      {message && <p role={message.ok ? 'status' : 'alert'}>{message.text}</p>}
-    </section>
+      {message && (
+        <p role={message.ok ? 'status' : 'alert'} className={cx('m-0 text-small font-semibold', message.ok ? 'text-papan' : 'text-alpa')}>
+          {message.text}
+        </p>
+      )}
+    </Card>
   );
 }
 
@@ -157,76 +173,86 @@ export function GroupsTab({ data, canEdit, onChanged }: { data: ScheduleData; ca
         await onChanged();
         setOpen(g.id);
       })
-      .catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'Tidak bisa membuat kelompok. Coba lagi.'))
+      .catch((err: unknown) => setError(err instanceof ApiError ? err.message : t.saveFailed))
       .finally(() => setBusy(false));
   };
 
   return (
-    <section>
-      <p className={styles.muted}>Siswa kelompok belajar tetap tercatat di rombelnya sendiri. Atur jam pelajarannya di tab Jadwal pelajaran.</p>
-      <div className={styles.tableWrap}>
-        <table className={styles.table} aria-label="Kelompok belajar">
-          <thead>
-            <tr>
-              <th>Kelompok</th>
-              <th>Mapel</th>
-              <th>Guru</th>
-              <th className={styles.num}>Anggota</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.groups.map((g) => (
-              <tr key={g.id}>
-                <td>
-                  <button type="button" onClick={() => setOpen(g.id)} aria-pressed={open === g.id}>
-                    {g.name}
-                  </button>
-                </td>
-                <td>{g.subject.name}</td>
-                <td>{g.teacher?.name ?? <span className={styles.muted}>Belum ada</span>}</td>
-                <td className={styles.num}>{g.memberCount}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {data.groups.length === 0 && <p className={styles.empty}>Belum ada kelompok belajar.</p>}
+    <section className="flex flex-col gap-4">
+      <p className="m-0 text-small text-tinta-muted">{t.groupsNote}</p>
+      <div className={cx('grid items-start gap-4', canEdit && 'xl:grid-cols-[minmax(0,1fr)_22rem]')}>
+        <div className="flex min-w-0 flex-col gap-4">
+          {data.groups.length === 0 ? (
+            <EmptyState kind="empty" title={t.groupsEmpty} />
+          ) : (
+            <Table caption={t.tabGroups} dense>
+              <TableHead>
+                <TableRow>
+                  <Th>{t.groupColName}</Th>
+                  <Th>{t.subjectLabel}</Th>
+                  <Th>{t.teacherLabel}</Th>
+                  <Th>{t.groupColMembers}</Th>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {data.groups.map((g) => (
+                  <TableRow key={g.id}>
+                    <Th scope="row">
+                      <Button type="button" variant="secondary" aria-pressed={open === g.id} onClick={() => setOpen(g.id)}>
+                        {g.name}
+                      </Button>
+                    </Th>
+                    <Td>{g.subject.name}</Td>
+                    <Td>{g.teacher?.name ?? <span className="text-tinta-muted">{t.noTeacher}</span>}</Td>
+                    <Td>
+                      <Chip>{g.memberCount}</Chip>
+                    </Td>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+          {open && <MembersEditor key={open} groupId={open} data={data} canEdit={canEdit} onSaved={onChanged} />}
+        </div>
+        {canEdit && (
+          <Card>
+            <form className="flex flex-col gap-3" onSubmit={create} onChange={() => (key.current = null)} aria-label={t.newGroup}>
+              <h2 className="m-0 text-h2">{t.newGroup}</h2>
+              <Field label={t.groupName}>
+                <Input name="name" required minLength={2} maxLength={80} placeholder="Fisika A" />
+              </Field>
+              <Field label={t.subjectLabel}>
+                <Select name="subject" required>
+                  {data.subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={t.teacherLabel}>
+                <Select name="teacher">
+                  <option value="">{t.noTeacher}</option>
+                  {data.teachers.map((tc) => (
+                    <option key={tc.id} value={tc.id}>
+                      {tc.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              {data.subjects.length === 0 && <p className="m-0 text-small text-tinta-muted">{t.groupsNeedSubject}</p>}
+              <Button type="submit" loading={busy} disabled={data.subjects.length === 0}>
+                {t.createGroup}
+              </Button>
+              {error && (
+                <p role="alert" className="m-0 text-body text-alpa">
+                  {error}
+                </p>
+              )}
+            </form>
+          </Card>
+        )}
       </div>
-      {open && <MembersEditor key={open} groupId={open} data={data} canEdit={canEdit} onSaved={onChanged} />}
-      {canEdit && (
-        <form className={styles.section} onSubmit={create} onChange={() => (key.current = null)} aria-label="Kelompok baru">
-          <h2>Kelompok baru</h2>
-          <label className={forms.field}>
-            <span className={forms.label}>Nama kelompok</span>
-            <input className={forms.input} name="name" required minLength={2} maxLength={80} placeholder="Fisika A" />
-          </label>
-          <label className={forms.field}>
-            <span className={forms.label}>Mapel</span>
-            <select className={forms.input} name="subject" required>
-              {data.subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={forms.field}>
-            <span className={forms.label}>Guru</span>
-            <select className={forms.input} name="teacher">
-              <option value="">Belum ditentukan</option>
-              {data.teachers.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {data.subjects.length === 0 && <p className={styles.notice}>Tambahkan mapel dulu lewat tab Jadwal pelajaran.</p>}
-          <Button type="submit" disabled={busy || data.subjects.length === 0}>
-            {busy ? 'Menyimpan…' : 'Buat kelompok'}
-          </Button>
-          {error && <p role="alert">{error}</p>}
-        </form>
-      )}
     </section>
   );
 }

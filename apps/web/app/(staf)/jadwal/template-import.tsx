@@ -7,15 +7,20 @@ import {
   ScheduleImportResult,
   XLSX_CONTENT_TYPE,
 } from '@absah/contracts';
-import { Button } from '@absah/ui';
+import { Banner, Button, Card, Table, TableBody, TableHead, TableRow, Td, Th, messages } from '@absah/ui';
+import { Download } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { useWorkspace } from '@/lib/workspace';
-import forms from '../../forms.module.css';
-import styles from '../data.module.css';
-import page from './jadwal.module.css';
 
 type Step = 'idle' | 'downloading' | 'checking' | 'applying';
+
+const t = messages.schedule;
+const STEPS = [
+  [t.importStepDownload, t.importStepDownloadBody],
+  [t.importStepEdit, t.importStepEditBody],
+  [t.importStepUpload, t.importStepUploadBody],
+] as const;
 
 /** Download the template (current lessons), fill it in Excel, upload, check the preview, apply. */
 export function TemplateImport({ onApplied }: { onApplied: () => Promise<void> }) {
@@ -102,80 +107,88 @@ export function TemplateImport({ onApplied }: { onApplied: () => Promise<void> }
   const busyText: Record<Step, string> = { idle: '', downloading: 'Menyiapkan template…', checking: 'Memeriksa berkas…', applying: 'Menerapkan jadwal…' };
 
   return (
-    <section>
-      <ol>
-        <li>Unduh template. Isinya jadwal saat ini, satu baris per pelajaran.</li>
-        <li>Ubah di Excel: Rombel, Hari, Jam ke, Mapel, Guru. Lembar lain berisi daftar rombel, jam, mapel, dan guru.</li>
-        <li>Unggah. Rombel yang ada di berkas diganti seluruh jadwalnya; rombel lain tidak berubah.</li>
+    <section className="flex flex-col gap-4">
+      <ol className="m-0 grid list-none gap-3 p-0 md:grid-cols-3">
+        {STEPS.map(([title, text], i) => (
+          <Card as="li" key={title} className="flex gap-3">
+            <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-papan-soft text-small font-bold text-papan">
+              {i + 1}
+            </span>
+            <div className="flex flex-col gap-1">
+              <h2 className="m-0 text-body-strong">{title}</h2>
+              <p className="m-0 text-small text-tinta-muted">{text}</p>
+            </div>
+          </Card>
+        ))}
       </ol>
-      <Button type="button" variant="secondary" disabled={step !== 'idle'} onClick={() => void download()}>
-        Unduh template
-      </Button>
 
-      <form className={`${styles.dropzone} ${page.spaced}`} onSubmit={upload}>
-        <label className={forms.field}>
-          <span className={forms.label}>Template jadwal yang sudah diisi (.xlsx)</span>
-          <input className={forms.input} name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-        </label>
-        <div>
+      <Card className="flex flex-col gap-4">
+        <Button type="button" variant="secondary" className="self-start" disabled={step !== 'idle'} onClick={() => void download()}>
+          <Download aria-hidden strokeWidth={1.75} className="size-4" /> Unduh template
+        </Button>
+
+        <form className="flex flex-wrap items-end gap-3 rounded-ubin border border-dashed border-batas-lembut bg-ubin p-4" onSubmit={upload}>
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-small font-semibold text-tinta">
+            Template jadwal yang sudah diisi (.xlsx)
+            <input
+              className="box-border w-full rounded-kontrol border border-batas-lembut bg-kapur-raised p-2 font-[inherit] text-small font-medium text-tinta file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-papan-soft file:px-3 file:py-1 file:font-semibold file:text-papan"
+              name="file"
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            />
+          </label>
           <Button type="submit" disabled={step !== 'idle'}>
             Unggah dan periksa
           </Button>
-        </div>
-      </form>
+        </form>
 
-      {step !== 'idle' && (
-        <p role="status" className={styles.notice}>
-          {busyText[step]}
-        </p>
-      )}
-      {error && (
-        <p className={forms.error} role="alert">
-          {error}
-        </p>
-      )}
+        {step !== 'idle' && (
+          <p role="status" className="m-0 text-small text-tinta-muted">
+            {busyText[step]}
+          </p>
+        )}
+        {error && <Banner kind="error">{error}</Banner>}
+        {done && (
+          <p className="m-0 text-small font-semibold text-papan" role="status">
+            Jadwal diterapkan: {done.lessons} pelajaran untuk {done.classes.join(', ')}.
+          </p>
+        )}
+      </Card>
 
       {preview && (
-        <section className={styles.section} aria-label="Pratinjau jadwal">
-          <h2>Pratinjau</h2>
-          <p>
+        <Card as="section" aria-label="Pratinjau jadwal" className="flex flex-col gap-3">
+          <h2 className="m-0 text-h2">Pratinjau</h2>
+          <p className="m-0 text-body">
             {preview.lessons} pelajaran untuk {preview.classes.length} rombel ({preview.classes.join(', ') || '-'}).
             {preview.newSubjects.length > 0 && ` Mapel baru: ${preview.newSubjects.join(', ')}.`}
           </p>
           {preview.errors.length > 0 && (
             <>
-              <p className={forms.error}>Perbaiki {preview.errors.length} masalah ini di Excel, lalu unggah lagi.</p>
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th className={styles.num}>Baris</th>
-                      <th>Masalah</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {preview.errors.map((e, i) => (
-                      <tr key={i}>
-                        <td className={styles.num}>{e.row}</td>
-                        <td>{e.message}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <p className="m-0 text-body text-alpa">Perbaiki {preview.errors.length} masalah ini di Excel, lalu unggah lagi.</p>
+              <Table caption="Masalah di berkas" bare dense>
+                <TableHead>
+                  <TableRow>
+                    <Th>Baris</Th>
+                    <Th>Masalah</Th>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {preview.errors.map((e, i) => (
+                    <TableRow key={i}>
+                      <Td className="tabular-nums">{e.row}</Td>
+                      <Td>{e.message}</Td>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </>
           )}
           {preview.errors.length === 0 && preview.lessons > 0 && (
-            <Button type="button" disabled={step !== 'idle'} onClick={apply}>
+            <Button type="button" className="self-start" disabled={step !== 'idle'} onClick={apply}>
               Terapkan jadwal
             </Button>
           )}
-        </section>
-      )}
-      {done && (
-        <p className={styles.notice} role="status">
-          Jadwal diterapkan: {done.lessons} pelajaran untuk {done.classes.join(', ')}.
-        </p>
+        </Card>
       )}
     </section>
   );

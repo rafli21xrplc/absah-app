@@ -1,5 +1,6 @@
 'use client';
 
+import { LoadingState } from '@absah/ui';
 import { MyExams, type MyExam } from '@absah/contracts';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -16,7 +17,7 @@ import styles from '../../portal.module.css';
 export default function PortalUjian() {
   return (
     <main className={styles.main}>
-      <Link href="/portal">← Portal</Link>
+      <Link href="/portal">← Beranda</Link>
       <h1 className={styles.title}>Kartu ujian</h1>
       <IfCap name="exam.enabled" fallback={<p>Sekolah belum memakai kartu ujian.</p>}>
         <Exams />
@@ -43,7 +44,7 @@ function Exams() {
   return (
     <>
       {error && <p role="alert">{error}</p>}
-      {!list && !error && <p role="status">Memuat…</p>}
+      {!list && !error && <LoadingState />}
       {list && open.length === 0 && <p>Belum ada ujian yang akan datang.</p>}
       {open.map((e) => (
         <ExamCard key={`${e.enrollmentId}|${e.period.id}`} exam={e} view={examCardView(e, today)} />

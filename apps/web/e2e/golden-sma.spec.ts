@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { createSchool, fillSession, generateSessions, onboardAdmin } from './helpers';
+import { choose, createSchool, fillSession, generateSessions, onboardAdmin, rekapRombel } from './helpers';
 
 /** ISO weekday (1 = Senin) of today in Jakarta: the lesson is put on today, whatever day CI runs. */
 const todayIsoDay = () => {
@@ -18,7 +18,7 @@ test('SMA: kelompok belajar lintas rombel, sesi kelompok, jam siswa, dan rekap k
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   // One jam pelajaran all day today and the mapel Fisika (the schedule UI has its own spec).
   const headers = { 'x-school-id': schoolId };
@@ -30,18 +30,18 @@ test('SMA: kelompok belajar lintas rombel, sesi kelompok, jam siswa, dan rekap k
   // Mapel pilihan: Fisika A takes Aditya from VII A and Eka from VII B.
   await page.goto('/jadwal');
   await page.getByRole('tab', { name: 'Wali kelas' }).click();
-  await page.getByLabel('Wali kelas VII A').selectOption({ label: 'Admin E2E' });
+  await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
   await expect(page.getByText('Wali kelas VII A: Admin E2E.')).toBeVisible();
   await page.getByRole('tab', { name: 'Kelompok belajar' }).click();
   const form = page.getByRole('form', { name: 'Kelompok baru' });
   await form.getByLabel('Nama kelompok').fill('Fisika A');
-  await form.getByRole('combobox', { name: 'Mapel', exact: true }).selectOption({ label: 'Fisika' });
-  await form.getByRole('combobox', { name: 'Guru', exact: true }).selectOption({ label: 'Admin E2E' });
+  await choose(form.getByRole('combobox', { name: 'Mapel', exact: true }), { label: 'Fisika' });
+  await choose(form.getByRole('combobox', { name: 'Guru', exact: true }), { label: 'Admin E2E' });
   await form.getByRole('button', { name: 'Buat kelompok' }).click();
   const members = page.getByRole('region', { name: 'Anggota Fisika A' });
-  await members.getByLabel('Tambah dari rombel').selectOption({ label: 'VII A' });
+  await choose(members.getByLabel('Tambah dari rombel'), { label: 'VII A' });
   await members.getByRole('checkbox', { name: 'ADITYA PRATAMA' }).check();
-  await members.getByLabel('Tambah dari rombel').selectOption({ label: 'VII B' });
+  await choose(members.getByLabel('Tambah dari rombel'), { label: 'VII B' });
   await members.getByRole('checkbox', { name: 'EKA PUTRI RAHAYU' }).check();
   await members.getByRole('button', { name: 'Simpan anggota' }).click();
   await expect(members.getByText('Anggota tersimpan: 2 siswa.')).toBeVisible();
@@ -59,15 +59,32 @@ test('SMA: kelompok belajar lintas rombel, sesi kelompok, jam siswa, dan rekap k
 
   // The wali kelas of VII A sees the group lesson in each student's day.
   await page.goto('/jam-siswa');
-  await page.getByLabel('Rombel').selectOption({ label: 'VII A' });
+  await choose(page.getByLabel('Rombel'), { label: 'VII A' });
   await expect(page.getByRole('columnheader', { name: 'Jam 1 · Fisika · Fisika A' })).toBeVisible();
   await expect(page.getByRole('row', { name: /ADITYA PRATAMA/ })).toContainText('Alpa');
   await expect(page.getByRole('row', { name: /BUNGA LESTARI/ })).toContainText('—');
+  // The rombel is in the address; the filter keeps only who was alpa; the lesson opens from its column.
+  await expect(page).toHaveURL(/rombel=/);
+  await page.getByRole('button', { name: /Pernah alpa/ }).click();
+  await expect(page).toHaveURL(/tampil=alpa/);
+  await expect(page.getByRole('row', { name: /ADITYA PRATAMA/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /BUNGA LESTARI/ })).toBeHidden();
+  await page.getByRole('link', { name: 'Buka sesi Jam 1 · Fisika · Fisika A' }).click();
+  await expect(page).toHaveURL(/\/sesi\//);
 
   // The rekap counts the group session in the home rombel: one A in VII A, none in VII B.
   await page.goto('/rekap');
-  const cells = (rombel: string) => page.getByRole('row', { name: new RegExp(`^${rombel}`) }).getByRole('cell');
-  await expect(cells('VII A').nth(6)).toHaveText('1');
-  await expect(cells('VII B').nth(6)).toHaveText('0');
-  await expect(cells('VII B').nth(3)).toHaveText('100%');
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    // From 1024 px /rekap is a table: Alpa is the 7th cell and Kehadiran the 4th.
+    const cells = (rombel: string) => rekapRombel(page, rombel).getByRole('cell');
+    await expect(cells('VII A').nth(6)).toHaveText('1');
+    await expect(cells('VII B').nth(6)).toHaveText('0');
+    await expect(cells('VII B').nth(3)).toHaveText('100%');
+  } else {
+    // Under 1024 px it is a list of cards (the phone layout): the same three numbers, as a term and its figure.
+    const alpa = (rombel: string) => rekapRombel(page, rombel).locator('dt', { hasText: 'Alpa' }).locator('xpath=following-sibling::dd[1]');
+    await expect(alpa('VII A')).toHaveText('1');
+    await expect(alpa('VII B')).toHaveText('0');
+    await expect(rekapRombel(page, 'VII B').getByText('100%', { exact: true })).toBeVisible();
+  }
 });

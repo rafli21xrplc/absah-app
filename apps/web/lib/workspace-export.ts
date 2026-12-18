@@ -25,9 +25,9 @@ export const availableUntil = (finishedAt: string): string => new Date(new Date(
 
 /** One plain line about a row: what is inside, or why there is nothing. */
 export function exportSummary(e: WorkspaceExport): string {
-  if (e.status === 'queued') return 'Menunggu pekerja menyiapkan berkas. Biasanya beberapa menit.';
-  if (e.status === 'failed') return e.error ?? 'Berkas gagal dibuat. Coba minta lagi.';
-  if (e.status === 'expired') return 'Berkas sudah dihapus. Minta ekspor baru bila masih perlu.';
+  if (e.status === 'queued') return 'Berkas sedang disiapkan. Biasanya beberapa menit.';
+  if (e.status === 'failed') return e.error ?? 'Berkas gagal dibuat. Coba siapkan lagi.';
+  if (e.status === 'expired') return 'Berkas sudah dihapus. Siapkan berkas baru bila masih perlu.';
   const parts = [`${e.tables ?? 0} tabel`];
   if (e.includeFiles) parts.push(`${e.files ?? 0} berkas`);
   if (e.includesTppk) parts.push('termasuk data TPPK');

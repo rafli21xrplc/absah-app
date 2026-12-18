@@ -172,3 +172,124 @@ Keputusan kerja (mudah dibalik) untuk batas yang belum ditentukan:
 - **Regresi visual dengan screenshot**: tidak dipasang (baseline macOS dan Linux CI berbeda). Bukti visual tetap `docs/ui/uNN/` per PR.
 - Temuan: dasar bersama sekitar 240 kB gzip (React + Next); halaman aplikasi menambah sekitar 60 kB, sebagian besar zod dari `@absah/contracts` di klien. Memperkecilnya butuh perubahan di absah-api (skema tanpa zod di klien), bukan di sini.
 
+
+## 9. Fase UA (masuk, akun, gerak)
+
+Sumber: dokumen "Prompt Claude Code: Slicing UI/UX Absah", bagian Fase UA, dan tiga papan baru `Auth-masuk`, `Auth-alur`, `Motion-UI`
+(disalin ke `design/boards`; `Auth-alur` dan `Motion-UI` punya acuan PNG). UA1 sampai UA4, satu PR per fase.
+
+Keputusan kerja (mudah dibalik), berlaku untuk seluruh fase:
+- **Rute tetap di grup `(akun)`**, bukan `(auth)` seperti usulan prompt: `/masuk`, `/undangan` dan `/keamanan/dua-langkah` sudah dipakai e2e, tautan WhatsApp, dan PWA. Rute baru ditambah di grup yang sama.
+- **Angka waktu** (tautan 30 menit, kode 5 menit, kirim ulang 60 detik, sesi diam 30 menit, kunci 10 menit setelah 5 salah, ingat saya 30 hari) ada di satu berkas, `apps/web/lib/auth-config.ts`. Server yang memutuskan; klien hanya menampilkan.
+- **Server belum punya** pemulihan kata sandi (tidak ada pengirim email di absah-api; Better Auth menjawab "Reset password isn't enabled"), hitungan sisa percobaan, dan kunci akun dengan jam buka. Halaman ditulis terhadap kontrak Better Auth yang standar dan memetakan jawaban yang ada (401 salah, 429 terlalu banyak dengan `X-Retry-After`). Bagian yang butuh server diberi tanda di PR sebagai catatan backlog absah-api, bukan dibuat-buat di klien.
+- **Gerak baru** hanya dari token di `tokens.json` (UA1). Gerak yang tidak punya padanan komponen dicatat di PR, tidak diciptakan.
+
+### UA1
+Token gerak masuk ke `tokens.json` (bukan hanya CSS), keyframes dan kelas `motion-*` di `base.css`, lima komponen dan dua hook di `packages/ui/src/components/motion`.
+`Button loading` kini tetap berwarna (papan Motion-UI kartu 2: sibuk bukan nonaktif). `Banner` turun 8 px saat muncul. Peta 12 gerak ke komponen: Storybook, Gerak/Komponen.
+Kartu tanpa padanan: 6 (syarat menyala, dibuat di UA3), 10 (status berganti), 11 (garis Urungkan menyusut). Kartu 8 (lembar naik) sudah dipenuhi `Sheet`.
+
+### UA2
+Halaman `/masuk` sesuai papan Auth-masuk: tiga tab, validasi sisi klien, empat keadaan (berhasil, salah, terkunci, tanpa sinyal) dan langkah dua kode untuk admin dan operator.
+- **Orang tua dikerjakan di sini, bukan UA4**: tab Orang tua harus berfungsi saat PR ini digabung, jadi alur nomor dan kode enam kotak (`CodeInput`, hitung mundur kirim ulang) masuk UA2. UA4 tinggal pilih sekolah, sesi diam, dan keluar otomatis.
+- **Kode autentikator (admin)** tidak ada di papan. Dipakai komponen `CodeInput` yang sama dengan teks sendiri; ditandai di PR sebagai "belum ada desain".
+- **Sisa percobaan dan jam buka kunci**: server belum mengirimnya. Banner "salah" menulis "Sisa percobaan: n dari 5" hanya bila server menjawab `attemptsLeft`; banner "terkunci" memakai `unlockAt` atau `X-Retry-After` (429 dari pembatas laju Better Auth: 5 per menit untuk `/sign-in/*`). Kunci akun 10 menit setelah 5 salah adalah pekerjaan absah-api.
+- **"Lupa kata sandi?"** disembunyikan sampai `NEXT_PUBLIC_ABSAH_PASSWORD_RESET=1` (UA3 membangun halamannya; server belum bisa mengirim email).
+- **"Ingat saya"** mengirim `rememberMe` ke Better Auth; tidak dicentang berarti cookie sesi yang berakhir saat peramban ditutup. Bawaan tidak dicentang, mengikuti papan.
+- **Kalimat kode orang tua** ditulis bersyarat ("Jika nomor ini terdaftar di sekolah, kami kirim kode...") supaya tidak membocorkan keberadaan akun; papan menulisnya pasti.
+- Bar "Skenario demo" milik papan tidak dibawa. Tombol `loading` kini tetap berwarna (lihat UA1).
+
+## 10. Fase TL (tema dan bahasa halaman admin)
+
+Permintaan: "untuk page admin tambahkan en dan id, dan tambahkan theme dark dan light." Dua pekerjaan terpisah, satu PR per langkah, ditumpuk di atas SH1.
+
+Keputusan kerja (mudah dibalik):
+- **Tema dulu (TL1)**: kecil dan berdiri sendiri. Gelap sudah ada sebagai token tetapi hanya mengikuti sistem; yang ditambah adalah pilihan manual. Disimpan per perangkat (`localStorage`), bukan per akun, supaya tidak butuh API baru.
+- **Bahasa (TL2 dan seterusnya)** dikerjakan per kelompok rute admin, bukan sekaligus: sekitar 75 berkas halaman `(staf)` dan 540 frasa di `lib/` masih menulis teks Indonesia langsung. Bahasa bawaan tetap Indonesia sehingga e2e yang ada tidak berubah.
+
+### TL1
+`ThemeSwitch` di menu samping dan lembar menu HP. `build-tokens.mjs` kini menghasilkan `:root[data-theme='dark']` di samping jalur `prefers-color-scheme`. Tes: `theme.test.ts`, `theme-switch.test.tsx`, `tokens.test.ts`, dan `e2e/tema.spec.ts` (laptop dan HP).
+
+## 11. SB1: menu samping staf
+
+Permintaan: sidebar tidak memudahkan, harus ada tombol keluar dan workspace; fungsional, minimalis, elegan. Papan `Main` hanya menggambar merek, kartu sekolah, dan menu, jadi akun dan Keluar adalah tambahan di luar papan (keputusan kerja, mudah dibalik).
+- **Masalah yang diperbaiki**: Keluar hanya ada di beranda; ganti sekolah hanya lewat `<select>` kecil atau beranda; menu admin sekitar 35 tautan dalam 7 grup tergulir semuanya; tema dan hal pribadi bercampur dengan pekerjaan sekolah.
+- **Keputusan**: kolom atas dan bawah tetap, menu tengah menggulir dan grupnya bisa dilipat; popover untuk sekolah dan akun hanya di laptop (HP tetap lembar Menu). Pencarian menu (Ctrl+K) sengaja belum: usulan lanjutan bila grup lipat belum cukup.
+- Bahasa dan tema (TL) menumpang di blok akun ini: pilihan bahasa nanti ditaruh di baris Tampilan.
+- Tangkapan layar: `docs/ui/sb1/`.
+
+## 12. RF1: tampilan segar, tata letak, dan pencarian
+
+Permintaan: rombak desain agar lebih segar (tetap hijau, dipadu putih natural) karena terlihat usang, rapikan tata letak, tambah pencarian Ctrl+K.
+- **Keputusan palet (mudah dibalik)**: mengubah `tokens.json` (sumber warna) ke versi 3, bukan menimpa di komponen. Alasan: satu tempat, kontras diuji otomatis. Tanda tangan desain di papan lama tidak diubah; selisihnya dicatat di `CLAUDE.md`.
+- **Tata letak**: strip atas dengan pencarian, jarak halaman lebih lega, kartu dasbor tanpa kotak di dalam kotak, angka status lebih besar. Halaman lain mengikuti otomatis karena memakai `PageMain` dan `BoardSection`.
+- **Pencarian**: halaman, tindakan, pindah sekolah, dan siswa. Guru, rombel, dan kegiatan belum dicari lewat server (usulan lanjutan); mereka tetap ketemu sebagai halaman.
+- **Belum dikerjakan**: halaman-halaman Data (tabel, formulir) belum dirapikan satu per satu; lihat hasil di `docs/ui/rf1/` dan beri tahu halaman mana yang paling mengganggu.
+- Tangkapan layar: `docs/ui/rf1/`.
+
+## 13. CMS1: tata letak CMS dengan palet CMS
+
+Permintaan: rombak tata letak CMS agar rapi, fungsional, segar; riset Dribbble atau platform lain; palet dari dokumen "Absah — Palet Warna CMS".
+- **Palet**: dokumen palet memakai kembali papan `#1E5B4B` dan netral hangat, jadi palet RF1 (v3, hijau terang) diganti v4 sesuai dokumen. Kesan segar datang dari tata letak, bukan dari hijau yang lebih terang. Token sidebar ditambah (dokumen: "sidebar boleh memakai papan 800").
+- **Riset**: pencarian web ditolak di sesi ini, jadi riset memakai pola yang sudah umum dari dasbor SaaS dan bidikan Dribbble yang dikenal (Linear, Stripe, Vercel, Supabase, dasbor sekolah dan HR): (1) sidebar gelap berwarna merek dengan isi terang, item aktif berlatar plus penanda tepi; (2) pemilih workspace di atas, akun di bawah; (3) strip atas tipis dengan jejak lokasi, pencarian Cmd+K, aksi kecil di kanan; (4) kartu KPI putih, angka besar, warna hanya pada penanda; (5) kartu putih dengan bayangan tipis di latar netral hangat; (6) tabel dengan hover baris lembut dan judul kolom kecil. Belum diambil: grafik tren di kartu KPI (API belum memberi selisih), lonceng notifikasi (tidak ada kotak masuk staf), tab di bawah judul halaman.
+- **Keputusan (mudah dibalik)**: HP tetap bilah atas terang (hijau tua di HP memakan layar kecil); item menu 40 px di laptop, 44 px di HP.
+- Tangkapan layar: `docs/ui/cms1/` (terang dan gelap).
+
+
+
+## 14. MA1: halaman masuk mengikuti referensi pengguna
+
+Permintaan: tata letak seperti gambar referensi (formulir kiri, kartu ilustrasi kanan dengan latar titik), warna utama papan, putih yang tidak membosankan.
+- Panel hijau dengan papan kedatangan beranimasi diganti kartu terang dengan diagram fitur; animasi 14 detik dan tombol Jeda dihapus (Motion-UI 9 tidak dipakai lagi di layar masuk).
+- Keputusan (mudah dibalik): tanpa titik karusel (hanya satu slide); tanpa tombol masuk Google/GitHub (Absah tidak punya login pihak ketiga).
+- Tangkapan layar: `docs/ui/ma1/`.
+\n
+
+## 15. MA2 dan IN1: gerak panel masuk, kontrol isian seragam
+
+- MA2: tombol tema di halaman masuk; diagram panel tersusun lalu bergerak, dengan tombol jeda (putaran 8 detik > 5 detik).
+- IN1: 35 `<select>` polos (23 berkas) diganti `Select` berpopover; 22 berkas berpindah dari `forms.input` ke `Input`/`Textarea`; kontrol polos sisanya diberi gaya dasar yang sama.
+- Belum (fase berikut, IN2): pemilih tanggal berpopover (kalender) untuk 22 isian `type="date"` dan bulan/jam; kotak centang gaya kustom bila gaya bawaan berwarna papan dirasa kurang; tombol unggah berkas.
+
+## 16. PG1: halaman CMS bergaya kartu (2026-11-26)
+
+Permintaan: sesuaikan Dasbor sekolah, Presensi kelas, Izin siswa, dan Kegiatan dengan referensi (kartu statistik berpita warna, grafik batang bertumpuk, kartu tabel dengan cari/filter/urut, paginasi).
+
+Keputusan (bisa diubah):
+- Komponen baru di `@absah/ui`: `StatCard`, `StackedBars`, `DataCard`, `SearchBox`, `Badge`, `Pagination` + `usePaged`, `PersonCell`; `Table` mendapat `bare`.
+- Dasbor: lima kotak status diganti empat kartu (Hadir = H+T dengan rincian tepat waktu/telat dan "dibanding hari sekolah sebelumnya" dari tren API; Izin dan sakit; Alpa; Sesi terisi). Tren 14 hari menjadi batang bertumpuk hadir/tidak hadir. Tabel sesi belum diisi bisa dicari dan berhalaman.
+- Izin: dimuat sekali dengan `status=all`; Menunggu/Semua, jenis, dan cari menyaring di klien. Kartu daftar menjadi tabel (baris bernama "Izin <nama>").
+- Kegiatan: grid kartu (jenis, nama, tempat, jadwal, pembina, peserta) + dialog "Kegiatan baru".
+- Presensi kelas: HP tidak berubah; laptop mendapat baris statistik dan dua kolom.
+- Tidak dibuat (tidak ada data API): avatar foto, "Work model", filter urut per kolom di server, footer tautan sosial dari referensi.
+
+Bukti: `docs/ui/pg1/*.png` (data contoh dari `pilot:seed` di DB lokal).
+
+## 17. PG2: halaman CMS lebih ringkas dan lebih berinformasi (2026-11-26)
+
+Permintaan: rombak penempatan komponen, data yang ditampilkan, dan kepadatan; "data kurang informasi dan layout kurang compact".
+
+Keputusan (bisa diubah):
+- `StatCard` dirombak menjadi ringkas (sekitar 120 px, bukan 190): pita penuh diganti chip ikon, ada `meter`. Kartu baru: `CompositionBar`, `TaskRow`; `SegmentedControl` mendapat `count`; `BarList` mendapat `columns`.
+- Dasbor: informasi baru tanpa endpoint baru: komposisi H/T/I/S/A dengan persen, "Perlu tindakan" (sesi lewat jam, izin menunggu, siswa berisiko, rombel tanpa presensi, MBG), rombel terendah lebih dulu (6, bisa dibuka semua), dan guru dengan sesi belum diisi terbanyak (dikelompokkan dari daftar sesi yang sama). Kartu kosong disembunyikan.
+- Presensi kelas: "Semua sesi" di laptop menjadi tabel padat (12 per halaman) dengan filter berjumlah; HP tidak berubah.
+- Izin: KPI diganti yang bisa ditindaklanjuti (sedang izin hari ini, menunggu, akan datang, ditolak/dibatalkan), filter status lengkap dengan jumlah, filter waktu, kolom lama izin.
+- Kegiatan: KPI kegiatan hari ini, chip hari, avatar pembina, filter aktif.
+- Perbaikan yang ditemukan di HP: teks `sr-only` absolut di tabel melebarkan dokumen ke 807 px (klik meleset); wadah tabel kini `relative`.
+
+Bukti: `docs/ui/pg2/*.png`; e2e izin, kegiatan, rekap, portal, presensi, a11y, tema di laptop dan HP: 26 lolos.
+
+## 18. PG3: halaman CMS padat, tanpa ruang kosong (2026-11-26)
+
+Permintaan: Dasbor, Presensi, Izin siswa, dan Kegiatan lebih ringkas, informatif, dan "penuh", tidak banyak ruang kosong.
+
+Keputusan (bisa diubah):
+- Satu tata letak untuk keempat halaman: konten utama kiri, kolom samping 288 px dengan ringkasan. Kolom samping lebar tetap supaya tabel mendapat sisa lebar (sebelumnya 1/3 layar).
+- Dasbor: dua kolom mengalir sendiri (komposisi + sesi belum diisi kiri; Perlu tindakan + rombel + guru kanan), sehingga tidak ada celah di bawah kartu pendek. Tren hanya tampil bila ada data dua hari atau lebih.
+- Presensi kelas: kolom Siswa dan Tidak hadir digabung jadi "Hadir" (21/25); panel progres per jam dan sesi dengan tidak hadir terbanyak (dari daftar sesi yang sama).
+- Izin: filter status, jenis, dan waktu dalam satu baris; jenis dan tanggal digabung dalam satu kolom; panel siswa izin hari ini dan izin per rombel.
+- Kegiatan: kartu dua kolom; panel jadwal pekan ini (hari ini disorot) dan peserta terbanyak.
+- `Table dense`, `BarList dense`, `CountList` baru; judul `DataCard` memakai `text-body-strong`, jarak dalam kartu 12 px.
+
+Bukti: `docs/ui/pg3/*.png`; e2e izin, kegiatan, rekap, portal, presensi, a11y, tema di laptop dan HP: 26 lolos; lebar dokumen HP 390 px di keempat halaman.
+

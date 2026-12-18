@@ -1,6 +1,6 @@
 import { TEACHER_LEAVE_KINDS } from '@absah/contracts';
 import { describe, expect, it } from 'vitest';
-import { candidateNotes, checkInSummary, clockLabel, leaveDays, mayCancelTeacherLeave, monthLabel, rateLabel, shiftMonth, sessionTimeLabel, startLabel, TEACHER_CHECKIN, TEACHER_DAY_LABELS, TEACHER_LEAVE_DECIDING, TEACHER_LEAVE_KIND_LABELS, teacherLeaveProblem } from './teacher';
+import { candidateFacts, orderSubstitutions, substitutionCounts, leaveSpanDays, leaveTiming, splitMyLeaves, waitingFirst, candidateNotes, checkInSummary, clockLabel, dayLabel, leaveDays, leaveText, rateShare, teacherDays, mayCancelTeacherLeave, monthLabel, rateLabel, shiftMonth, sessionTimeLabel, startLabel, TEACHER_CHECKIN, TEACHER_DAY_LABELS, TEACHER_LEAVE_DECIDING, TEACHER_LEAVE_KIND_LABELS, teacherLeaveProblem, workedLabel } from './teacher';
 
 describe('teacher labels', () => {
   it('name every izin kind the API knows, and every day status of the report', () => {
@@ -89,5 +89,94 @@ describe('rateLabel and leaveDays', () => {
     expect(rateLabel(0)).toBe('0%');
     expect(rateLabel(null)).toBe('–');
     expect(leaveDays({ sakit: 1, izin: 2, dinas: 3 })).toBe(6);
+  });
+});
+
+describe('report helpers', () => {
+  it('names only the kinds of izin that happened', () => {
+    expect(leaveText({ sakit: 1, izin: 0, dinas: 2 })).toBe('Sakit 1 · Dinas 2');
+    expect(leaveText({ sakit: 0, izin: 0, dinas: 0 })).toBe('–');
+  });
+
+  it('counts teacher-days and turns the percent into a share', () => {
+    expect(teacherDays({ schoolDays: 5, items: [1, 2, 3] })).toBe(15);
+    expect(teacherDays({ schoolDays: 0, items: [1] })).toBe(0);
+    expect(rateShare(62.5)).toBe(0.625);
+    expect(rateShare(null)).toBeNull();
+  });
+
+  it('writes a school date with its year', () => {
+    expect(dayLabel('2026-12-06')).toBe('6 Des 2026');
+  });
+});
+
+describe('leaveSpanDays', () => {
+  it('counts both ends, across a month', () => {
+    expect(leaveSpanDays('2026-12-06', '2026-12-06')).toBe(1);
+    expect(leaveSpanDays('2026-12-06', '2026-12-08')).toBe(3);
+    expect(leaveSpanDays('2026-11-30', '2026-12-02')).toBe(3);
+  });
+});
+
+describe('leaveTiming', () => {
+  it('says when an izin happens, and nothing once over', () => {
+    expect(leaveTiming({ startsOn: '2026-12-06', endsOn: '2026-12-06' }, '2026-12-06')).toBe('Hari ini');
+    expect(leaveTiming({ startsOn: '2026-12-05', endsOn: '2026-12-07' }, '2026-12-06')).toBe('Sedang berlangsung');
+    expect(leaveTiming({ startsOn: '2026-12-07', endsOn: '2026-12-07' }, '2026-12-06')).toBe('Besok');
+    expect(leaveTiming({ startsOn: '2026-12-09', endsOn: '2026-12-10' }, '2026-12-06')).toBe('3 hari lagi');
+    expect(leaveTiming({ startsOn: '2026-12-01', endsOn: '2026-12-02' }, '2026-12-06')).toBeNull();
+  });
+});
+
+describe('waitingFirst', () => {
+  it('puts the earliest start first, the earlier request on a tie', () => {
+    const list = [
+      { n: 'c', startsOn: '2026-12-08', createdAt: '2026-12-01T00:00:00Z' },
+      { n: 'b', startsOn: '2026-12-07', createdAt: '2026-12-03T00:00:00Z' },
+      { n: 'a', startsOn: '2026-12-07', createdAt: '2026-12-02T00:00:00Z' },
+    ];
+    expect(waitingFirst(list).map((l) => l.n)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('splitMyLeaves', () => {
+  it('keeps pending and unfinished approved izin active, soonest first; the rest is history, newest first', () => {
+    const l = (n: string, status: 'pending' | 'approved' | 'rejected' | 'cancelled', startsOn: string, endsOn: string) => ({ n, status, startsOn, endsOn });
+    const { active, history } = splitMyLeaves(
+      [l('old', 'approved', '2026-11-01', '2026-11-02'), l('later', 'pending', '2026-12-10', '2026-12-10'), l('now', 'approved', '2026-12-05', '2026-12-07'), l('no', 'rejected', '2026-12-09', '2026-12-09'), l('older', 'cancelled', '2026-10-01', '2026-10-01')],
+      '2026-12-06',
+    );
+    expect(active.map((x) => x.n)).toEqual(['now', 'later']);
+    expect(history.map((x) => x.n)).toEqual(['no', 'old', 'older']);
+  });
+});
+
+describe('orderSubstitutions and substitutionCounts', () => {
+  const row = (id: string, period: number | null, owner: string, status: 'needed' | 'assigned') => ({ status, session: { id, period: period === null ? null : { number: period }, owner: { name: owner } } });
+  const list = [row('c', 3, 'VII A', 'needed'), row('b', 1, 'VIII B', 'assigned'), row('a', 1, 'VII A', 'needed'), row('d', null, 'IX C', 'needed')];
+  it('sorts by lesson, daily first, then by rombel', () => {
+    expect(orderSubstitutions(list).map((r) => r.session.id)).toEqual(['d', 'a', 'b', 'c']);
+  });
+  it('counts all, uncovered and covered', () => {
+    expect(substitutionCounts(list)).toEqual({ semua: 4, belum: 3, sudah: 1 });
+    expect(substitutionCounts([])).toEqual({ semua: 0, belum: 0, sudah: 0 });
+  });
+});
+
+describe('candidateFacts', () => {
+  it('says the same things as candidateNotes', () => {
+    const c = { checkedIn: true, sameSubject: true, substitutionsThisMonth: 2 };
+    expect(candidateFacts(c).map((f) => f.label).join(' · ')).toBe(candidateNotes(c));
+    const d = { checkedIn: false, sameSubject: false, substitutionsThisMonth: 0 };
+    expect(candidateFacts(d).map((f) => f.label).join(' · ')).toBe(candidateNotes(d));
+  });
+});
+
+describe('workedLabel', () => {
+  it('reads the time at school', () => {
+    expect(workedLabel('2026-12-07T00:05:00Z', '2026-12-07T00:05:30Z')).toBe('kurang dari 1 menit');
+    expect(workedLabel('2026-12-07T00:05:00Z', '2026-12-07T00:50:00Z')).toBe('45 menit');
+    expect(workedLabel('2026-12-07T00:05:00Z', '2026-12-07T07:25:00Z')).toBe('7 jam 20 menit');
+    expect(workedLabel('2026-12-07T00:00:00Z', '2026-12-07T08:00:00Z')).toBe('8 jam');
   });
 });

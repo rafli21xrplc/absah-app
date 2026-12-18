@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { createSchool, onboardAdmin, otpLogin, randomDigits, TINY_PNG } from './helpers';
+import { choose, createSchool, onboardAdmin, otpLogin, randomDigits, TINY_PNG, pickDate } from './helpers';
 
 const DUDI = { latitude: -6.2383, longitude: 106.9756 };
 // About 900 m north of the DUDI gate: outside the 150 m radius.
@@ -44,29 +44,29 @@ test('SMK: DUDI dan penempatan, check-in di lokasi dikonfirmasi pembimbing indus
   // Humas PKL work (here the admin): the DUDI with its gate point and today's hours.
   const opening = openingSoon();
   await page.goto('/pkl');
-  await page.getByRole('link', { name: 'Mitra DUDI' }).click();
+  await page.getByRole('link', { name: 'Tempat PKL (DUDI)' }).click();
   await page.getByRole('button', { name: 'Tambah DUDI' }).click();
   await page.getByLabel('Nama DUDI').fill('PT Maju Jaya');
   await page.getByLabel('Alamat').fill('Jl. Industri 12, Bekasi');
   await page.getByLabel('Titik lokasi').fill(`${DUDI.latitude}, ${DUDI.longitude}`);
   const today = page.getByRole('checkbox', { name: opening.day, exact: true });
   if (!(await today.isChecked())) await today.check();
-  await page.getByLabel(`Mulai ${opening.day}`).fill(opening.startsAt);
-  await page.getByLabel(`Selesai ${opening.day}`).fill('23:59');
+  await pickDate(page.getByLabel(`Mulai ${opening.day}`), opening.startsAt);
+  await pickDate(page.getByLabel(`Selesai ${opening.day}`), '23:59');
   await page.getByRole('button', { name: 'Simpan DUDI' }).click();
   await expect(page.getByRole('row', { name: /PT Maju Jaya/ })).toContainText('150 m');
 
   // Aditya and Bunga go to PT Maju Jaya with the admin as guru pembimbing and a pembimbing industri.
   await page.goto('/pkl/penempatan');
-  await page.getByRole('combobox', { name: 'DUDI', exact: true }).selectOption({ label: 'PT Maju Jaya' });
+  await choose(page.getByRole('combobox', { name: 'DUDI', exact: true }), { label: 'PT Maju Jaya' });
   for (const name of ['ADITYA', 'BUNGA']) {
     await page.getByLabel('Cari siswa').fill(name);
     await page.getByRole('button', { name: new RegExp(`^\\+ ${name}`) }).click();
   }
   // Ends in 10 days: the DUDI assessment form opens 14 days before the end (PKL-04).
   const end = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
-  await page.getByLabel('Selesai').fill(end);
-  await page.getByLabel('Guru pembimbing').selectOption({ label: 'Admin E2E' });
+  await pickDate(page.getByLabel('Selesai'), end);
+  await choose(page.getByLabel('Guru pembimbing'), { label: 'Admin E2E' });
   await page.getByLabel('Nama pembimbing industri (boleh nanti)').fill('Pak Hendra');
   await page.getByLabel('Nomor WhatsApp pembimbing industri').fill(mentor);
   await page.getByRole('button', { name: 'Tempatkan 2 siswa' }).click();
@@ -77,7 +77,7 @@ test('SMK: DUDI dan penempatan, check-in di lokasi dikonfirmasi pembimbing indus
   const adityaPhone = await phoneAt(browser, DUDI);
   await otpLogin(adityaPhone, aditya, '/portal/pkl');
   await expect(adityaPhone.getByText('PT Maju Jaya')).toBeVisible();
-  await adityaPhone.getByRole('button', { name: 'Check-in sekarang' }).click();
+  await adityaPhone.getByRole('button', { name: 'Absen datang sekarang' }).click();
   await expect(adityaPhone.getByRole('status').filter({ hasText: /^Datang/ })).toContainText('Menunggu pembimbing industri');
   await adityaPhone.getByLabel('Kegiatan').fill('Memasang kabel LAN di lantai 2 bersama teknisi.');
   await adityaPhone.getByLabel('Foto atau PDF (boleh kosong)').setInputFiles({ name: 'kerja.png', mimeType: 'image/png', buffer: TINY_PNG });
@@ -87,7 +87,7 @@ test('SMK: DUDI dan penempatan, check-in di lokasi dikonfirmasi pembimbing indus
   // Bunga presses check-in 900 m away: it goes to the guru pembimbing, not the industry supervisor.
   const bungaPhone = await phoneAt(browser, FAR);
   await otpLogin(bungaPhone, bunga, '/portal/pkl');
-  await bungaPhone.getByRole('button', { name: 'Check-in sekarang' }).click();
+  await bungaPhone.getByRole('button', { name: 'Absen datang sekarang' }).click();
   await expect(bungaPhone.getByRole('status').filter({ hasText: /^Datang/ })).toContainText('di luar radius');
 
   // Pak Hendra (WhatsApp OTP) sees statuses only and confirms Aditya with one tap, then the journal.
@@ -147,5 +147,5 @@ async function createSchoolWithStudents(page: Page) {
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 }

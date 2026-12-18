@@ -27,7 +27,7 @@ export function PairScreen({ pair, revoked }: { pair: Pair; revoked: boolean }) 
       await pair({ pairingCode: code, name, idempotencyKey: key });
     } catch (err) {
       if (err instanceof KioskApiError) setError(err.status === 404 ? 'Kode tidak berlaku. Minta kode baru ke admin.' : err.message);
-      else setError('Tidak ada koneksi. Pemasangan perlu internet.');
+      else setError('Tidak ada koneksi. Menghubungkan alat perlu internet.');
     } finally {
       setBusy(false);
     }
@@ -41,19 +41,19 @@ export function PairScreen({ pair, revoked }: { pair: Pair; revoked: boolean }) 
   return (
     <main className={styles.screen}>
       <form className={styles.pair} onSubmit={(e) => void submit(e)}>
-        <h1 className={styles.title}>Pasang kios</h1>
-        {revoked ? <p className={styles.alert}>Kios ini dicabut oleh admin. Pasang ulang dengan kode baru.</p> : null}
-        <p className={styles.hint}>Admin membuka Pengaturan → Kios gerbang lalu membuat kode pasang.</p>
+        <h1 className={styles.title}>Hubungkan alat scan</h1>
+        {revoked ? <p className={styles.alert}>Sambungan alat ini diputus oleh admin. Hubungkan lagi dengan kode baru.</p> : null}
+        <p className={styles.hint}>Admin membuka menu Kedatangan siswa → Atur alat scan, lalu menekan Buat kode sambung.</p>
         {camera ? <Camera onCode={scanned} className={styles.pairCamera} /> : null}
         <label className={styles.field}>
-          Kode pasang
+          Kode sambung
           <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false} required />
         </label>
         <button type="button" className={styles.secondary} onClick={() => setCamera((v) => !v)}>
-          {camera ? 'Tutup kamera' : 'Pindai QR kode pasang'}
+          {camera ? 'Tutup kamera' : 'Pindai QR kode sambung'}
         </button>
         <label className={styles.field}>
-          Nama kios
+          Nama alat (contoh: Gerbang depan)
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
         </label>
         {error ? (
@@ -62,7 +62,7 @@ export function PairScreen({ pair, revoked }: { pair: Pair; revoked: boolean }) 
           </p>
         ) : null}
         <button type="submit" className={styles.primary} disabled={busy}>
-          {busy ? 'Memasang…' : 'Pasang'}
+          {busy ? 'Menghubungkan…' : 'Hubungkan'}
         </button>
       </form>
     </main>

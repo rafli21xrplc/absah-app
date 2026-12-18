@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { createSchool, fillSession, generateSessions, onboardAdmin, otpLogin, randomDigits } from './helpers';
+import { choose, createSchool, fillSession, generateSessions, onboardAdmin, otpLogin, randomDigits } from './helpers';
 
 /** ISO weekday (1 = Senin) of today in Jakarta: the lessons are put on today, whatever day CI runs. */
 const todayIsoDay = () => {
@@ -18,10 +18,10 @@ test('SMP: presensi per jam pelajaran, lalu siswa mengisi jurnal 7 kebiasaan dan
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
   await page.goto('/jadwal');
   await page.getByRole('tab', { name: 'Wali kelas' }).click(); // per_period opens on the timetable
-  await page.getByLabel('Wali kelas VII A').selectOption({ label: 'Admin E2E' });
+  await choose(page.getByLabel('Wali kelas VII A'), { label: 'Admin E2E' });
   await expect(page.getByText('Wali kelas VII A: Admin E2E.')).toBeVisible();
 
   // Two lessons for VII A today (the schedule UI has its own spec, jadwal.spec.ts).
@@ -43,6 +43,21 @@ test('SMP: presensi per jam pelajaran, lalu siswa mengisi jurnal 7 kebiasaan dan
   await expect(page.getByRole('link', { name: /VII A · IPA/ })).toBeVisible();
   await page.getByRole('link', { name: /VII A · Matematika/ }).click();
   await fillSession(page, [{ name: 'DIMAS ANGGARA', status: 'Alpa' }]);
+
+  // Jurnal mengajar: the teacher's row, the lesson sent without a topic, and the topic added from there.
+  await page.goto('/jurnal');
+  await page.getByRole('table', { name: 'Jurnal per guru' }).getByRole('link', { name: /Admin E2E/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Jurnal Admin E2E' })).toBeVisible();
+  await page.getByRole('link', { name: /^Tambah topik: VII A jam 1,/ }).click();
+  await page.getByRole('button', { name: 'Periksa dan kirim' }).click();
+  const review = page.getByRole('dialog', { name: 'Periksa sebelum kirim' });
+  await review.getByLabel('Topik hari ini').fill('Persamaan linear');
+  await review.getByRole('button', { name: 'Kirim presensi' }).click();
+  await page.getByRole('heading', { name: /^Presensi .+ terkirim$/ }).waitFor();
+  await page.goto('/jurnal');
+  await expect(page.getByRole('table', { name: 'Jurnal per guru' }).getByRole('row', { name: /Admin E2E/ })).toContainText('1 dari 2');
+  await page.getByRole('link', { name: 'Jurnal saya' }).click();
+  await expect(page.getByText('Persamaan linear')).toBeVisible();
 
   // Aditya gets his own login; in SMP he keeps the habits journal himself.
   const studentPhone = `0812${randomDigits(8)}`;
@@ -67,7 +82,7 @@ test('SMP: presensi per jam pelajaran, lalu siswa mengisi jurnal 7 kebiasaan dan
 
   // The wali kelas sees this week per student.
   await page.goto('/kebiasaan');
-  await page.getByLabel('Rombel').selectOption({ label: 'VII A' });
+  await choose(page.getByLabel('Rombel'), { label: 'VII A' });
   const row = page.getByRole('row', { name: /ADITYA PRATAMA/ });
   await expect(row).toContainText('1/7');
   await expect(page.getByRole('row', { name: /BUNGA LESTARI/ })).toContainText('0/7');

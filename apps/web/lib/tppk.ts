@@ -46,3 +46,6 @@ export function staffCandidates(members: { userId: string; name: string; role: R
   for (const m of members) if (m.status === 'active' && m.role !== 'orang_tua' && m.role !== 'siswa' && !seen.has(m.userId)) seen.set(m.userId, m.name);
   return [...seen].map(([userId, name]) => ({ userId, name })).sort((a, b) => a.name.localeCompare(b.name, 'id'));
 }
+
+/** Whether the user is on the team that GET /tppk/members answered with. */
+export const isTppkMember = (team: { items: readonly { userId: string }[] }, userId: string): boolean => team.items.some((m) => m.userId === userId);

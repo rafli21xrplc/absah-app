@@ -85,3 +85,56 @@ export function readPosition(geo: Geolocation | undefined = typeof navigator ===
     );
   });
 }
+
+interface PlacementLike {
+  status: 'active' | 'cancelled';
+  startsOn: string;
+  endsOn: string;
+}
+
+export type PlacementPhase = 'berjalan' | 'akan' | 'selesai' | 'batal';
+export type PlacementView = PlacementPhase | 'semua';
+
+export const PHASE_LABELS: Record<PlacementPhase, string> = { berjalan: 'Berjalan', akan: 'Akan datang', selesai: 'Selesai', batal: 'Batal' };
+
+/** Where a placement stands against today on the school's calendar. */
+export function placementPhase(p: PlacementLike, today: string): PlacementPhase {
+  if (p.status === 'cancelled') return 'batal';
+  if (p.endsOn < today) return 'selesai';
+  return p.startsOn > today ? 'akan' : 'berjalan';
+}
+
+export function placementCounts(items: readonly PlacementLike[], today: string): Record<PlacementView, number> {
+  const counts: Record<PlacementView, number> = { berjalan: 0, akan: 0, selesai: 0, batal: 0, semua: items.length };
+  for (const p of items) counts[placementPhase(p, today)] += 1;
+  return counts;
+}
+
+const days = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+/** "Sisa 12 hari", "Berakhir hari ini", "Mulai besok", "Mulai 5 hari lagi"; null once over or cancelled. */
+export function placementTiming(p: PlacementLike, today: string): string | null {
+  const phase = placementPhase(p, today);
+  if (phase === 'akan') {
+    const ahead = days(today, p.startsOn);
+    return ahead === 1 ? 'Mulai besok' : `Mulai ${ahead} hari lagi`;
+  }
+  if (phase !== 'berjalan') return null;
+  const left = days(today, p.endsOn);
+  return left === 0 ? 'Berakhir hari ini' : left === 1 ? 'Sisa 1 hari' : `Sisa ${left} hari`;
+}
+
+/** A search matches the student, the rombel, the DUDI and both supervisors. */
+export function matchesPlacement(
+  p: { student: { name: string; className: string }; partner: { name: string }; schoolMentor: { name: string } | null; industryMentor: { name: string } | null },
+  needle: string,
+): boolean {
+  const q = needle.trim().toLocaleLowerCase('id');
+  return !q || [p.student.name, p.student.className, p.partner.name, p.schoolMentor?.name, p.industryMentor?.name].filter(Boolean).join(' ').toLocaleLowerCase('id').includes(q);
+}
+
+/** Placements still to run or running that have no pembimbing industri yet, out of those that are. */
+export function missingIndustryMentor(items: readonly (PlacementLike & { industryMentor: unknown })[], today: string): { missing: number; of: number } {
+  const open = items.filter((p) => ['berjalan', 'akan'].includes(placementPhase(p, today)));
+  return { missing: open.filter((p) => !p.industryMentor).length, of: open.length };
+}

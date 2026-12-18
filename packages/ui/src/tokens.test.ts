@@ -29,15 +29,48 @@ const PAIRS: Pair[] = [
   { what: 'Stabilo: teks di atas stabilo', fg: 'on-stabilo', bg: 'stabilo', min: 4.5 },
   { what: 'Batas kolom isian di atas kapur', fg: 'garis-kuat', bg: 'kapur', min: 3 },
   { what: 'Batas kolom isian di atas kartu', fg: 'garis-kuat', bg: 'kapur-raised', min: 3 },
+  { what: 'Tombol utama ditekan: teks di atas papan dalam', fg: 'on-papan', bg: 'papan-deep', min: 4.5 },
+  { what: 'Menu samping: teks di atas sidebar', fg: 'on-sidebar', bg: 'sidebar', min: 4.5 },
+  { what: 'Menu samping: teks di atas hover', fg: 'on-sidebar', bg: 'sidebar-hover', min: 4.5 },
+  { what: 'Menu samping: teks di atas item aktif', fg: 'on-sidebar', bg: 'sidebar-aktif', min: 4.5 },
+  { what: 'Menu samping: judul grup di atas sidebar', fg: 'sidebar-muted', bg: 'sidebar', min: 4.5 },
+  { what: 'Menu samping: keterangan di atas hover', fg: 'sidebar-muted', bg: 'sidebar-hover', min: 4.5 },
+  { what: 'Menu samping: penanda papan di atas item aktif', fg: 'papan', bg: 'sidebar-aktif', min: 3 },
+  { what: 'Menu samping: teks item aktif (papan) di atas item aktif', fg: 'papan', bg: 'sidebar-aktif', min: 4.5 },
+  { what: 'Menu samping: cincin fokus di atas sidebar', fg: 'focus', bg: 'sidebar', min: 3 },
+  { what: 'v3: teks utama di atas latar app', fg: 'tinta', bg: 'latar-app', min: 4.5 },
+  { what: 'v3: teks pendukung di atas latar app', fg: 'tinta-muted', bg: 'latar-app', min: 4.5 },
+  { what: 'v3: teks pendukung di atas ubin', fg: 'tinta-muted', bg: 'ubin', min: 4.5 },
+  { what: 'v3: tautan di atas ubin', fg: 'papan', bg: 'ubin', min: 4.5 },
+  { what: 'v3: batas kolom isian di atas ubin', fg: 'garis-kuat', bg: 'ubin', min: 3 },
+  { what: 'v3: lencana hitungan', fg: 'on-stabilo-soft', bg: 'stabilo-soft', min: 4.5 },
+  { what: 'v3: batang grafik di atas kartu', fg: 'grafik-batang', bg: 'kapur-raised', min: 3 },
+  { what: 'v3: batang hari ini di atas kartu', fg: 'papan', bg: 'kapur-raised', min: 3 },
+  { what: 'v3: garis target di atas kartu', fg: 'grafik-target', bg: 'kapur-raised', min: 3 },
+  { what: 'v3: bilah progres (papan) di atas track', fg: 'papan', bg: 'track', min: 3 },
+  { what: 'v3: teks di atas kartu hero', fg: 'on-papan-hero', bg: 'papan-hero', min: 4.5 },
+  { what: 'v3: teks sekunder di atas kartu hero', fg: 'papan-hero-muted', bg: 'papan-hero', min: 4.5 },
+  { what: 'v3: pil delta baik', fg: 'delta-baik', bg: 'delta-baik-soft', min: 4.5 },
+  { what: 'v3: pil delta buruk', fg: 'delta-buruk', bg: 'delta-buruk-soft', min: 4.5 },
+  { what: 'v3: pil delta netral', fg: 'delta-netral', bg: 'delta-netral-soft', min: 4.5 },
+  { what: 'v3: avatar 1', fg: 'on-avatar-1', bg: 'avatar-1', min: 4.5 },
+  { what: 'v3: avatar 2', fg: 'on-avatar-2', bg: 'avatar-2', min: 4.5 },
+  { what: 'v3: avatar 3', fg: 'on-avatar-3', bg: 'avatar-3', min: 4.5 },
+  { what: 'v3: avatar 4', fg: 'on-avatar-4', bg: 'avatar-4', min: 4.5 },
+  { what: 'v3: avatar 5', fg: 'on-avatar-5', bg: 'avatar-5', min: 4.5 },
+  { what: 'Teks utama di atas baris hover', fg: 'tinta', bg: 'papan-tipis', min: 4.5 },
+  // Sign-in (base.css .auth-sheen, .auth-dots): the picture is a gradient, which axe cannot read, so the worst tints are pinned here.
+  { what: 'Masuk: teks pendukung di atas kilau papan', fg: 'tinta-muted', bg: 'papan-tipis', min: 4.5 },
+  { what: 'Masuk: teks pendukung di atas cahaya papan', fg: 'tinta-muted', bg: 'papan-soft', min: 4.5 },
+  { what: 'Masuk: teks utama di atas titik garis', fg: 'tinta', bg: 'garis', min: 4.5 },
+  { what: 'Masuk: teks pendukung di atas titik garis', fg: 'tinta-muted', bg: 'garis', min: 4.5 },
   { what: 'Cincin fokus di atas kapur', fg: 'focus', bg: 'kapur', min: 3 },
   { what: 'Cincin fokus di atas kartu', fg: 'focus', bg: 'kapur-raised', min: 3 },
 ];
 
-// Below the limit in tokens.json itself. Not adjusted here (prompt U1: never change a colour to make it fit); the pressed
-// state of the primary button in the dark theme needs a design decision before U2 builds Button.
-const KNOWN_BELOW_LIMIT: (Pair & { theme: ThemeName })[] = [
-  { what: 'Tombol utama ditekan: teks di atas papan dalam', fg: 'on-papan', bg: 'papan-deep', min: 4.5, theme: 'dark' },
-];
+// Pairs that are below the limit in tokens.json itself, with the design decision still open. Empty since v3; v4 (palet CMS)
+// keeps it empty: the pressed state of the primary button in the dark theme used to be here. A new entry must say why.
+const KNOWN_BELOW_LIMIT: (Pair & { theme: ThemeName })[] = [];
 
 /** Printed by `CONTRAST_TABLE=1 pnpm --filter @absah/ui test`, for the PR description. */
 function table(): string {
@@ -69,9 +102,8 @@ describe('contrast', () => {
     expect(contrastRatio(hex(p.fg, theme), hex(p.bg, theme))).toBeGreaterThanOrEqual(p.min);
   });
 
-  it.each(KNOWN_BELOW_LIMIT.map((p) => ({ name: `${p.what} (${p.theme})`, p })))('masalah desain yang diketahui: $name', ({ p }) => {
-    // Fails the day tokens.json fixes it: then move the pair into PAIRS and delete this entry.
-    expect(contrastRatio(hex(p.fg, p.theme), hex(p.bg, p.theme))).toBeLessThan(p.min);
+  it('has no contrast problem left on the list of known design problems', () => {
+    expect(KNOWN_BELOW_LIMIT).toEqual([]);
   });
 
   it.each(STATUS_CODES.flatMap((c) => THEMES.map((t) => [c, t] as const)))('status %s: teks terhadap latar sendiri minimal 4,5 : 1 (%s)', (code, theme) => {
@@ -111,11 +143,11 @@ describe('statusTokens', () => {
   });
 
   it('uses the colours of tokens.json', () => {
-    expect(statusHex('H', 'light')).toEqual({ fg: '#1E5B4B', bg: '#E3EFEA' });
-    expect(statusHex('T', 'light')).toEqual({ fg: '#9A5B00', bg: '#FBEFD9' });
-    expect(statusHex('I', 'light')).toEqual({ fg: '#2F5FC4', bg: '#E6EDFB' });
-    expect(statusHex('S', 'light')).toEqual({ fg: '#7A4CC2', bg: '#EFE8FA' });
-    expect(statusHex('A', 'light')).toEqual({ fg: '#B53434', bg: '#FBE7E7' });
+    expect(statusHex('H', 'light')).toEqual({ fg: '#0A7655', bg: '#DFF3EA' });
+    expect(statusHex('T', 'light')).toEqual({ fg: '#A65800', bg: '#FFF1DB' });
+    expect(statusHex('I', 'light')).toEqual({ fg: '#1F5FD6', bg: '#E7EFFE' });
+    expect(statusHex('S', 'light')).toEqual({ fg: '#7444D6', bg: '#F0EAFD' });
+    expect(statusHex('A', 'light')).toEqual({ fg: '#C42B2B', bg: '#FDE8E8' });
   });
 });
 
@@ -130,8 +162,20 @@ describe('generated files', () => {
   it('every colour token has a variable in both themes and a Tailwind colour', () => {
     const css = readFileSync(CSS_OUT, 'utf8');
     for (const name of Object.keys(color)) {
-      expect(css.match(new RegExp(`^\\s+--${name}: #`, 'gm'))?.length).toBe(2);
+      // light, dark by the OS, dark by the person's choice (data-theme)
+      expect(css.match(new RegExp(`^\\s+--${name}: #`, 'gm'))?.length).toBe(3);
       expect(css).toContain(`--color-${name}: var(--${name});`);
     }
+  });
+
+  it('dark is reachable two ways, with the same values, and light can override the OS', () => {
+    const css = readFileSync(CSS_OUT, 'utf8');
+    const system = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'), css.indexOf(":root[data-theme='dark']"));
+    const chosen = css.slice(css.indexOf(":root[data-theme='dark']"), css.indexOf('@theme static'));
+    expect(system).toContain(":root:not([data-theme='light'])");
+    const declarations = (block: string) => [...block.matchAll(/--[a-z0-9-]+: #[0-9A-F]{6};/g)].map((m) => m[0]);
+    expect(declarations(chosen)).toEqual(declarations(system));
+    expect(declarations(chosen)).toHaveLength(Object.keys(color).length);
+    expect(css).toContain(":root[data-theme='light'] {\n  color-scheme: light;");
   });
 });

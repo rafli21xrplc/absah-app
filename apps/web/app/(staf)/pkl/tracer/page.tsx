@@ -1,7 +1,7 @@
 'use client';
 
 import { TracerAlumniList, TracerClassList, TracerRecap } from '@absah/contracts';
-import { Button } from '@absah/ui';
+import { Button, EmptyState, Select, LoadingState } from '@absah/ui';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
@@ -64,19 +64,19 @@ export default function TracerPage() {
 
   const years = [...new Set(recap?.rows.map((r) => r.graduationYear) ?? [])];
   return (
-    <IfCap name="pkl.tracer" fallback={<p className={styles.main}>Tracer study belum diaktifkan.</p>}>
+    <IfCap name="pkl.tracer" fallback={<p className={styles.main}>Penelusuran alumni belum diaktifkan.</p>}>
       <main className={styles.main}>
         <Link className={styles.back} href="/pkl">
           ← PKL
         </Link>
-        <h1 className={styles.title}>Tracer study alumni</h1>
+        <h1 className={styles.title}>Penelusuran alumni</h1>
         {error && <p role="alert">{error}</p>}
 
         <section className={styles.section} aria-labelledby="rekap">
           <h2 id="rekap">Rekap BMW</h2>
           <p className={styles.muted}>BMW = bekerja, melanjutkan studi, atau wirausaha, dari alumni yang sudah mengisi.</p>
-          {!recap && !error && <p role="status">Memuat…</p>}
-          {recap && recap.rows.length === 0 && <p className={styles.empty}>Belum ada alumni. Tambahkan alumni atau salin dari rombel.</p>}
+          {!recap && !error && <LoadingState variant="table" />}
+          {recap && recap.rows.length === 0 && <EmptyState bare headingLevel="p" kind="empty" title="Belum ada alumni.">Tambahkan alumni atau salin dari rombel.</EmptyState>}
           {recap && recap.rows.length > 0 && (
             <>
               <div className={styles.tableWrap}>
@@ -139,26 +139,26 @@ export default function TracerPage() {
           <div className={styles.toolbar}>
             <label>
               Angkatan{' '}
-              <select value={year} onChange={(e) => setYear(e.target.value ? Number(e.target.value) : '')}>
+              <Select value={year} onChange={(e) => setYear(e.target.value ? Number(e.target.value) : '')}>
                 <option value="">Semua</option>
                 {years.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               Jawaban{' '}
-              <select value={answered} onChange={(e) => setAnswered(e.target.value as '' | 'yes' | 'no')}>
+              <Select value={answered} onChange={(e) => setAnswered(e.target.value as '' | 'yes' | 'no')}>
                 <option value="">Semua</option>
                 <option value="yes">Sudah mengisi</option>
                 <option value="no">Belum mengisi</option>
-              </select>
+              </Select>
             </label>
           </div>
-          {!alumni && !error && <p role="status">Memuat…</p>}
-          {alumni && alumni.length === 0 && <p className={styles.empty}>Tidak ada alumni untuk pilihan ini.</p>}
+          {!alumni && !error && <LoadingState variant="table" />}
+          {alumni && alumni.length === 0 && <EmptyState bare headingLevel="p" kind="search" title="Tidak ada alumni untuk pilihan ini." />}
           {alumni && alumni.length > 0 && (
             <div className={styles.tableWrap}>
               <table className={styles.table}>

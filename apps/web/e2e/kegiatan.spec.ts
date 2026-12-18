@@ -11,7 +11,7 @@ test('Kegiatan: admin membuat ekskul, pembina mengatur peserta dan mengisi prese
   await page.getByLabel('Berkas Daftar Peserta Didik (.xlsx)').setInputFiles(path.join(DAPODIK_FIXTURES, 'daftar-pd-awal.xlsx'));
   await page.getByRole('button', { name: 'Unggah dan periksa' }).click();
   await page.getByRole('button', { name: 'Terapkan 10 perubahan' }).click({ timeout: 60_000 });
-  await expect(page.getByText(/Import diterapkan ke tahun ajaran/)).toBeVisible();
+  await expect(page.getByText(/Data siswa sudah masuk ke tahun ajaran/)).toBeVisible();
 
   const coachEmail = `e2e-pembina-${randomUUID()}@test.local`;
   const invited = await page.request.post('/api/v1/school/invitations', {
@@ -28,6 +28,7 @@ test('Kegiatan: admin membuat ekskul, pembina mengatur peserta dan mengisi prese
 
   // The admin creates Pramuka and appoints the coach.
   await page.goto('/kegiatan');
+  await page.getByRole('button', { name: 'Kegiatan baru' }).click();
   await page.getByLabel('Nama kegiatan').fill('Pramuka');
   await page.getByRole('checkbox', { name: 'Jum' }).check();
   await page.getByRole('button', { name: 'Simpan kegiatan' }).click();
@@ -40,10 +41,10 @@ test('Kegiatan: admin membuat ekskul, pembina mengatur peserta dan mengisi prese
   await coach.reload();
   await coach.getByRole('link', { name: /Pramuka/ }).click();
   await coach.getByLabel('Tambah siswa').fill('aditya');
-  await coach.getByRole('button', { name: '+ ADITYA PRATAMA · VII A' }).click();
+  await coach.getByRole('button', { name: 'Tambah ADITYA PRATAMA · VII A' }).click();
   await coach.getByRole('button', { name: 'Simpan peserta' }).click();
   await expect(coach.getByText('Peserta tersimpan.')).toBeVisible();
-  await expect(coach.getByRole('heading', { name: 'Peserta (1)' })).toBeVisible();
+  await expect(coach.getByRole('list', { name: 'Peserta' }).getByRole('listitem')).toHaveCount(1);
   await coach.getByRole('button', { name: 'Presensi kegiatan hari ini' }).click();
   await expect(coach).toHaveURL(/\/sesi\//);
   await fillSession(coach, [{ name: 'ADITYA PRATAMA', status: 'Alpa' }]);

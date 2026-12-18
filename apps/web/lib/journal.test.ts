@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byTeacher, monthIn, monthLabel, shortDate } from './journal';
+import { byDate, byTeacher, dayHeading, entryState, journalCounts, monthFrom, monthIn, monthLabel, shiftMonth, shortDate } from './journal';
 
 describe('journal helpers', () => {
   it('takes the month from the school clock, not the device', () => {
@@ -27,6 +27,42 @@ describe('journal helpers', () => {
       [null, [4]],
       ['Bu Ani', [2]],
       ['Pak Budi', [1, 3]],
+    ]);
+  });
+});
+
+describe('journal month', () => {
+  it('takes a real month up to this one from the address', () => {
+    expect(monthFrom('2026-11', '2026-12')).toBe('2026-11');
+    for (const bad of [null, '2026-13', 'november', '2027-01']) expect(monthFrom(bad, '2026-12')).toBe('2026-12');
+  });
+
+  it('moves across years and writes the day in words', () => {
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+    expect(shiftMonth('2027-01', -1)).toBe('2026-12');
+    expect(dayHeading('2026-11-09')).toBe('Senin, 9 November');
+  });
+});
+
+describe('journal lines', () => {
+  const entries = [
+    { schoolDate: '2026-11-09', topic: 'Pecahan', status: 'locked' as const },
+    { schoolDate: '2026-11-09', topic: null, status: 'submitted' as const },
+    { schoolDate: '2026-11-10', topic: null, status: 'open' as const },
+    { schoolDate: '2026-11-10', topic: null, status: 'missed' as const },
+    { schoolDate: '2026-11-10', topic: null, status: 'locked' as const },
+  ];
+
+  it('tells a missing topic from a missing lesson', () => {
+    expect(entries.map(entryState)).toEqual(['topic', 'noTopic', 'open', 'missed', 'noTopic']);
+    expect(journalCounts(entries)).toEqual({ total: 5, topic: 1, noTopic: 2, open: 1, missed: 1, rate: 0.2 });
+    expect(journalCounts([]).rate).toBeNull();
+  });
+
+  it('groups by day, newest first, keeping the lesson order', () => {
+    expect(byDate(entries).map((d) => [d.date, d.entries.map((e) => e.status)])).toEqual([
+      ['2026-11-10', ['open', 'missed', 'locked']],
+      ['2026-11-09', ['locked', 'submitted']],
     ]);
   });
 });

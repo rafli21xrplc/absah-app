@@ -221,7 +221,8 @@ export default function SesiPage({ params }: { params: Promise<{ id: string }> }
   }
 
   const title = detail.subject ? `${detail.owner.name} · ${detail.subject.name}` : detail.owner.name;
-  const subtitle = detail.period ? fill(t.period, { n: detail.period.number, start: detail.period.startsAt, end: detail.period.endsAt }) : t.dailyTitle;
+  // UIX-01 D1-D4: when, and how many students. "Terisi x dari n" is the progress bar next to the list (it counts live while the teacher taps).
+  const subtitle = `${detail.period ? fill(t.period, { n: detail.period.number, start: detail.period.startsAt, end: detail.period.endsAt }) : t.dailyTitle} · ${fill(t.studentsCount, { n: detail.students.length })}`;
   const offline = !online || copyFrom !== null;
   const banners = (
     <>

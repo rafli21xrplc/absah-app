@@ -4,6 +4,7 @@ import { POINT_ENTRY_MAX_BACKDATE_DAYS, POINT_EVIDENCE_MAX_BYTES, POINT_EVIDENCE
 /** Mirror absah-api policies for kesiswaan (the API enforces them; these only decide what to show). */
 export const POINT_RECORDERS: Role[] = ['admin', 'wakasek', 'wali_kelas', 'guru'];
 export const POINT_MANAGERS: Role[] = ['admin', 'wakasek'];
+export const POINT_RULE_READERS: Role[] = ['admin', 'kepsek', 'wakasek', 'wali_kelas', 'guru'];
 export const POINT_PROFILE_READERS: Role[] = ['admin', 'kepsek', 'wakasek', 'wali_kelas'];
 export const FOLLOWUP_READERS: Role[] = ['admin', 'kepsek', 'wakasek', 'wali_kelas', 'guru_bk'];
 export const FOLLOWUP_CLOSERS: Role[] = ['admin', 'wakasek', 'wali_kelas', 'guru_bk'];
@@ -59,3 +60,35 @@ export const amountOf = (points: number): number => Math.abs(points);
 
 /** Valid amount of a rule's points as typed (1..100, whole numbers). */
 export const isValidAmount = (amount: number): boolean => Number.isInteger(amount) && amount >= 1 && amount <= 100;
+
+export interface Tier {
+  minPoints: number;
+  label: string;
+  active: boolean;
+}
+
+/**
+ * Where a student stands on the ambang: the highest active tier their pelanggaran points have reached, the next one up
+ * and how many points are left to it. The API opens a task when the total reaches a tier's minPoints, so "reached" is >=.
+ */
+export function tierProgress<T extends Tier>(tiers: readonly T[], violationPoints: number): { used: number; reached: T | null; next: T | null; left: number } {
+  const used = Math.abs(violationPoints);
+  const active = tiers.filter((t) => t.active).sort((a, b) => a.minPoints - b.minPoints);
+  const reached = [...active].reverse().find((t) => t.minPoints <= used) ?? null;
+  const next = active.find((t) => t.minPoints > used) ?? null;
+  return { used, reached, next, left: next ? next.minPoints - used : 0 };
+}
+
+/** "340 KB" or "1,2 MB" for a chosen file (Indonesian decimal comma). */
+export function fileSizeLabel(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(Math.round((bytes / (1024 * 1024)) * 10) / 10).toString().replace('.', ',')} MB`;
+}
+
+/** Rules of one kind, grouped by category (A to Z), each group by name; `needle` keeps rules whose name or category contains it. */
+export function groupRules<T extends { kind: PointKind; category: string; name: string }>(rules: readonly T[], kind: PointKind, needle = ''): { category: string; rules: T[] }[] {
+  const q = needle.trim().toLocaleLowerCase('id');
+  const kept = rules.filter((r) => r.kind === kind && (!q || `${r.name} ${r.category}`.toLocaleLowerCase('id').includes(q)));
+  const categories = [...new Set(kept.map((r) => r.category))].sort((a, b) => a.localeCompare(b, 'id'));
+  return categories.map((category) => ({ category, rules: kept.filter((r) => r.category === category).sort((a, b) => a.name.localeCompare(b.name, 'id')) }));
+}

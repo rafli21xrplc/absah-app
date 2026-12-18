@@ -51,3 +51,55 @@ export const STREAM_LABELS: Record<ClassStream, string> = { ipa: 'IPA', ips: 'IP
 export function streamsOf(items: readonly { stream: ClassStream | null }[]): ClassStream[] {
   return CLASS_STREAMS.filter((s) => items.some((i) => i.stream === s));
 }
+
+type Counts = Record<'H' | 'T' | 'S' | 'I' | 'A', number>;
+
+/** The rows on screen added up, the same way the API totals one rombel: (H + T) / days, null without any day. */
+export function sumRecap(items: readonly { counts: Counts; days: number }[]): { counts: Counts; days: number; presentRate: number | null } {
+  const counts: Counts = { H: 0, T: 0, S: 0, I: 0, A: 0 };
+  let days = 0;
+  for (const item of items) {
+    for (const key of Object.keys(counts) as (keyof Counts)[]) counts[key] += item.counts[key];
+    days += item.days;
+  }
+  return { counts, days, presentRate: days === 0 ? null : (counts.H + counts.T) / days };
+}
+
+export interface Sort {
+  key: string;
+  desc: boolean;
+}
+
+/** "alpa" / "-alpa" in the address bar; null keeps the order the API sent. */
+export function parseSort(value: string | null): Sort | null {
+  if (!value) return null;
+  return value.startsWith('-') ? { key: value.slice(1), desc: true } : { key: value, desc: false };
+}
+
+/** The next click on a column: numbers start with the largest, names with A, a second click turns it, a third clears it. */
+export function nextSort(current: Sort | null, key: string, textual: boolean): string | null {
+  if (current?.key !== key) return textual ? key : `-${key}`;
+  if (current.desc === !textual) return textual ? `-${key}` : key;
+  return null;
+}
+
+/** Sorted copy; rows without a value (no recorded day) stay at the bottom either way. */
+export function sortRows<T>(rows: readonly T[], sort: Sort | null, value: Record<string, (row: T) => string | number | null>): T[] {
+  const read = sort ? value[sort.key] : undefined;
+  if (!sort || !read) return [...rows];
+  return [...rows].sort((a, b) => {
+    const x = read(a);
+    const y = read(b);
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+    const order = typeof x === 'string' || typeof y === 'string' ? String(x).localeCompare(String(y), 'id', { numeric: true }) : x - y;
+    return sort.desc ? -order : order;
+  });
+}
+
+const DAY = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** "13 Jul 2026 – 18 Des 2026", or one date. School dates, so no time zone shifts them. */
+export function periodText(period: Pick<Period, 'from' | 'to'>): string {
+  const day = (iso: string) => DAY.format(new Date(`${iso}T00:00:00Z`));
+  return period.from === period.to ? day(period.from) : `${day(period.from)} – ${day(period.to)}`;
+}

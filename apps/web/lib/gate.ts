@@ -43,3 +43,55 @@ export const boardOrder = <T extends BoardRow & { className: string }>(rows: T[]
   [...rows].sort((a, b) => toChase(b) - toChase(a) || a.className.localeCompare(b.className, 'id', { numeric: true }));
 
 export const boardIsStale = (lastOkAt: number | null, now: number) => lastOkAt === null || now - lastOkAt > BOARD_STALE_MS;
+
+/** Reasons piket write most for an arrival without a card; a tap fills the field, which can still be changed. */
+export const COMMON_ARRIVAL_REASONS = ['Kartu tertinggal', 'Kartu rusak', 'HP orang tua tertinggal', 'Diantar orang tua'] as const;
+
+/** Minutes of the day ("07:05" or "07.05" -> 425). */
+const minutesOf = (hhmm: string) => {
+  const [h = 0, m = 0] = hhmm.replace('.', ':').split(':').map(Number);
+  return h * 60 + m;
+};
+
+/** How many minutes after the late line someone arrived, on the school clock (0 when on time). */
+export function minutesLate(timezone: string, arrivedAt: string, lateAfter: string): number {
+  return Math.max(0, minutesOf(timeIn(timezone, arrivedAt)) - minutesOf(lateAfter));
+}
+
+/** "12 menit" or "1 jam 5 menit". */
+export function lateLabel(minutes: number): string {
+  if (minutes < 60) return `${minutes} menit`;
+  const rest = minutes % 60;
+  return rest === 0 ? `${Math.floor(minutes / 60)} jam` : `${Math.floor(minutes / 60)} jam ${rest} menit`;
+}
+
+export type MissingView = 'dicari' | 'izin' | 'semua';
+export const MISSING_VIEWS: MissingView[] = ['dicari', 'izin', 'semua'];
+
+interface MissingLike {
+  name: string;
+  className: string;
+  leave: 'S' | 'I' | null;
+}
+
+/** Not in yet, split: to chase (no izin) and covered by an approved izin. */
+export function missingCounts(rows: readonly MissingLike[]): Record<MissingView, number> {
+  const izin = rows.filter((r) => r.leave !== null).length;
+  return { dicari: rows.length - izin, izin, semua: rows.length };
+}
+
+export function inMissingView(row: MissingLike, view: MissingView): boolean {
+  return view === 'semua' || (view === 'izin') === (row.leave !== null);
+}
+
+/** Search on name and rombel, every word, case ignored. */
+export function matchesStudent(row: { name: string; className: string }, query: string): boolean {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const text = `${row.name} ${row.className}`.toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+
+/** Rombel names in natural order (X TKJ 2 before X TKJ 10). */
+export function classNamesOf(rows: readonly { className: string }[]): string[] {
+  return [...new Set(rows.map((r) => r.className))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+}

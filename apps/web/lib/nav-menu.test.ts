@@ -3,7 +3,7 @@ import type { Role } from '@absah/contracts';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { currentBarKey, currentItemKey, menuContext, STAFF_MENU, TEACHER_BAR, usesTeacherBar, visibleMenu } from './nav-menu';
+import { currentBarKey, currentItemKey, HOME_LINK, menuContext, STAFF_MENU, TEACHER_BAR, usesTeacherBar, visibleMenu } from './nav-menu';
 
 const labels = (roles: Role[], caps = presetCapabilities('smp', false)) =>
   visibleMenu(menuContext(roles, caps)).flatMap((g) => g.items.map((i) => i.label));
@@ -87,9 +87,9 @@ describe('staff menu by capability, never by level', () => {
     for (const g of visibleMenu(menuContext(['admin'], off))) for (const i of g.items) expect(Object.keys(i)).not.toContain('disabled');
   });
 
-  it('a madrasah (EMIS) says Impor EMIS, a Dapodik school says Impor Dapodik', () => {
-    expect(labels(['admin'], presetCapabilities('smp', true))).toContain('Impor EMIS');
-    expect(labels(['admin'], { ...presetCapabilities('smp', false), 'data.source': 'dapodik' } as typeof sd)).toContain('Impor Dapodik');
+  it('a madrasah (EMIS) says Ambil data EMIS, a Dapodik school says Ambil data Dapodik', () => {
+    expect(labels(['admin'], presetCapabilities('smp', true))).toContain('Ambil data EMIS');
+    expect(labels(['admin'], { ...presetCapabilities('smp', false), 'data.source': 'dapodik' } as typeof sd)).toContain('Ambil data Dapodik');
   });
 
   it('without any capability (no school yet) only the entries that need none show', () => {
@@ -103,6 +103,50 @@ describe('staff menu by capability, never by level', () => {
     const src = readFileSync(join(__dirname, 'nav-menu.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     expect(src).not.toMatch(/\blevel\b/i);
     expect(src).not.toMatch(/['"](sd|smp|sma|smk)['"]/);
+  });
+});
+
+describe('TPPK in the menu (UIX-01 11a)', () => {
+  const caps = { ...presetCapabilities('smp', false), 'student.tppk': true } as ReturnType<typeof presetCapabilities>;
+  const off = { ...caps, 'student.tppk': false } as typeof caps;
+  const tppk = (roles: Role[], tppkMember: boolean, c = caps) =>
+    visibleMenu(menuContext(roles, c, { tppkMember }))
+      .flatMap((g) => g.items)
+      .filter((i) => i.href.startsWith('/tppk'))
+      .map((i) => [i.label, i.href]);
+  const reports = ['TPPK: laporan dan kasus', '/tppk'];
+  const team = ['Tim TPPK', '/tppk/tim'];
+
+  it('a member of the team gets the reports and cases, whatever their role', () => {
+    for (const role of ['guru', 'wali_kelas', 'kepsek', 'guru_bk'] as Role[]) expect(tppk([role], true), role).toEqual([reports]);
+  });
+
+  it('an admin who is not a member sets up the team but cannot open the reports', () => {
+    expect(tppk(['admin'], false)).toEqual([team]);
+  });
+
+  it('an admin who is also a member has both', () => {
+    expect(tppk(['admin'], true)).toEqual([reports, team]);
+  });
+
+  it('everyone else sees nothing, kepsek included', () => {
+    for (const role of ['guru', 'wali_kelas', 'kepsek', 'wakasek', 'operator', 'guru_bk'] as Role[]) expect(tppk([role], false), role).toEqual([]);
+  });
+
+  it('is gone for everyone when the school has no TPPK', () => {
+    expect(tppk(['admin'], true, off)).toEqual([]);
+    expect(tppk(['guru'], true, off)).toEqual([]);
+  });
+
+  it('is not a member until the API has said so', () => {
+    expect(menuContext(['guru'], caps).tppkMember).toBe(false);
+  });
+
+  it('sits under KESISWAAN, and the team page marks its own entry, not the reports', () => {
+    const groups = visibleMenu(menuContext(['admin'], caps, { tppkMember: true }));
+    expect(groups.find((g) => g.items.some((i) => i.key === 'tppk'))?.title).toBe('KESISWAAN');
+    expect(currentItemKey(groups, '/tppk/tim')).toBe('tppk-tim');
+    expect(currentItemKey(groups, '/tppk/kasus/abc')).toBe('tppk');
   });
 });
 
@@ -187,5 +231,17 @@ describe('teacher bottom bar', () => {
     expect(currentBarKey('/')).toBe('menu');
     expect(currentBarKey('/kegiatan')).toBeNull();
     expect(currentBarKey('/izin-guru')).toBeNull();
+  });
+});
+
+describe('Beranda (UIX-02 E1)', () => {
+  it('is its own fixed link to "/", outside the menu a person can arrange, pin from or see in Pintasan', () => {
+    expect(HOME_LINK).toMatchObject({ label: 'Beranda', href: '/' });
+    const items = STAFF_MENU.flatMap((g) => g.items);
+    expect(items.some((i) => i.href === HOME_LINK.href || i.key === HOME_LINK.key)).toBe(false);
+  });
+
+  it('does not make another item current on the home page', () => {
+    expect(currentItemKey(visibleMenu(menuContext(['admin'], presetCapabilities('smp', false))), '/')).toBeNull();
   });
 });
