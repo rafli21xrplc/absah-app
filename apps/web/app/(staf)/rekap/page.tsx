@@ -1,13 +1,14 @@
 'use client';
 
 import { ClassRecapList, type ClassStream } from '@absah/contracts';
-import { Avatar, Button, Chip, EmptyState, ErrorState, Field, Input, KpiStrip, KpiStripSkeleton, ListBody, ListHeader, ListMain, ListSection, ListToolbar, LoadingState, PROSE_WIDTH, SegmentedControl, Select, Table, TableBody, TableHead, TableRow, Td, buttonStyles, cx } from '@absah/ui';
+import { Avatar, Button, Chip, EmptyState, ErrorState, Field, Input, KpiStrip, KpiStripSkeleton, ListBody, ListHeader, ListMain, ListSection, ListToolbar, LoadingState, PROSE_WIDTH, SegmentedControl, Select, messages, Table, TableBody, TableHead, TableRow, Td, buttonStyles, cx } from '@absah/ui';
 import { ClipboardCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, useState } from 'react';
 import { COMPLIANCE_READERS, parseSort, periodQuery, periodText, RECAP_MANAGERS, sortRows, STREAM_LABELS, streamsOf, sumRecap } from '@/lib/report';
 import { useUrlState } from '@/lib/url-state';
 import { useWorkspace } from '@/lib/workspace';
+import { NoAccessState, OfflineNotice } from '../load-failure';
 import { ExportButtons, ExportHint } from './export-buttons';
 import { CompositionBar, Count, Rate, SortTh, summaryFigures } from './parts';
 import { PeriodPicker, usePeriod, useReport } from './period';
@@ -37,7 +38,7 @@ const phoneCounts = (c: Row): { label: string; value: number; tone?: 'alpa' }[] 
 function RekapList() {
   const { hasRole } = useWorkspace();
   const { period, semesters } = usePeriod();
-  const { data, error, retry } = useReport(period ? `/reports/attendance/classes?from=${period.from}&to=${period.to}` : null, ClassRecapList);
+  const { data, error, failure, retry } = useReport(period ? `/reports/attendance/classes?from=${period.from}&to=${period.to}` : null, ClassRecapList);
   // Jurusan, tingkat and sorting live in the address; the search stays on this screen (it may hold a name).
   const [params, setParams] = useUrlState();
   const [query, setQuery] = useState('');
@@ -67,8 +68,21 @@ function RekapList() {
   const figures = summaryFigures(total);
   const exports = period && hasRole(...RECAP_MANAGERS);
 
+  // The API refuses this role (a guru without a rombel): say so and point to a page that opens, with no "Coba lagi".
+  if (failure === 'noAccess') {
+    return (
+      <ListMain>
+        <ListHeader title="Rekap kehadiran" />
+        <ListBody>
+          <NoAccessState title={messages.loadFailure.noAccessRecap} secondary={{ href: '/hari-ini', label: messages.loadFailure.toToday }} />
+        </ListBody>
+      </ListMain>
+    );
+  }
+
   return (
     <ListMain>
+      <OfflineNotice failed={failure === 'offline'} hasData={data !== null} onRetry={retry} />
       <ListHeader
         title="Rekap kehadiran"
         {...(period
@@ -91,7 +105,7 @@ function RekapList() {
         }
       />
 
-      {error && (
+      {error && failure === 'error' && (
         <ListBody>
           <ErrorState title="Rekap belum bisa dimuat" onRetry={retry}>
             {error} Data Anda aman. Coba lagi sebentar lagi.

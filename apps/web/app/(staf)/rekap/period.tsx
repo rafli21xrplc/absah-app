@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { z } from 'zod';
 import { api, ApiError } from '@/lib/api';
+import { loadFailureOf, type LoadFailure } from '@/lib/load-failure';
 import { periodFrom, semesterLabel, type Period } from '@/lib/report';
 import { useWorkspace } from '@/lib/workspace';
 
@@ -29,16 +30,16 @@ export function usePeriod(): { period: Period | null; semesters: ReportSemesterL
 }
 
 /** GET one report for the current path; a new path shows "loading" again instead of stale data. */
-export function useReport<S extends z.ZodType>(path: string | null, schema: S): { data: z.infer<S> | null; error: string | null; retry: () => void } {
+export function useReport<S extends z.ZodType>(path: string | null, schema: S): { data: z.infer<S> | null; error: string | null; /** Why it failed: refused, no signal, or broken (UI-KEADAAN-01). */ failure: LoadFailure | null; retry: () => void } {
   const { schoolId } = useWorkspace();
-  const [result, setResult] = useState<{ path: string; data: z.infer<S> | null; error: string | null } | null>(null);
+  const [result, setResult] = useState<{ path: string; data: z.infer<S> | null; error: string | null; failure: LoadFailure | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!schoolId || !path) return;
     api(path, schema, { schoolId })
-      .then((data) => setResult({ path, data, error: null }))
-      .catch((err: unknown) => setResult({ path, data: null, error: err instanceof ApiError ? err.message : 'Tidak bisa memuat laporan.' }));
+      .then((data) => setResult({ path, data, error: null, failure: null }))
+      .catch((err: unknown) => setResult({ path, data: null, error: err instanceof ApiError ? err.message : 'Tidak bisa memuat laporan.', failure: loadFailureOf(err) }));
   }, [schoolId, path, schema, attempt]);
 
   // "Coba lagi" shows the loading shape again, then the answer.
@@ -46,7 +47,7 @@ export function useReport<S extends z.ZodType>(path: string | null, schema: S): 
     setResult(null);
     setAttempt((n) => n + 1);
   };
-  return result?.path === path ? { data: result.data, error: result.error, retry } : { data: null, error: null, retry };
+  return result?.path === path ? { data: result.data, error: result.error, failure: result.failure, retry } : { data: null, error: null, failure: null, retry };
 }
 
 /** Semester, today, or a date range; the choice lives in the URL so links and reloads keep it. */

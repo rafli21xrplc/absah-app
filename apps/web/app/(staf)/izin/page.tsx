@@ -45,6 +45,7 @@ import { Paperclip, X } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
+import { loadFailureOf, type LoadFailure } from '@/lib/load-failure';
 import {
   agoLabel,
   answerBody,
@@ -65,6 +66,7 @@ import {
   type LeaveAnswer,
 } from '@/lib/leave';
 import { useWorkspace } from '@/lib/workspace';
+import { NoAccessState, OfflineNotice } from '../load-failure';
 
 const t = messages.leavePage;
 const PAGE = 25;
@@ -101,8 +103,8 @@ export default function IzinPage() {
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<LeaveRequest[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  /** The list could not be read: there is nothing to count, so nothing says "0" (B2). */
-  const [loadError, setLoadError] = useState<string | null>(null);
+  /** The list could not be read: there is nothing to count, so nothing says "0" (B2). Why: refused, no signal, or broken (UI-KEADAAN-01). */
+  const [failure, setFailure] = useState<LoadFailure | null>(null);
   /** A decision, cancel or attachment failed: the list stays, the page says what happened. */
   const [actionError, setActionError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -119,10 +121,10 @@ export default function IzinPage() {
     if (!schoolId) return;
     fetchItems()
       .then((r) => {
-        setLoadError(null);
+        setFailure(null);
         setItems(r);
       })
-      .catch((err: unknown) => setLoadError(err instanceof ApiError ? err.message : t.loadFailed));
+      .catch((err: unknown) => setFailure(loadFailureOf(err)));
   }, [schoolId, fetchItems, attempt]);
 
   /** Sends one answer. true = saved; false = it failed and the reason is shown (in the dialog when one is open). */
@@ -187,6 +189,22 @@ export default function IzinPage() {
       (!q || l.student.name.toLowerCase().includes(q) || l.student.className.toLowerCase().includes(q)),
   );
   const paged = usePaged(shown, PAGE);
+  const retry = () => {
+    setFailure(null);
+    setAttempt((n) => n + 1);
+  };
+
+  // The API refuses this role: say so once and point to a page that opens (no "Coba lagi": the answer would be the same).
+  if (failure === 'noAccess') {
+    return (
+      <ListMain>
+        <ListHeader title={t.title} />
+        <ListBody>
+          <NoAccessState title={messages.loadFailure.noAccessLeave} secondary={{ href: '/hari-ini', label: messages.loadFailure.toToday }} />
+        </ListBody>
+      </ListMain>
+    );
+  }
   const count = (f: (l: LeaveRequest) => boolean) => sorted.filter(f).length;
   const inStatus = count((l) => statusMatch(l, status));
   const filtered = Boolean(q || kind || when);
@@ -284,6 +302,7 @@ export default function IzinPage() {
 
   return (
     <ListMain>
+      <OfflineNotice failed={failure === 'offline'} hasData={items !== null} onRetry={retry} />
       <ListHeader
         title={t.title}
         actions={
@@ -294,7 +313,7 @@ export default function IzinPage() {
       />
 
       {/* The same shape while loading, and nothing while the list failed: a failed list has no numbers, not zeros (B2, S4). */}
-      {items ? <KpiStrip label={t.summary} items={figures} /> : !loadError && <KpiStripSkeleton count={4} />}
+      {items ? <KpiStrip label={t.summary} items={figures} /> : !failure && <KpiStripSkeleton count={4} />}
 
       <PageColumns
         flat
@@ -369,7 +388,7 @@ export default function IzinPage() {
             {items && <span className="text-small tabular-nums text-tinta-muted">{fill(t.countOf, { n: shown.length, m: inStatus })}</span>}
           </ListToolbar>
 
-          {(activeFilters.length > 0 || actionError || done || loadError || (!items && !loadError)) && (
+          {(activeFilters.length > 0 || actionError || done || failure || (!items && !failure)) && (
             <ListBody>
               {activeFilters.length > 0 && (
                 <ul aria-label={t.activeFilters} className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
@@ -398,12 +417,12 @@ export default function IzinPage() {
                   {done}
                 </p>
               )}
-              {loadError && (
-                <ErrorState headingLevel="h3" title={t.errorTitle} onRetry={() => { setLoadError(null); setAttempt((n) => n + 1); }}>
+              {failure === 'error' && (
+                <ErrorState headingLevel="h3" title={t.errorTitle} onRetry={retry}>
                   {t.errorBody}
                 </ErrorState>
               )}
-              {!items && !loadError && <SkeletonRows count={4} />}
+              {!items && !failure && <SkeletonRows count={4} />}
             </ListBody>
           )}
           {items && shown.length === 0 && empty}

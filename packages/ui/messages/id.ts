@@ -813,6 +813,17 @@ export const messages = {
     save: 'Simpan',
     done: 'Mapel {name} ditambahkan.',
   },
+  /** UI-KEADAAN-01: a list that was refused (403) or got no answer (no signal), said apart from "something broke". */
+  loadFailure: {
+    noAccessBody: 'Minta admin sekolah membuka aksesnya, atau pindah ke halaman yang boleh Anda buka.',
+    toHome: 'Ke beranda',
+    toToday: 'Buka sesi hari ini',
+    noAccessLeave: 'Peran Anda tidak membuka daftar izin siswa.',
+    noAccessToday: 'Peran Anda tidak membuka daftar sesi.',
+    noAccessRecap: 'Peran Anda tidak membuka rekap kehadiran.',
+    offlineKept: 'Daftar di layar belum bisa diperbarui. Angka yang tampil bisa saja sudah lama.',
+    offlineEmpty: 'Daftar belum bisa dimuat. Data Anda aman; coba lagi saat sinyal kembali.',
+  },
   data: {
     back: 'Beranda',
     loadFailed: 'Data belum bisa dimuat',
