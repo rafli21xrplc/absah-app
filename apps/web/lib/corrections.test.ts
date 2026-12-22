@@ -1,6 +1,6 @@
 import type { Correction } from '@absah/contracts';
 import { describe, expect, it } from 'vitest';
-import { ago, countStates, groupRequests, mayDecide, momentIn, searchText } from './corrections';
+import { ago, countStates, groupRequests, mayDecide, momentIn, oldestPending, pageByRows, searchText, shortDate, waitSpan } from './corrections';
 
 const ID = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 interface Patch extends Partial<Omit<Correction, 'student' | 'session' | 'requestedBy'>> {
@@ -68,6 +68,24 @@ describe('time', () => {
     expect(ago('2026-11-24T12:00:00Z', now)).toBe('2 hari lalu');
   });
 
+  it('gives the wait as a figure and its unit', () => {
+    const now = Date.parse('2026-11-26T12:00:00Z');
+    expect(waitSpan('2026-11-26T11:48:00Z', now)).toEqual({ value: 12, unit: 'menit' });
+    expect(waitSpan('2026-11-26T07:00:00Z', now)).toEqual({ value: 5, unit: 'jam' });
+    expect(waitSpan('2026-11-23T12:00:00Z', now)).toEqual({ value: 3, unit: 'hari' });
+    expect(waitSpan('2026-11-26T12:05:00Z', now)).toEqual({ value: 0, unit: 'menit' });
+  });
+
+  it('finds the oldest open request and ignores decided ones', () => {
+    const items = [
+      { status: 'approved' as const, createdAt: '2026-11-20T00:00:00Z' },
+      { status: 'pending' as const, createdAt: '2026-11-25T00:00:00Z' },
+      { status: 'pending' as const, createdAt: '2026-11-24T00:00:00Z' },
+    ];
+    expect(oldestPending(items)).toBe('2026-11-24T00:00:00Z');
+    expect(oldestPending([items[0]!])).toBeNull();
+  });
+
   it('writes the moment on the school clock', () => {
     expect(momentIn('2026-11-26T07:05:00Z', 'Asia/Jakarta')).toBe('Kam, 26 Nov, 14.05');
     expect(momentIn('2026-11-26T07:05:00Z', 'Asia/Jayapura')).toBe('Kam, 26 Nov, 16.05');
@@ -75,5 +93,33 @@ describe('time', () => {
 
   it('searches student, rombel, subject and requester', () => {
     expect(searchText(make(1, { student: 'Budi' }))).toBe('budi x akl 1 x akl 1 basis data bu guru');
+  });
+});
+
+describe('pageByRows', () => {
+  /** One request per entry, with that many students. */
+  const requests = (sizes: number[]) => groupRequests(sizes.flatMap((size, r) => Array.from({ length: size }, (_, k) => make(r * 100 + k + 1, { session: r + 1, at: `2026-11-26T07:${String(r).padStart(2, '0')}:00.000+00:00` }))));
+  const rows = (page: { requests: { items: unknown[] }[] }) => page.requests.reduce((n, r) => n + r.items.length, 0);
+
+  it('counts koreksi, not requests, and every koreksi lands on a page', () => {
+    const pages = pageByRows(requests([...Array.from({ length: 34 }, () => 1), 2, 28]), 25);
+    expect(pages.map(rows)).toEqual([25, 9 + 2, 28]);
+    expect(pages.reduce((n, p) => n + rows(p), 0)).toBe(64);
+    expect(pages.map((p) => [p.from, p.to])).toEqual([[1, 25], [26, 36], [37, 64]]);
+  });
+
+  it('keeps a request whole even when it is bigger than a page', () => {
+    const pages = pageByRows(requests([3, 30, 2]), 25);
+    expect(pages.map(rows)).toEqual([3, 30, 2]);
+  });
+
+  it('has no page when nothing is listed', () => {
+    expect(pageByRows([], 25)).toEqual([]);
+  });
+});
+
+describe('shortDate', () => {
+  it('writes the school date with weekday, month and year', () => {
+    expect(shortDate('2026-11-28')).toBe('Sab, 28 Nov 2026');
   });
 });
