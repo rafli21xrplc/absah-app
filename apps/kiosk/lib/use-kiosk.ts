@@ -9,7 +9,7 @@ import { checkForCheckout, requestUnlisted, syncCheckouts, syncPhotos, type Chec
 import { checkLocally, dayIsCurrent, isCardToken, type LocalVerdict } from './verify';
 import { loadHosts, registerVisit, type Attempt, type VisitorForm } from './visitors';
 
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.5.1';
 const SYNC_EVERY_MS = 15_000;
 const HEARTBEAT_EVERY_MS = 60_000;
 const DAY_REFRESH_MS = 30 * 60_000;

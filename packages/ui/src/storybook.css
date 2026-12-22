@@ -8,13 +8,13 @@
 @source '.';
 
 @font-face {
-  font-family: 'Plus Jakarta Sans';
-  src: url('../fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
-  font-weight: 200 800;
+  font-family: 'Figtree';
+  src: url('../fonts/figtree-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
   font-display: swap;
 }
 
 /* In the apps next/font sets this variable; here the family name is enough. */
 :root {
-  --font-plus-jakarta: 'Plus Jakarta Sans';
+  --font-figtree: 'Figtree';
 }

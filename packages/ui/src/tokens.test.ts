@@ -50,6 +50,9 @@ const PAIRS: Pair[] = [
   { what: 'v3: bilah progres (papan) di atas track', fg: 'papan', bg: 'track', min: 3 },
   { what: 'v3: teks di atas kartu hero', fg: 'on-papan-hero', bg: 'papan-hero', min: 4.5 },
   { what: 'v3: teks sekunder di atas kartu hero', fg: 'papan-hero-muted', bg: 'papan-hero', min: 4.5 },
+  { what: 'v8: teks di atas ujung terang hero', fg: 'on-papan-hero', bg: 'papan-hero-terang', min: 4.5 },
+  { what: 'v8: teks sekunder di atas ujung terang hero', fg: 'papan-hero-muted', bg: 'papan-hero-terang', min: 4.5 },
+  { what: 'v8: tab dan item terpilih: papan di atas papan lembut', fg: 'papan', bg: 'papan-soft', min: 4.5 },
   { what: 'v3: pil delta baik', fg: 'delta-baik', bg: 'delta-baik-soft', min: 4.5 },
   { what: 'v3: pil delta buruk', fg: 'delta-buruk', bg: 'delta-buruk-soft', min: 4.5 },
   { what: 'v3: pil delta netral', fg: 'delta-netral', bg: 'delta-netral-soft', min: 4.5 },
@@ -143,11 +146,11 @@ describe('statusTokens', () => {
   });
 
   it('uses the colours of tokens.json', () => {
-    expect(statusHex('H', 'light')).toEqual({ fg: '#0A7655', bg: '#DFF3EA' });
-    expect(statusHex('T', 'light')).toEqual({ fg: '#A65800', bg: '#FFF1DB' });
-    expect(statusHex('I', 'light')).toEqual({ fg: '#1F5FD6', bg: '#E7EFFE' });
-    expect(statusHex('S', 'light')).toEqual({ fg: '#7444D6', bg: '#F0EAFD' });
-    expect(statusHex('A', 'light')).toEqual({ fg: '#C42B2B', bg: '#FDE8E8' });
+    expect(statusHex('H', 'light')).toEqual({ fg: '#1A5C40', bg: '#E2F3E9' });
+    expect(statusHex('T', 'light')).toEqual({ fg: '#7A5200', bg: '#FCF0CF' });
+    expect(statusHex('I', 'light')).toEqual({ fg: '#28568C', bg: '#E4EFFB' });
+    expect(statusHex('S', 'light')).toEqual({ fg: '#5F4196', bg: '#EFE8FA' });
+    expect(statusHex('A', 'light')).toEqual({ fg: '#AD3734', bg: '#FBE7E5' });
   });
 });
 

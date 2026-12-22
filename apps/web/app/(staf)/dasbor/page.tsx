@@ -492,7 +492,7 @@ function TopClasses({ title, tone, items }: { title: string; tone: 'telat' | 'al
       <h3 className="m-0 text-small font-semibold text-tinta">{title}</h3>
       <ul aria-label={title} className="m-0 grid list-none grid-cols-3 gap-2 p-0">
         {items.map((c) => (
-          <li key={c.id} className="flex flex-col items-start gap-1 rounded-ubin bg-ubin p-3">
+          <li key={c.id} className="flex flex-col items-start gap-1 rounded-ubin bg-ubin px-2 py-3">
             <Chip tone={tone} square>
               {c.name}
             </Chip>

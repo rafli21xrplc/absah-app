@@ -81,7 +81,8 @@
   transition: background 120ms;
 }
 .stage[style] {
-  color: #fff;
+  /* White on the light theme, dark on the light status colours of the dark theme. */
+  color: var(--absah-surface);
 }
 .answer p {
   margin: 0;
