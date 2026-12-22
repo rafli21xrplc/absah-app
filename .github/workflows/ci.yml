@@ -60,6 +60,11 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # The whole suite takes about 23 minutes on one runner, too close to the limit. Every shard has its own database.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgres:18-alpine
@@ -114,10 +119,10 @@ jobs:
           pnpm --filter @absah/web exec playwright install --with-deps chromium
       - name: Playwright
         working-directory: absah-app
-        run: pnpm --filter @absah/web e2e
+        run: pnpm --filter @absah/web e2e --shard=${{ matrix.shard }}/3
       - uses: actions/upload-artifact@v5
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: absah-app/apps/web/playwright-report
           retention-days: 7
