@@ -181,7 +181,7 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 
 ## Billing page (apps/web/app/(staf)/tagihan, BIL)
 - Menu "Tagihan Absah" for BILLING_READERS (admin, kepsek; lib/billing.ts). /tagihan lists GET
-  /billing/invoices; /tagihan/[id] shows the formula (Rp10.000 x hari-siswa / hari), lines per student
+  /billing/invoices; /tagihan/[id] shows the formula (Rp5.000 x hari-siswa / hari), lines per student
   (exact share, only the total is rounded) and, for the admin, "Bayar lewat Virtual Account / QRIS"
   (POST /billing/invoices/{id}/payments, one Idempotency-Key per click). The page polls the payments
   every 2 s while the worker opens the charge, every 10 s while waiting for the money.

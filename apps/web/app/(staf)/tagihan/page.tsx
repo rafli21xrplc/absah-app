@@ -9,7 +9,7 @@ import { api, ApiError } from '@/lib/api';
 import { dateLabel, INVOICE_STATUS_LABELS, monthLabel, rupiah } from '@/lib/billing';
 import { useWorkspace } from '@/lib/workspace';
 
-/** Absah's monthly invoices to the school (BIL): Rp10.000 per active student, pro rata per day. */
+/** Absah's monthly invoices to the school (BIL): Rp5.000 per active student, pro rata per day. */
 export default function TagihanPage() {
   const { schoolId } = useWorkspace();
   const [list, setList] = useState<InvoiceList | null>(null);
@@ -95,7 +95,7 @@ export default function TagihanPage() {
         <Card tone="muted" className="flex flex-col gap-2">
           <h2 className="m-0 text-body-strong">Cara tagihan dihitung</h2>
           <ul className="m-0 flex flex-col gap-1 pl-5 text-small text-tinta-muted">
-            <li>Rp10.000 per siswa aktif per bulan.</li>
+            <li>Rp5.000 per siswa aktif per bulan.</li>
             <li>Dihitung per hari: siswa yang masuk atau keluar di tengah bulan dibayar sebagian.</li>
             <li>Libur panjang akhir tahun yang ditandai tim Absah tidak ditagih.</li>
             <li>Dibulatkan sekali di total, bukan per siswa.</li>
