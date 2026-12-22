@@ -13,7 +13,7 @@ export interface PortalChild {
 }
 
 /** Days of history the parent can pick (the API allows 1-180). */
-export const HISTORY_RANGES = [30, 90, 180] as const;
+export const HISTORY_RANGES = [7, 30, 90, 180] as const;
 export type HistoryRange = (typeof HISTORY_RANGES)[number];
 
 export const childKey = (schoolId: string, studentId: string) => `${schoolId}:${studentId}`;
@@ -45,4 +45,12 @@ export function childLabel(child: PortalChild, schoolCount: number): string {
 /** Children sorted by school name, then name, so the picker does not jump when a school answers late. */
 export function sortChildren(children: readonly PortalChild[]): PortalChild[] {
   return [...children].sort((a, b) => a.schoolName.localeCompare(b.schoolName, 'id') || a.name.localeCompare(b.name, 'id'));
+}
+
+/**
+ * The list after asking every school. A school that did not answer this time keeps the children it gave before,
+ * so a retry that half fails never takes a child off the screen.
+ */
+export function mergeChildren(previous: readonly PortalChild[], answers: readonly { schoolId: string; children: PortalChild[] | null }[]): PortalChild[] {
+  return sortChildren(answers.flatMap((a) => a.children ?? previous.filter((c) => c.schoolId === a.schoolId)));
 }
