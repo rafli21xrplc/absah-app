@@ -67,7 +67,8 @@ test('Koreksi: wakasek menyetujui satu sesi sekaligus, menolak dengan catatan, d
   await expect(page.getByText('3 koreksi menunggu keputusan Anda')).toBeVisible();
 
   // Their own request: no buttons, and it is not counted as waiting for them.
-  const own = page.getByRole('listitem', { name: 'Koreksi DINDA' });
+  // A row of the table from 1280 px, a list item below it: only one of the two is in the accessibility tree.
+  const own = page.getByRole('row', { name: 'Koreksi DINDA' }).or(page.getByRole('listitem', { name: 'Koreksi DINDA' }));
   await expect(own).toContainText('Diputuskan wakasek atau kepala sekolah lain');
   await expect(page.getByRole('button', { name: 'Setujui koreksi DINDA' })).toHaveCount(0);
 
@@ -89,5 +90,5 @@ test('Koreksi: wakasek menyetujui satu sesi sekaligus, menolak dengan catatan, d
   await expect(page.getByText('Tidak ada yang menunggu keputusan')).toHaveCount(0);
   await page.getByRole('button', { name: /^Ditolak/ }).click();
   await expect(page).toHaveURL(/tampil=rejected/);
-  await expect(page.getByText('Catatan: “Surat dokter belum diterima.”')).toBeVisible();
+  await expect(page.getByRole('row', { name: 'Koreksi CITRA' }).or(page.getByRole('listitem', { name: 'Koreksi CITRA' }))).toContainText('Catatan: “Surat dokter belum diterima.”');
 });

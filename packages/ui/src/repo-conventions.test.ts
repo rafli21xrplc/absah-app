@@ -79,6 +79,7 @@ const MOVED = [
   'apps/web/app/(staf)/siswa/page.tsx',
   'apps/web/app/(staf)/rombel/page.tsx',
   'apps/web/app/(staf)/mapel',
+  'apps/web/app/(staf)/koreksi',
   'apps/web/app/(staf)/jadwal/page.tsx',
   'apps/web/app/(staf)/jadwal/grid.tsx',
   'apps/web/app/(staf)/jadwal/homeroom.tsx',
