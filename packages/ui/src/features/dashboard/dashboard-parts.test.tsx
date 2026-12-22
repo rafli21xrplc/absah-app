@@ -30,6 +30,11 @@ describe('dashboard parts', () => {
     expect(onPage).toHaveBeenCalledWith(3);
   });
 
+  it('pagination can say what it counts and show a page that is not `size` long', () => {
+    render(<Pagination page={1} pageCount={3} total={64} size={25} unit="koreksi" span={{ from: 1, to: 22 }} onPage={() => undefined} />);
+    expect(screen.getByText('Menampilkan 1–22 dari 64 koreksi')).toBeTruthy();
+  });
+
   it('stat card, bars, badge and table card pass axe', async () => {
     const { container } = render(
       <main>

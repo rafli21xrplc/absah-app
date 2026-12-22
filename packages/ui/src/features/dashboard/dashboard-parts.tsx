@@ -334,16 +334,37 @@ export function usePaged<T>(items: readonly T[], size = 10) {
 }
 
 /** "1–10 dari 24" and the page buttons, as in the reference's table footer. */
-export function Pagination({ page, pageCount, total, size, onPage, className }: { page: number; pageCount: number; total: number; size: number; onPage: (p: number) => void; className?: string }) {
+export function Pagination({
+  page,
+  pageCount,
+  total,
+  size,
+  onPage,
+  unit,
+  span,
+  className,
+}: {
+  page: number;
+  pageCount: number;
+  total: number;
+  size: number;
+  onPage: (p: number) => void;
+  /** What is counted ("koreksi", "siswa"): written after the total so the footer says the same thing as the toolbar. */
+  unit?: string;
+  /** The first and last item on this page when pages are not all `size` long (a group kept whole). */
+  span?: { from: number; to: number };
+  className?: string;
+}) {
   const t = messages.dashboardParts;
   if (total === 0) return null;
-  const from = (page - 1) * size + 1;
-  const to = Math.min(total, page * size);
+  const from = span?.from ?? (page - 1) * size + 1;
+  const to = span?.to ?? Math.min(total, page * size);
+  const range = t.range.replace('{from}', String(from)).replace('{to}', String(to)).replace('{total}', String(total)) + (unit ? ` ${unit}` : '');
   const pages = pageList(page, pageCount);
   const btn = 'inline-flex size-9 cursor-pointer items-center justify-center rounded-kontrol border text-isi-strong tabular-nums disabled:cursor-not-allowed disabled:opacity-40';
   return (
     <nav aria-label={t.pages} className={cx('flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3', className)}>
-      <p className="m-0 text-small text-tinta-muted">{t.range.replace('{from}', String(from)).replace('{to}', String(to)).replace('{total}', String(total))}</p>
+      <p className="m-0 text-small text-tinta-muted">{range}</p>
       {pageCount > 1 && (
         <ul className="m-0 flex list-none items-center gap-1 p-0">
           <li>
