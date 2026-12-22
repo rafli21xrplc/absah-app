@@ -82,12 +82,13 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
   await expect(status).toHaveText('Tersambung');
 
   await page.goto('/gerbang');
-  const summary = page.getByRole('group', { name: 'Ringkasan' });
+  const summary = page.getByRole('list', { name: 'Ringkasan' });
   await expect(summary.getByRole('region', { name: 'Sudah datang' })).toContainText(/Sudah datang\s*3\s*dari/);
   await expect(summary.getByRole('region', { name: 'Belum datang' })).toContainText(new RegExp(`Belum datang\\s*${cards.length - 3}\\s*siswa`));
 
   // A student without a phone: piket records the arrival with a reason.
-  const someone = page.getByRole('listitem', { name: /^Belum datang / }).first();
+  // A table row from 1280 px, a list item below it: only one of the two is in the accessibility tree.
+  const someone = page.getByRole('row', { name: /^Belum datang / }).or(page.getByRole('listitem', { name: /^Belum datang / })).first();
   await someone.getByRole('button', { name: 'Catat datang' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Alasan tanpa kartu').fill('HP orang tua tertinggal');
