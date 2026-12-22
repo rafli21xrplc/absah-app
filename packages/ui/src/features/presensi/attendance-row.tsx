@@ -17,12 +17,13 @@ export interface AttendanceRowProps {
 }
 
 // The status never covers the name (BUG-SESI-01).
-// Phone: the status goes under the name only in a row whose longest word does not fit beside it. That follows the real text size.
-// Laptop: a card narrower than 26rem (the list item is the container) puts every status under the name.
-const BOX = 'flex min-h-16 w-full box-border items-center gap-3 rounded-md border border-garis bg-kapur-raised px-3 py-2 text-left text-body text-tinta max-lg:flex-wrap max-lg:justify-end lg:@max-[26rem]:flex-wrap lg:@max-[26rem]:justify-end';
-// The name column: at least its longest word on a phone (that decides the line break). break-words stays on every width: the status
-// moves down instead of squeezing the name, so only a word wider than a whole line breaks (without it that row spills out of its card).
-const NAME = 'flex min-w-0 flex-1 flex-col break-words max-lg:basis-[min-content] max-lg:max-w-[calc(100%-3.25rem)] lg:@max-[26rem]:basis-[calc(100%-4rem)]';
+// Every width: the status goes under the name only in a row whose longest word does not fit beside it. That follows the real
+// text size and font, so there is no width to tune. Laptop: a card narrower than 26rem (the list item is the container) also
+// puts every status under the name.
+const BOX = 'flex min-h-16 w-full box-border flex-wrap items-center justify-end gap-3 rounded-md border border-garis bg-kapur-raised px-3 py-2 text-left text-body text-tinta';
+// The name column: at least its longest word (that decides the line break). break-words stays: the status moves down instead of
+// squeezing the name, so only a word wider than a whole line breaks (without it that row spills out of its card).
+const NAME = 'flex min-w-0 flex-1 basis-[min-content] flex-col break-words max-w-[calc(100%-3.25rem)] lg:@max-[26rem]:basis-[calc(100%-4rem)]';
 
 /**
  * One student. A row is one <button> named "{nama}: {kata}. Ketuk untuk mengubah.", so a screen reader gets the name and the
