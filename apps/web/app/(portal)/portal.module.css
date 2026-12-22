@@ -8,7 +8,7 @@
 }
 .eyebrow {
   margin: 0;
-  color: var(--color-text-muted, #555);
+  color: var(--tinta-muted);
   font-size: 1rem;
 }
 .title {
@@ -17,11 +17,11 @@
   line-height: 1.2;
 }
 .card {
-  border: 1px solid var(--color-border, #d0d0d0);
+  border: 1px solid var(--garis);
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 16px;
-  background: var(--color-surface, #fff);
+  background: var(--kapur-raised);
 }
 .card h2 {
   margin: 0 0 8px;
@@ -32,24 +32,25 @@
   padding: 2px 12px;
   border-radius: 999px;
   font-weight: 700;
-  background: var(--color-surface-muted, #eee);
+  background: var(--ubin);
+  color: var(--tinta);
 }
 .statusH {
-  background: #dff3e4;
-  color: #14532d;
+  background: var(--hadir-soft);
+  color: var(--hadir);
 }
 .statusA {
-  background: #fde2e1;
-  color: #7f1d1d;
+  background: var(--alpa-soft);
+  color: var(--alpa);
 }
 .statusS,
 .statusI,
 .statusT {
-  background: #fef3c7;
-  color: #78350f;
+  background: var(--telat-soft);
+  color: var(--telat);
 }
 .muted {
-  color: var(--color-text-muted, #555);
+  color: var(--tinta-muted);
   font-size: 1rem;
 }
 .list {
@@ -62,7 +63,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--color-border, #e5e5e5);
+  border-bottom: 1px solid var(--garis);
 }
 .list li:last-child {
   border-bottom: 0;
@@ -72,6 +73,7 @@
   width: min(100%, 320px);
   aspect-ratio: 1;
   margin: 8px auto;
+  /* A QR code needs a light ground in either theme, so this one stays white. */
   background: #fff;
   image-rendering: pixelated;
 }
@@ -103,17 +105,17 @@
 .pickerItem {
   min-height: 44px;
   padding: 8px 16px;
-  border: 2px solid var(--color-border, #d0d0d0);
+  border: 2px solid var(--garis-kuat);
   border-radius: 999px;
-  background: var(--color-surface, #fff);
+  background: var(--kapur-raised);
   color: inherit;
   font: inherit;
   font-size: 1rem;
   cursor: pointer;
 }
 .pickerItem[aria-pressed='true'] {
-  border-color: #0f766e;
-  background: #e6f4f1;
+  border-color: var(--papan);
+  background: var(--papan-soft);
   font-weight: 700;
 }
 .range {

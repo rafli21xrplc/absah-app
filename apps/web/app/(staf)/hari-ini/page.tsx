@@ -8,13 +8,15 @@ import { metaOf, timeOf, titleOf } from './session-text';
 import { AllSessionsList, AllSessionsTable, FILTERS, type AllSessionsView, type Filter, type RowState } from './all-sessions';
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { api, ApiError } from '@/lib/api';
+import { api } from '@/lib/api';
+import { loadFailureOf, type LoadFailure } from '@/lib/load-failure';
 import { ALL_SESSIONS_VIEWERS } from '@/lib/attendance';
 import { isTransient, offlineStore, QUEUE_CHANGED_EVENT, savedLabel, sessionCacheKey, todayCacheKey } from '@/lib/offline-queue';
 import { clockOffset, greetingName, greetingPart, groupToday, minutesOfDay } from '@/lib/session-clock';
 import { SESSIONS_SYNCED_EVENT } from '@/lib/sync-sessions';
 import { useUrlState } from '@/lib/url-state';
 import { useWorkspace } from '@/lib/workspace';
+import { NoAccessState, OfflineNotice } from '../load-failure';
 
 const t = messages.today;
 
@@ -57,7 +59,8 @@ function HariIniView() {
       ...(patch.page !== undefined ? { hal: patch.page > 1 ? String(patch.page) : null } : {}),
     });
   const [data, setData] = useState<TodayResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** Why the list could not be read and no copy was on the phone: refused, no signal, or broken (UI-KEADAAN-01). */
+  const [error, setError] = useState<LoadFailure | null>(null);
   const [attempt, setAttempt] = useState(0);
   /** Set while the list comes from the phone's copy (no signal). */
   const [copyFrom, setCopyFrom] = useState<string | null>(null);
@@ -114,7 +117,7 @@ function HariIniView() {
           if (copy && parsed.success) {
             setData(parsed.data);
             setCopyFrom(savedLabel(copy.savedAt, timezone));
-          } else setError(err instanceof ApiError ? err.message : t.errorBody);
+          } else setError(loadFailureOf(err));
         });
     void load();
     window.addEventListener(SESSIONS_SYNCED_EVENT, load);
@@ -206,16 +209,34 @@ function HariIniView() {
     </div>
   ) : null;
 
+  const retry = () => {
+    setError(null);
+    setAttempt((n) => n + 1);
+  };
+  // The phone's copy has its own banner (with the time); without a copy the plain "Tanpa sinyal" goes above the page head.
   const offlineBanner = copyFrom ? <Banner kind="offline">{t.offline.replace('{time}', copyFrom)}</Banner> : null;
-  const failure = error ? (
-    <ErrorState title={t.errorTitle} onRetry={() => { setError(null); setAttempt((n) => n + 1); }}>
+  const signal = copyFrom ? null : <OfflineNotice failed={error === 'offline'} hasData={data !== null} onRetry={retry} />;
+  const failure = error === 'error' ? (
+    <ErrorState title={t.errorTitle} onRetry={retry}>
       {t.errorBody}
     </ErrorState>
   ) : null;
 
+  if (error === 'noAccess') {
+    return (
+      <ListMain>
+        <ListHeader title={t.pageTitle} />
+        <ListBody>
+          <NoAccessState title={messages.loadFailure.noAccessToday} />
+        </ListBody>
+      </ListMain>
+    );
+  }
+
   if (table) {
     return (
       <ListMain>
+        {signal}
         {offlineBanner && <ListBody>{offlineBanner}</ListBody>}
         <ListHeader title={t.pageTitle} meta={data ? <time>{longDate(data.schoolDate)}</time> : null} actions={scopeControl} />
         {failure && <ListBody>{failure}</ListBody>}
@@ -254,6 +275,7 @@ function HariIniView() {
 
   return (
     <PageMain width="xl">
+      {signal}
       {/* The teacher's screen on a phone is unchanged. From 1024 px only the head takes the one-line form of the other pages. */}
       <div className="flex flex-wrap items-end justify-between gap-3 lg:-mx-8 lg:-mt-6 lg:box-border lg:min-h-14 lg:items-center lg:border-b lg:border-hairline lg:px-8 lg:py-1">
         <GreetingHeader bar date={data ? longDate(data.schoolDate) : ''} greeting={`${GREETING[greetingPart(nowMinutes)]}, ${greetingName(me.user.name)}`} />

@@ -101,3 +101,42 @@ describe('pages already moved keep their text in messages/id.ts', () => {
     expect(literals).toEqual([]);
   });
 });
+
+// Data driven (PLAN-modern M0-5, D1): every number on a production screen comes from the API. Sample data lives in `*.fixtures.*`
+// files for stories and tests only, so no production file may import one. A story or a test may.
+const IMPORTS_FIXTURES = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)['"][^'"]*[./]fixtures(?:\.[cm]?[tj]sx?)?['"]/;
+const SOURCE_DIRS = ['apps/web/app', 'apps/web/lib', 'apps/web/components', 'apps/kiosk/app', 'apps/kiosk/components', 'apps/kiosk/lib', 'packages/ui/src'];
+const isProduction = (file: string) => !/\.(test|spec|stories)\.[cm]?[tj]sx?$/.test(file) && !/\.fixtures\.[cm]?[tj]sx?$/.test(file) && !/(^|\/)e2e\//.test(file);
+
+function walkSource(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    if (SKIP.has(name)) return [];
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return walkSource(path);
+    return /\.[cm]?[tj]sx?$/.test(name) && !name.endsWith('.d.ts') ? [path] : [];
+  });
+}
+
+describe('production code does not import sample data', () => {
+  const sources = SOURCE_DIRS.flatMap((d) => (statSync(join(root, d), { throwIfNoEntry: false })?.isDirectory() ? walkSource(join(root, d)) : []))
+    .map((path) => ({ file: relative(root, path), code: readFileSync(path, 'utf8') }));
+
+  it('finds the sources and at least one fixtures file used only by stories and tests', () => {
+    expect(sources.length).toBeGreaterThan(200);
+    const fixtureUsers = sources.filter((s) => IMPORTS_FIXTURES.test(s.code)).map((s) => s.file);
+    expect(fixtureUsers.length).toBeGreaterThan(0);
+    expect(fixtureUsers.every((f) => !isProduction(f))).toBe(true);
+  });
+
+  it('no production file imports a *.fixtures module', () => {
+    const bad = sources.filter((s) => isProduction(s.file) && IMPORTS_FIXTURES.test(s.code)).map((s) => s.file);
+    expect(bad).toEqual([]);
+  });
+
+  it('the pattern catches the usual spellings', () => {
+    for (const line of ["import { x } from './v3.fixtures';", "import x from '../papan/v3.fixtures.ts'", "const m = await import('./data/fixtures')", "import { y } from '@/lib/fixtures';"]) {
+      expect(IMPORTS_FIXTURES.test(line), line).toBe(true);
+    }
+    for (const line of ["import { fixturesNote } from './notes';", "import { z } from './fixtures-list';"]) expect(IMPORTS_FIXTURES.test(line), line).toBe(false);
+  });
+});

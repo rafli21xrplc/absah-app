@@ -2,10 +2,11 @@ import path from 'node:path';
 
 // End-to-end runs the real absah-api (checked out next to this repo, or E2E_API_DIR) against a
 // disposable Postgres database. Never point E2E_DATABASE_URL at a shared or production database.
-export const WEB_PORT = 3710;
-export const API_PORT = 4710;
+// The ports can be moved (E2E_WEB_PORT, E2E_API_PORT, E2E_KIOSK_PORT) when 3710/4710 are held by another run.
+export const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 3710);
+export const API_PORT = Number(process.env.E2E_API_PORT ?? 4710);
 export const WEB_URL = `http://localhost:${WEB_PORT}`;
-export const KIOSK_PORT = 3711;
+export const KIOSK_PORT = Number(process.env.E2E_KIOSK_PORT ?? 3711);
 export const KIOSK_URL = `http://localhost:${KIOSK_PORT}`;
 export const KIOSK_DIR = path.resolve(import.meta.dirname, '../../kiosk');
 export const API_DIR = path.resolve(process.env.E2E_API_DIR ?? path.join(import.meta.dirname, '../../../../absah-api'));
