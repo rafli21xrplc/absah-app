@@ -56,7 +56,10 @@ test('Guru: absen, izin disetujui, sesi tanpa pengganti tetap tampil, pengganti 
 
   // She is sick today and asks for izin; nothing is covered until the admin (wakasek's role here) approves it.
   await wali.goto('/izin-guru');
-  await wali.getByRole('button', { name: 'Ajukan izin' }).click();
+  // "Ajukan izin" is in the page head and, once the list has loaded, in the empty state too: wait for the empty state so the
+  // number of buttons no longer changes under the click, then take the first (QA-FLAKY-01).
+  await expect(wali.getByText('Belum ada izin.')).toBeVisible();
+  await wali.getByRole('button', { name: 'Ajukan izin' }).first().click();
   await wali.getByLabel('Alasan').fill('Demam tinggi, kata dokter istirahat');
   await wali.getByRole('button', { name: 'Kirim izin' }).click();
   await expect(wali.getByText('Izin terkirim. Wakasek akan memutuskan.')).toBeVisible();

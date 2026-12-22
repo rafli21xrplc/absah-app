@@ -302,12 +302,12 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
               {state.filter === 'unfilled' ? t.emptyUnfilled : t.emptyAbsent}
             </p>
           ) : (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0 lg:grid lg:grid-cols-2 min-[1800px]:grid-cols-3">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(min(100%,max(16rem,calc((100%-1rem)/2))),1fr))] min-[1800px]:grid-cols-3">
               {ids.map((id) => {
                 const s = byId.get(id);
                 if (!s) return null;
                 return (
-                  <li key={id} className="lg:flex lg:[&>*]:flex-1">
+                  <li key={id} className="lg:@container lg:flex lg:[&>*]:flex-1">
                     <AttendanceRow
                       name={s.name}
                       detail={s.detail}
