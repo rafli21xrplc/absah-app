@@ -3,7 +3,8 @@
 import { PortalAttendance } from '@absah/contracts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
-import { childKey, parentSchools, pickSelected, sortChildren, type PortalChild } from '@/lib/portal-children';
+import { isTransient } from '@/lib/offline-queue';
+import { childKey, mergeChildren, parentSchools, pickSelected, type PortalChild } from '@/lib/portal-children';
 import { useWorkspace } from '@/lib/workspace';
 import { ChildPicker } from './child-picker';
 
@@ -12,6 +13,10 @@ interface Children {
   children: readonly PortalChild[];
   /** A school that did not answer: its children are missing from the list. */
   partial: boolean;
+  /** Every school that did not answer failed for want of signal. */
+  offline: boolean;
+  /** Asks every school again. */
+  reload: () => void;
   selected: PortalChild | null;
   select: (child: PortalChild) => void;
 }
@@ -36,7 +41,8 @@ function remembered(): string | null {
 export function ChildrenProvider({ children }: { children: ReactNode }) {
   const { me, schoolId, selectSchool } = useWorkspace();
   const schools = useMemo(() => parentSchools(me), [me]);
-  const [state, setState] = useState<{ status: 'loading' | 'ready'; list: PortalChild[]; partial: boolean }>({ status: schools.length === 0 ? 'ready' : 'loading', list: [], partial: false });
+  const [state, setState] = useState<{ status: 'loading' | 'ready'; list: PortalChild[]; partial: boolean; offline: boolean }>({ status: schools.length === 0 ? 'ready' : 'loading', list: [], partial: false, offline: false });
+  const [attempt, setAttempt] = useState(0);
   // Safe to read at once: this provider renders only after the workspace loaded on the client.
   const [choice, setChoice] = useState<string | null>(remembered);
 
@@ -50,14 +56,25 @@ export function ChildrenProvider({ children }: { children: ReactNode }) {
       }),
     ).then((results) => {
       if (controller.signal.aborted) return;
-      setState({
+      const failed = results.filter((r) => r.status === 'rejected');
+      setState((previous) => ({
         status: 'ready',
-        list: sortChildren(results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))),
-        partial: results.some((r) => r.status === 'rejected'),
-      });
+        list: mergeChildren(
+          previous.list,
+          results.map((r, i) => ({ schoolId: schools[i]?.id ?? '', children: r.status === 'fulfilled' ? r.value : null })),
+        ),
+        partial: failed.length > 0,
+        offline: failed.length > 0 && failed.every((r) => isTransient(r.reason)),
+      }));
     });
     return () => controller.abort();
-  }, [schools]);
+  }, [schools, attempt]);
+
+  const reload = useCallback(() => {
+    // With nothing on screen the retry shows "memuat"; a list already there stays where it is.
+    setState((s) => (s.list.length > 0 ? s : { ...s, status: 'loading', partial: false }));
+    setAttempt((n) => n + 1);
+  }, []);
 
   const selected = pickSelected(state.list, choice, schoolId);
 
@@ -79,10 +96,10 @@ export function ChildrenProvider({ children }: { children: ReactNode }) {
     [schoolId, selectSchool],
   );
 
-  const value: Children = { status: state.status, children: state.list, partial: state.partial, selected, select };
+  const value: Children = { status: state.status, children: state.list, partial: state.partial, offline: state.offline, reload, selected, select };
   return (
     <ChildrenContext value={value}>
-      <ChildPicker items={state.list} selected={selected} onSelect={select} partial={state.partial} />
+      <ChildPicker items={state.list} selected={selected} onSelect={select} partial={state.partial} onRetry={reload} />
       {children}
     </ChildrenContext>
   );

@@ -1,6 +1,6 @@
 import type { MeContextResponse } from '@absah/contracts';
 import { describe, expect, it } from 'vitest';
-import { childKey, childLabel, parentSchools, pickSelected, sortChildren, type PortalChild } from './portal-children';
+import { childKey, childLabel, HISTORY_RANGES, mergeChildren, parentSchools, pickSelected, sortChildren, type PortalChild } from './portal-children';
 
 const child = (schoolId: string, schoolName: string, studentId: string, name: string): PortalChild => ({
   key: childKey(schoolId, studentId),
@@ -51,5 +51,21 @@ describe('labels and order', () => {
   it('sorts by school, then name', () => {
     const anisa = child('s1', 'SD Kembar A', 'c', 'ANISA');
     expect(sortChildren([bella, anisa, andi]).map((c) => c.name)).toEqual(['ANDI', 'ANISA', 'BELLA']);
+  });
+});
+
+describe('history ranges', () => {
+  it('starts at 7 days, the default', () => {
+    expect(HISTORY_RANGES).toEqual([7, 30, 90, 180]);
+  });
+});
+
+describe('mergeChildren', () => {
+  it('keeps the earlier children of a school that did not answer', () => {
+    expect(mergeChildren([andi, bella], [{ schoolId: 's1', children: null }, { schoolId: 's2', children: [bella] }])).toEqual([andi, bella]);
+  });
+
+  it('drops a child the school no longer lists', () => {
+    expect(mergeChildren([andi, bella], [{ schoolId: 's1', children: [] }, { schoolId: 's2', children: null }])).toEqual([bella]);
   });
 });
