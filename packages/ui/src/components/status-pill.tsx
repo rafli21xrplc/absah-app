@@ -27,11 +27,13 @@ export interface StatusPillProps {
    * otherwise be visible text that the name lacks (WCAG 2.5.3, UIX-01 B4).
    */
   drawLetter?: boolean;
+  /** Draw the word with CSS too: for a pill that only reserves room (invisible) and must not add text to the page. */
+  drawWord?: boolean;
   className?: string;
 }
 
 /** Status is letter + word + colour, in a fixed order (Hadir, Telat, Izin, Sakit, Alpa). Never colour alone. */
-export function StatusPill({ code, onPress, ariaLabel, chevron = false, drawLetter = false, className }: StatusPillProps) {
+export function StatusPill({ code, onPress, ariaLabel, chevron = false, drawLetter = false, drawWord = false, className }: StatusPillProps) {
   const { huruf, kata } = statusTokens(code);
   const look = STATUS_LOOK[code];
   const base = cx('inline-flex min-h-11 items-center gap-2 rounded-md border py-0 pl-2 pr-3 text-body-strong font-bold', look.pill, className);
@@ -44,7 +46,7 @@ export function StatusPill({ code, onPress, ariaLabel, chevron = false, drawLett
           {huruf}
         </span>
       )}
-      {kata}
+      {drawWord ? <Glyph text={kata} /> : kata}
       {onPress && <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />}
       {/* Down: it opens a list of choices below, as on the board. */}
       {!onPress && chevron && <ChevronDown aria-hidden strokeWidth={1.75} className="size-4" />}
