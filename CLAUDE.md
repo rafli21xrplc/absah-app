@@ -45,7 +45,7 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 
 ## UI v3 (V0–V6, docs/ui-v3-audit.md, design/reference/*-v3.png)
 - Staff pages on a laptop use `PageMain width="full"` (no maximum width from 1024 px), `PageHeader` (title, `DateSwitcher`, "Diperbarui", actions) or `DataHeader` on data pages, and cards from `@absah/ui`: `BoardSection` (title, subtitle, count badge), `StatGroupCard`, `HeroRingCard`, `SummaryCard`, `TrendBarChart`, `ListCardRow`. Card radius `rounded-kartu`, tile `rounded-ubin`, control `rounded-kontrol`; surface `bg-latar-app`, tiles `bg-ubin`, lines `border-hairline`.
-- Spacing (UIX-01 W1, W2): `PageMain` keeps 16 px between blocks below 1024 px and 24 px from 1024 px; `PageSection` (titled part) adds 8 px on top, so 24 / 32. The shared cards (Card, StatCard, SummaryCard, DataCard, BoardSection, StatGroupCard) take their shell from components/card-shell.ts (radius 20, padding 16 then 20 px, shadow-kartu); a page does not restate radius or padding on them. `PageColumns` = main + 288 px side column from 1280 px (`from="2xl"`: 1536 px, used by /izin and "Semua sesi"). Some older pages still set their own `gap-4` grids inside PageMain. Long helper text uses `PROSE_WIDTH` (70ch).
+- Spacing (UIX-01 W1, W2): `PageMain` keeps 16 px between blocks below 1024 px and 24 px from 1024 px; `PageSection` (titled part) adds 8 px on top, so 24 / 32. The shared cards (Card, StatCard, SummaryCard, DataCard, BoardSection, StatGroupCard) take their shell from components/card-shell.ts (radius 24, padding 16 then 20 px, shadow-kartu); a page does not restate radius or padding on them. `PageColumns` = main + 288 px side column from 1280 px (`from="2xl"`: 1536 px, used by /izin and "Semua sesi"). Some older pages still set their own `gap-4` grids inside PageMain. Long helper text uses `PROSE_WIDTH` (70ch).
 - Every number has a denominator or comparison ("130 dari 308 sesi", "+2,1 poin"). People get an `Avatar` (seed = a stable ID), rombel a square `Chip tone="papan"`, status a `Chip` with icon or `StatusChip` (never colour alone). Row actions are `soft`/`outline` buttons at size 36/40; the page keeps one primary.
 - Long lists: `Table sticky` (head and first column stay; flat list pages use `Table flat` instead, see UIX-02), `Pagination` ("Menampilkan a–b dari n"), and filter/search/page in the URL via `lib/url-state.ts` (`useUrlState`, page wrapped in `<Suspense>`).
 - A board block whose data the API does not send stays out of the page (no fixture, no dead button). Its component lives in `@absah/ui` with a story, and the need is listed as TODO(api) in docs/ui-v3-audit.md.
@@ -324,7 +324,7 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   requestUnlisted (POST /kiosk/pickup-photos + PUT, POST /kiosk/unlisted-pickups; one Attempt until it
   went through) -> waiting screen polling GET /kiosk/unlisted-pickups/{id} every 3 s: released = green
   (and marked out), denied/expired = red. The student stays until a parent (link) or wali kelas decides.
-- APP_VERSION 0.5.0.
+- APP_VERSION 0.5.1.
 
 ## UKS page (apps/web/app/(staf)/uks, KSW-08)
 - Menu "UKS" for UKS_STAFF (petugas_uks only, lib/uks.ts) when student.uks; even admins get 403 from
@@ -763,6 +763,7 @@ DUDI = industry partner; 7 KAIH = seven habits journal; MBG = free school meal p
 ## UI Absah: aturan tetap
 
 Sumber kebenaran visual: `design/boards/*.dc.html` dan `design/ds/absah/tokens.json`. Rencana: docs/ui/SLICING_PLAN.md.
+Sejak v4 "lembut", `docs/ui-revamp/v4/DESIGN.md` menang untuk tampilan (dikerjakan per fase; papan masih menggambar palet dan huruf lama).
 Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhenti dan tanya.
 
 ### Token dan gaya
@@ -776,8 +777,9 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
 - Turbopack bisa menyimpan hasil PostCSS yang basi bila CSS di `packages/ui` diubah. Bila build gagal dengan galat CSS yang
   tidak cocok dengan isi berkas, hapus `apps/*/.next` lalu build ulang.
 - Jangan menulis warna hex, ukuran huruf, atau radius di komponen. Pakai token dari `packages/ui`.
-- Huruf: Plus Jakarta Sans lewat `next/font`. Isi teks HP minimal 15 px, web staf 14 px.
-- Jarak kelipatan 4. Radius 6, 10, 16, atau v3: `rounded-kontrol` 12 (tombol, isian, filter), `rounded-ubin` 14 (ubin statistik, kepala tabel), `rounded-kartu` 20 (kartu, panel).
+- Huruf: Figtree lewat `next/font` (satu berkas variabel di `packages/ui/fonts`, tulisan merek juga). Bobot tertinggi 650; `font-bold` yang
+  tersisa diganti `font-semibold` saat berkasnya disentuh. Isi teks HP minimal 15 px, web staf 14 px.
+- Jarak kelipatan 4. Radius 8, 12, 20, atau `rounded-kontrol` 14 (tombol, isian, filter), `rounded-ubin` 14 (ubin statistik, kepala tabel), `rounded-kartu` 24 (kartu, panel), `rounded-lapis` 28 (dialog, laci, lembar).
 - Satu tombol utama (hijau papan) per layar. Stabilo (kuning) hanya untuk "ada yang belum beres".
 
 ### Aksesibilitas
@@ -932,7 +934,7 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
 
 ### Gerak (UA1)
 
-- Durasi dan kurva hanya dari token gerak (`motion-cepat` 120 ms, `motion-biasa` 200 ms, `motion-masuk` 320 ms, `motion-rayakan` 600 ms; `ease-masuk`, `ease-keluar`). Sumbernya `design/ds/absah/tokens.json`; di komponen pakai `duration-(--motion-biasa)`, bukan angka ms. Keyframes dan kelas `motion-*` ada di `packages/ui/src/base.css`. Dijaga oleh `repo-conventions.test.ts`.
+- Durasi dan kurva hanya dari token gerak (`motion-cepat` 180 ms, `motion-biasa` 240 ms, `motion-masuk` 280 ms, `motion-rayakan` 600 ms; `ease-masuk`, `ease-keluar`). Sumbernya `design/ds/absah/tokens.json`; di komponen pakai `duration-(--motion-biasa)`, bukan angka ms. Keyframes dan kelas `motion-*` ada di `packages/ui/src/base.css`. Dijaga oleh `repo-conventions.test.ts`.
 - Hanya animasikan `transform` dan `opacity` (dua pengecualian yang digambar papan: goresan centang dan cincin hitung mundur). Tidak ada pustaka animasi baru; cukup CSS. `useReveal` (GSAP, layar lebar staf) adalah peninggalan yang tidak diperluas.
 - Setiap gerak ada di papan `Motion-UI` beserta alasannya. Gerak baru: tambahkan ke papan lebih dulu, tanya sebelum membuat. Peta 12 gerak ke komponen ada di Storybook (Gerak/Komponen, "Peta 12 gerak").
 - Setiap gerak punya perilaku `prefers-reduced-motion` (keadaan akhir tanpa perjalanan). Gerak berulang lebih dari 5 detik wajib punya tombol "Jeda animasi".
@@ -952,7 +954,7 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
 
 - Komponen `packages/ui` bertahap diganti dengan sumber shadcn/ui (registry `new-york-v4`, diambil dengan `pnpm dlx shadcn@latest view <nama>`), TETAPI warna, radius, dan ukuran dipetakan ke token Absah: `bg-popover` = `kapur-raised`, `border` = `garis`, `bg-accent` = `papan-soft`, radius `lg`, baris 44 px. Jangan menjalankan `shadcn add` langsung: ia menulis kelas tema bawaan (`bg-popover`, `text-muted-foreground`, `animate-in`) yang tidak ada di sini. `cx` menggantikan `cn` (tailwind-merge tidak mengenal ukuran teks token).
 - Sudah: `Popover`, `Command` (cmdk), dan `Select`. Popover dan Command SENGAJA tidak diekspor dari barrel `@absah/ui`: barrel tidak ter-tree-shake, dan keduanya (Radix popover, cmdk, floating-ui, sekitar 35 kB) akan masuk muatan pertama semua halaman. `Select` memuatnya lazy (`select-popover.tsx`) hanya di layar lebar, setelah mount; impor dari berkas komponen bila perlu. `Select` punya props dan anak `<option>` yang sama dengan `<select>`, jadi halaman tidak berubah. Mulai 1024 px ia tampil sebagai popover (pencarian bila 8 pilihan atau lebih); di bawahnya tetap pilihan bawaan peramban (paling mudah di HP Android murah). `<select>` asli tetap ada di halaman (tersembunyi) sebagai pembawa `name`, `required`, dan event `change`, jadi `onChange` menerima event sungguhan. Anak `<option>` yang tidak bisa dibaca (komponen yang merender option) jatuh ke `<select>` bawaan.
-- Popover muncul tanpa animasi: dropdown bukan salah satu dari 12 gerak papan Motion-UI. Bayangan lembut dari `.popover-surface` di `base.css` (popover belum punya token sendiri; token bayangan yang ada: `shadow-kartu`, `shadow-hero`, `shadow-aksi`).
+- Popover muncul tanpa animasi: dropdown bukan salah satu dari 12 gerak papan Motion-UI. Bayangan lembut dari `.popover-surface` di `base.css` (belum memakai token; token bayangan yang ada: `shadow-halus`, `shadow-kartu`, `shadow-lapis`, `shadow-hero`, `shadow-aksi`).
 - E2E memilih lewat `choose(locator, opsi)` di `e2e/helpers.ts` (bekerja untuk `<select>` dan popover); jangan memanggil `selectOption` langsung. `popover.spec.ts` mengklik popover sungguhan.
 - Kolom teks tetap `<input>` biasa (keputusan: popover di atas kolom ketik mengganggu keyboard HP).
 
@@ -983,7 +985,7 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
 
 ### Tata letak CMS (CMS1)
 
-- Palet: `tokens.json` versi 6 (palet segar V7, menggantikan palet CMS versi 4). Main papan emerald `#0A7655` (hover `#075E44`), second stabilo `#F5C542`, netral dingin kapur `#F5F7F6`, latar app `#F3F6F4`, kartu putih, tinta `#111C18`, menu samping abu terang (putih sebelum UIX-02). Tema gelap: papan `#45C795` dengan teks tombol `#0C2A22`, hover lebih terang `#74DBB4`, kartu `#1A2521`. Jangan kembali ke netral hangat kekuningan: membuat layar terlihat kusam. Proporsi per layar: sekitar 80% netral, 15% main, 5% second.
+- Palet: `tokens.json` versi 8 (v4 "lembut"). Main papan `#1E5B4B` (hover `#174A3D`), second stabilo `#F2C14E`, netral hangat tipis kapur dan latar app `#F6F8F4` (teks tidak ikut menguning), kartu putih, tinta `#24312B`, menu samping satu warna dengan latar app. Tema gelap: papan `#6BC0A3` dengan teks tombol `#10201A`, hover `#86D0B7`, latar `#121916`, kartu `#1A2420`. Warna status dan nilai lain: `docs/ui-revamp/v4/DESIGN.md` Bab 2. Proporsi per layar: sekitar 80% netral, 15% main, 5% second.
 - Menu samping laptop (sejak v3/V2, terang): 248 px mulai 1280 px, rail ikon 72 px dari 1024 sampai 1279 px (label jadi `title` dan teks pembaca layar, semua grup terbuka, `useRailScreen`), lembar Menu di bawah 1024 px. Item aktif: `sidebar-aktif`, teks papan tebal, penanda 4 px papan di tepi kiri, `aria-current`. Lencana hitungan lewat `SideNavItem.badge` (angka + kalimat pembaca layar). Token tetap bernama `sidebar-*`. Cincin fokus papan dengan celah warna menu; stabilo tidak pernah jadi cincin fokus.
 - Tanpa strip atas (UIX-02): area di samping menu satu permukaan `kapur-raised` (`surface-content` di `AppShell`); tema diganti dari menu akun.
 - Jalan ke beranda (UIX-02 E1): butir "Beranda" (`HOME_LINK` di `lib/nav-menu.ts`) paling atas di menu samping, rail, dan lembar Menu HP, aktif hanya di `/`. Butir ini sengaja di luar `STAFF_MENU` (`SideNavItem.fixed`): tidak bisa disematkan, disembunyikan, atau dikelompokkan, tidak muncul di Pintasan, dan tanpa topik panduan. Merek di atas menu dan Ctrl+K "beranda" juga membuka `/`.

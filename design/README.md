@@ -25,6 +25,9 @@ Skrip membuang pembungkus `<x-dc>`, `<helmet>`, dan semua `<script>`, lalu memot
 papan dari `canvas.json`. Huruf Plus Jakarta Sans diambil dari Google Fonts; tanpa internet, halaman memakai font
 sistem dan tangkapan layar akan sedikit berbeda. Hasil render dibuat ulang bila papan berubah.
 
+Papan menggambar tampilan sebelum v4. Sejak token versi 8, aplikasi memakai Figtree dan palet baru; untuk tampilan,
+`docs/ui-revamp/v4/DESIGN.md` menang atas papan.
+
 ## Dua jenis papan
 
 **Papan statis** adalah HTML dengan gaya inline. Ukuran, warna, jarak, dan teks tertulis di dalamnya, jadi bisa dibaca
