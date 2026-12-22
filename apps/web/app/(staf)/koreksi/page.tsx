@@ -1,23 +1,50 @@
 'use client';
 
 import { Correction, CorrectionList } from '@absah/contracts';
-import { Banner, Button, DataHeader, Dialog, EmptyState, Field, Input, LoadingState, PageMain, SegmentedControl, Textarea } from '@absah/ui';
+import {
+  Banner,
+  Button,
+  buttonStyles,
+  cx,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  Field,
+  KpiStrip,
+  KpiStripSkeleton,
+  ListBody,
+  ListHeader,
+  ListMain,
+  ListSection,
+  ListToolbar,
+  messages,
+  Pagination,
+  SearchBox,
+  SegmentedControl,
+  SkeletonRows,
+  Textarea,
+  usePaged,
+  type KpiItem,
+} from '@absah/ui';
+import Link from 'next/link';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { CORRECTION_DECIDERS } from '@/lib/attendance';
-import { countStates, groupRequests, mayDecide, searchText, type CorrectionState } from '@/lib/corrections';
+import { countStates, groupRequests, mayDecide, oldestPending, pageByRows, searchText, waitSpan, type CorrectionState } from '@/lib/corrections';
+import { loadFailureOf, type LoadFailure } from '@/lib/load-failure';
 import { useUrlState } from '@/lib/url-state';
 import { useWorkspace } from '@/lib/workspace';
-import { ToolbarSearch } from '../rekap/parts';
-import { RequestCard } from './request-card';
+import { NoAccessState, OfflineNotice } from '../load-failure';
+import { fill, RequestList, RequestTable, type RequestHandlers } from './request-list';
 
+const t = messages.correctionsPage;
+const PAGE = 25;
 const VIEWS = ['pending', 'approved', 'rejected', 'all'] as const;
 type View = (typeof VIEWS)[number];
-const VIEW_LABELS: Record<View, string> = { pending: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak', all: 'Semua' };
+const VIEW_LABELS: Record<View, string> = { pending: t.pending, approved: t.approved, rejected: t.rejected, all: t.all };
+const count = (n: number) => fill(t.count, { n });
 
-const plural = (n: number) => `${n} koreksi`;
-
-/** Corrections to locked sessions: wakasek and kepsek decide, others follow their own (PRS-05). */
+/** Corrections to locked sessions: wakasek and kepsek decide, others follow their own (PRS-05). UIX-02: a flat list page. */
 function Koreksi() {
   const { schoolId, me, hasRole } = useWorkspace();
   const userId = me.user.id;
@@ -28,26 +55,38 @@ function Koreksi() {
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Correction[] | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  /** The list could not be read: nothing is counted (no zeros), and the page says why. */
+  const [failure, setFailure] = useState<LoadFailure | null>(null);
+  /** A decision failed: the list stays and says how far it got. */
+  const [actionError, setActionError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<Correction[] | null>(null);
   const [note, setNote] = useState('');
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  const [attempt, setAttempt] = useState(0);
 
   // One list serves the counts and every view: the school's whole queue is small next to a month of sessions.
   const fetchItems = useCallback(() => api('/corrections?status=all', CorrectionList, { schoolId }).then((r) => r.items), [schoolId]);
+  const retry = () => {
+    setFailure(null);
+    setAttempt((n) => n + 1);
+  };
 
   useEffect(() => {
     if (!schoolId) return;
     fetchItems()
-      .then(setItems)
-      .catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'Tidak bisa memuat koreksi.'));
-  }, [schoolId, fetchItems]);
+      .then((r) => {
+        setFailure(null);
+        setNow(Date.now());
+        setItems(r);
+      })
+      .catch((err: unknown) => setFailure(loadFailureOf(err)));
+  }, [schoolId, fetchItems, attempt]);
 
   /** One by one: each decision writes attendance, so a failure stops the rest and says how far it got. */
   async function decide(list: Correction[], approve: boolean, text?: string) {
     setBusy(true);
-    setError(null);
+    setActionError(null);
     setDone(null);
     let decided = 0;
     try {
@@ -55,93 +94,164 @@ function Koreksi() {
         await api(`/corrections/${c.id}/decide`, Correction, { method: 'POST', body: { approve, ...(text ? { note: text } : {}) }, schoolId, idempotencyKey: newIdempotencyKey() });
         decided += 1;
       }
-      setDone(`${plural(decided)} ${approve ? 'disetujui' : 'ditolak'}.`);
+      setDone(fill(approve ? t.doneApproved : t.doneRejected, { count: count(decided) }));
     } catch (err) {
-      const reason = err instanceof ApiError ? err.message : 'Tidak bisa menyimpan keputusan. Coba lagi.';
-      setError(decided > 0 ? `${plural(decided)} sudah ${approve ? 'disetujui' : 'ditolak'}, sisanya belum. ${reason}` : reason);
+      const reason = err instanceof ApiError ? err.message : t.saveFailed;
+      setActionError(decided > 0 ? fill(approve ? t.partlyApproved : t.partlyRejected, { count: count(decided), reason }) : reason);
     } finally {
       // Also after a failure: someone else may have decided it meanwhile.
-      await fetchItems().then(setItems).catch(() => undefined);
+      await fetchItems()
+        .then((r) => {
+          setNow(Date.now());
+          setItems(r);
+        })
+        .catch(() => undefined);
       setBusy(false);
     }
   }
 
-  const counts = countStates(items ?? []);
+  const all = items ?? [];
+  const counts = countStates(all);
   const needle = query.trim().toLocaleLowerCase('id');
-  const shown = (items ?? []).filter((c) => (view === 'all' || c.status === view) && (!needle || searchText(c).includes(needle)));
+  const inView = all.filter((c) => view === 'all' || c.status === view);
+  const shown = inView.filter((c) => !needle || searchText(c).includes(needle));
   const requests = groupRequests(shown, view !== 'pending');
-  const waitingForMe = decider ? (items ?? []).filter((c) => mayDecide(c, userId)).length : 0;
-  const subtitle = !items ? undefined : decider ? (waitingForMe > 0 ? `${plural(waitingForMe)} menunggu keputusan Anda` : counts.pending > 0 ? `${plural(counts.pending)} menunggu orang lain` : 'Tidak ada yang menunggu keputusan') : `${counts.pending} dari ${counts.all} pengajuan menunggu keputusan`;
+  // Pages of about 25 koreksi (a request is kept whole), so the footer counts what the toolbar counts.
+  const paged = usePaged(pageByRows(requests, PAGE), 1);
+  const current = paged.slice[0];
+  const waitingForMe = decider ? all.filter((c) => mayDecide(c, userId)).length : 0;
+  const oldest = oldestPending(all);
+  const wait = oldest ? waitSpan(oldest, now) : null;
+  const ofAll = fill(t.ofAll, { n: counts.all });
+  const meta = !items
+    ? undefined
+    : decider
+      ? waitingForMe > 0
+        ? fill(t.metaForYou, { n: waitingForMe })
+        : counts.pending > 0
+          ? fill(t.metaForOthers, { n: counts.pending })
+          : t.metaNone
+      : fill(t.metaMine, { n: counts.pending, m: counts.all });
+
+  const figures: KpiItem[] = [
+    { key: 'pending', label: t.pending, value: counts.pending, unit: ofAll, ...(decider && waitingForMe > 0 && waitingForMe < counts.pending ? { note: fill(t.waitingForYou, { n: waitingForMe }) } : {}) },
+    { key: 'approved', label: t.approved, value: counts.approved, unit: ofAll },
+    { key: 'rejected', label: t.rejected, value: counts.rejected, unit: ofAll },
+    wait ? { key: 'oldest', label: t.oldest, value: wait.value, unit: wait.unit } : { key: 'oldest', label: t.oldest, value: '—', note: t.oldestNone },
+  ];
+
+  const handlers: RequestHandlers = {
+    userId,
+    decider,
+    timezone,
+    now,
+    busy,
+    onApprove: (list) => void decide(list, true),
+    onReject: (list) => {
+      setNote('');
+      setRejecting(list);
+    },
+  };
+
+  if (failure === 'noAccess') {
+    return (
+      <ListMain>
+        <ListHeader title={decider ? t.title : t.titleMine} />
+        <NoAccessState title={t.noAccess} secondary={{ href: '/hari-ini', label: t.openToday }} />
+      </ListMain>
+    );
+  }
+
+  const empty = (
+    <EmptyState
+      bare
+      headingLevel="h3"
+      kind={counts.all === 0 ? 'done' : needle ? 'search' : 'done'}
+      title={counts.all === 0 ? t.empty : needle ? t.noMatch : view === 'pending' ? t.noneInView : fill(t.noneDecided, { state: VIEW_LABELS[view].toLowerCase() })}
+      action={
+        counts.all === 0 ? (
+          <Link href="/hari-ini" className={cx(buttonStyles({ variant: 'secondary' }), 'no-underline')}>
+            {t.openToday}
+          </Link>
+        ) : needle ? (
+          <Button variant="secondary" onClick={() => setQuery('')}>
+            {t.clearSearch}
+          </Button>
+        ) : (
+          <Button variant="secondary" onClick={() => setParams({ tampil: 'all' })}>
+            {t.showAll}
+          </Button>
+        )
+      }
+    >
+      {counts.all === 0 ? (decider ? t.emptyDecider : t.emptyMine) : undefined}
+    </EmptyState>
+  );
 
   return (
-    <PageMain width="full">
-      <DataHeader title={decider ? 'Koreksi presensi' : 'Koreksi yang saya ajukan'} {...(subtitle ? { subtitle } : {})} />
+    <ListMain>
+      <OfflineNotice failed={failure === 'offline'} hasData={items !== null} onRetry={retry} />
+      <ListHeader title={decider ? t.title : t.titleMine} {...(meta ? { meta: <span>{meta}</span> } : {})} />
 
-      {error && <Banner kind="error">{error}</Banner>}
-      {done && <Banner kind="info" title="Tersimpan">{done}</Banner>}
-      {!items && !error && <LoadingState variant="table" />}
+      {/* The same shape while loading, and nothing while the list failed: a failed list has no numbers, not zeros. */}
+      {items ? <KpiStrip label={t.summary} items={figures} /> : !failure && <KpiStripSkeleton count={4} />}
 
-      {items && counts.all === 0 && (
-        <EmptyState kind="done" title="Tidak ada koreksi.">
-          {decider ? 'Permintaan guru untuk mengubah presensi yang sudah dikunci akan muncul di sini.' : 'Presensi yang sudah dikunci diubah lewat sesinya: buka sesi itu, lalu ketuk "Ajukan koreksi".'}
-        </EmptyState>
-      )}
+      <ListSection title={t.listTitle}>
+        {(items || !failure) && (
+          <SegmentedControl
+            variant="underline"
+            label={t.show}
+            value={view}
+            onChange={(v) => setParams({ tampil: v === 'pending' ? null : v })}
+            options={VIEWS.map((v) => ({ value: v, label: VIEW_LABELS[v], ...(items ? { count: v === 'all' ? counts.all : counts[v satisfies CorrectionState] } : {}) }))}
+          />
+        )}
+        {(items || !failure) && (
+          <ListToolbar>
+            <SearchBox label={t.search} placeholder={t.search} value={query} onChange={setQuery} className="w-full sm:w-80" />
+            {items && <span className="text-small tabular-nums text-tinta-muted">{fill(t.countOf, { n: shown.length, m: inView.length })}</span>}
+          </ListToolbar>
+        )}
 
-      {items && counts.all > 0 && (
-        <>
-          <div className="flex flex-wrap items-center gap-3">
-            <ToolbarSearch>
-              <Input type="search" className="w-full" aria-label="Cari siswa, rombel, atau guru" placeholder="Cari siswa, rombel, atau guru" value={query} onChange={(e) => setQuery(e.target.value)} />
-            </ToolbarSearch>
-            <SegmentedControl
-              label="Tampilkan"
-              value={view}
-              onChange={(v) => setParams({ tampil: v === 'pending' ? null : v })}
-              options={VIEWS.map((v) => ({ value: v, label: VIEW_LABELS[v], count: v === 'all' ? counts.all : counts[v satisfies CorrectionState] }))}
-            />
-          </div>
-          {requests.length === 0 ? (
-            needle ? (
-              <EmptyState kind="search" title="Tidak ada koreksi yang cocok." />
-            ) : (
-              <EmptyState
-                kind="done"
-                title={view === 'pending' ? 'Tidak ada koreksi yang menunggu.' : `Belum ada koreksi yang ${VIEW_LABELS[view].toLowerCase()}.`}
-                action={
-                  <Button variant="secondary" onClick={() => setParams({ tampil: 'all' })}>
-                    Lihat semua koreksi
-                  </Button>
-                }
-              />
-            )
-          ) : (
-            <div className="grid items-start gap-3 xl:grid-cols-2">
-              {requests.map((r) => (
-                <RequestCard
-                  key={r.key}
-                  request={r}
-                  userId={userId}
-                  decider={decider}
-                  timezone={timezone}
-                  now={now}
-                  busy={busy}
-                  onApprove={(list) => void decide(list, true)}
-                  onReject={(list) => {
-                    setNote('');
-                    setRejecting(list);
-                  }}
-                />
-              ))}
+        {(actionError || done || failure === 'error' || (!items && !failure)) && (
+          <ListBody>
+            {actionError && (
+              <Banner kind="error" title={t.actionFailed}>
+                {actionError}
+              </Banner>
+            )}
+            {done && (
+              <p role="status" className="m-0 text-small font-semibold text-papan">
+                {done}
+              </p>
+            )}
+            {failure === 'error' && (
+              <ErrorState headingLevel="h3" title={t.errorTitle} onRetry={retry}>
+                {t.errorBody}
+              </ErrorState>
+            )}
+            {!items && !failure && <SkeletonRows count={4} />}
+          </ListBody>
+        )}
+        {items && requests.length === 0 && empty}
+        {requests.length > 0 && (
+          <>
+            <div className="hidden xl:block">
+              <RequestTable requests={current?.requests ?? []} h={handlers} />
             </div>
-          )}
-        </>
-      )}
+            <div className="xl:hidden">
+              <RequestList requests={current?.requests ?? []} h={handlers} />
+            </div>
+          </>
+        )}
+        {items && current && <Pagination page={paged.page} pageCount={paged.pageCount} total={shown.length} size={PAGE} span={current} unit={t.unit} onPage={paged.setPage} className="px-4 py-3 lg:px-6" />}
+      </ListSection>
 
       <Dialog
         open={rejecting !== null}
         onOpenChange={(open) => !open && setRejecting(null)}
-        title="Tolak koreksi"
-        description={`${plural(rejecting?.length ?? 0)} akan ditolak dan presensinya tidak berubah.`}
+        title={t.dialogTitle}
+        description={fill(t.dialogBody, { count: count(rejecting?.length ?? 0) })}
         actions={
           <Button
             variant="danger"
@@ -152,15 +262,15 @@ function Koreksi() {
               void decide(list, false, note.trim());
             }}
           >
-            Tolak
+            {t.dialogConfirm}
           </Button>
         }
       >
-        <Field label="Catatan untuk yang mengajukan" optional hint="Misalnya: surat izin belum diterima.">
+        <Field label={t.noteLabel} optional hint={t.noteHint}>
           <Textarea rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
       </Dialog>
-    </PageMain>
+    </ListMain>
   );
 }
 
