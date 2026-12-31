@@ -199,6 +199,59 @@ describe('waiting between tries (U5)', () => {
   });
 });
 
+describe('409 IDEMPOTENCY_IN_PROGRESS: the server is still working on an earlier send (SEC-01 T3)', () => {
+  const running = () => new ApiError(409, { code: 'IDEMPOTENCY_IN_PROGRESS', message: 'x', requestId: '' });
+  const later = (n: number) => new Date(T0.getTime() + n);
+
+  it('keeps it waiting with the same key and the growing wait, then sends it once the server answers', async () => {
+    const store = memoryStore();
+    await store.enqueue(item(1));
+    const keys: string[] = [];
+    let calls = 0;
+    const send = (i: QueuedSession) => {
+      keys.push(i.idempotencyKey);
+      return ++calls <= 3 ? Promise.reject(running()) : Promise.resolve(result('submitted'));
+    };
+    for (const at of [0, 15_000, 45_000]) {
+      expect(await syncPending(store, USER, send, { now: later(at) })).toEqual([]);
+      expect((await store.queue(USER))[0]?.rejected).toBeUndefined();
+    }
+    expect((await syncPending(store, USER, send, { now: later(105_000) })).map((o) => o.kind)).toEqual(['submitted']);
+    expect(keys).toEqual(['key-1', 'key-1', 'key-1', 'key-1']);
+    expect(await store.queue(USER)).toEqual([]);
+  });
+
+  it('never ending: stays on the phone, is not asked again before it is due, "Kirim sekarang" still tries, the others still go out', async () => {
+    const store = memoryStore();
+    await store.enqueue(item(1));
+    await store.enqueue(item(2));
+    const asked: string[] = [];
+    const send = (i: QueuedSession) => {
+      asked.push(i.sessionId);
+      return i.sessionId === 's1' ? Promise.reject(running()) : Promise.resolve(result('submitted'));
+    };
+    await syncPending(store, USER, send, { now: T0 });
+    await syncPending(store, USER, send, { now: later(5_000) });
+    expect(asked).toEqual(['s1', 's2']);
+    await syncPending(store, USER, send, { now: later(5_000), force: true });
+    expect(asked).toEqual(['s1', 's2', 's1']);
+    for (let at = 1; at <= 20; at++) await syncPending(store, USER, send, { now: later(at * 15_000) });
+    // 20 ticks of 15 s (5 minutes): the wait grows, so only a few of them reach the server.
+    expect(asked.length).toBeLessThanOrEqual(7);
+    const [left] = await store.queue(USER);
+    expect(left?.sessionId).toBe('s1');
+    expect(left?.rejected).toBeUndefined();
+  });
+
+  it('another 409 is still a refusal', async () => {
+    const store = memoryStore();
+    await store.enqueue(item(1));
+    const out = await syncPending(store, USER, () => Promise.reject(new ApiError(409, { code: 'CONFLICT', message: 'Sesi sudah dikunci.', requestId: '' })));
+    expect(out.map((o) => o.kind)).toEqual(['rejected']);
+    expect((await store.queue(USER))[0]?.rejected).toBeDefined();
+  });
+});
+
 describe('helpers', () => {
   it('tells transient failures from answers', () => {
     expect(isTransient(new TypeError('Failed to fetch'))).toBe(true);

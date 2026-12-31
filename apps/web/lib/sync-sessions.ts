@@ -1,7 +1,7 @@
 import { SyncSessionResult } from '@absah/contracts';
 import { messages } from '@absah/ui/messages';
 import { api, ApiError } from './api';
-import { afterNoAnswer, forRetry, isDue, isTransient, type OfflineStore, type QueuedSession } from './offline-queue';
+import { afterNoAnswer, forRetry, isDue, isStillRunning, isTransient, type OfflineStore, type QueuedSession } from './offline-queue';
 
 const t = messages.offline;
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''));
@@ -56,6 +56,7 @@ export interface SyncOptions {
  * Sends the user's waiting sessions oldest first. A session leaves the queue only after the API answered it with success.
  * - No answer (no signal, gateway down): the item stays, counts the try and waits longer (15 s, 30 s, 1 min, ... 5 min);
  *   the run stops, the rest waits for the next try. The Idempotency-Key never changes, so a resend after a lost reply is safe.
+ * - 409 IDEMPOTENCY_IN_PROGRESS (the earlier send still runs): the item waits the same way, but the run goes on.
  * - A refusal for good (e.g. the change window is over): the item STAYS with the reason, and is not sent again until "Coba lagi".
  * - Sign-out (401) stops too: the queue stays for when the same user logs in again.
  */
@@ -75,6 +76,8 @@ export async function syncPending(store: OfflineStore, userId: string, send: (it
       if (err instanceof ApiError && err.status === 401) break;
       if (isTransient(err)) {
         await store.enqueue(afterNoAnswer(item, now));
+        // The server did answer about this one: the rest of the queue need not wait for it.
+        if (isStillRunning(err)) continue;
         break;
       }
       const text = rejectionText(item.title, err);
