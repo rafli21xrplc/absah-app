@@ -45,7 +45,7 @@ export function ImportHistory({ items, timezone, busy, onResume }: { items: Stud
               <Td className="text-tinta-muted">{r.status === 'failed' ? (r.error ?? '–') : r.counts ? fill(t.result, { created: r.counts.created, changed: r.counts.changed }) : '–'}</Td>
               <Td className="text-right">
                 {r.status === 'ready' && (
-                  <Button type="button" variant="secondary" disabled={busy} aria-label={fill(t.resumeOf, { file: r.fileName })} onClick={() => onResume(r.id)}>
+                  <Button type="button" variant="secondary" size="36" disabled={busy} aria-label={fill(t.resumeOf, { file: r.fileName })} onClick={() => onResume(r.id)}>
                     {t.resume}
                   </Button>
                 )}

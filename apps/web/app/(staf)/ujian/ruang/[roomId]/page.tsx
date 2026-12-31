@@ -166,7 +166,7 @@ function Room({ roomId }: { roomId: string }) {
                 Pindai kartu siswa
                 <Input ref={scanInput} value={token} autoComplete="off" autoFocus placeholder="Arahkan pemindai ke QR kartu" onChange={(e) => setToken(e.target.value)} />
               </label>
-              <Button type="submit" disabled={busy}>
+              <Button variant="stabilo" type="submit" disabled={busy}>
                 Catat
               </Button>
             </form>

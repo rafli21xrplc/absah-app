@@ -183,7 +183,7 @@ function LeaveForm({ token, today, onDone }: { token: string; today: string; onD
           {message}
         </p>
       )}
-      <Button type="submit" disabled={busy}>
+      <Button variant="stabilo" type="submit" disabled={busy}>
         {busy ? 'Mengirim…' : 'Kirim ke wali kelas'}
       </Button>
     </form>

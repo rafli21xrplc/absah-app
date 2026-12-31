@@ -79,7 +79,7 @@ export function TeacherTable({ report, month, hrefOf }: { report: TeacherReport;
                 <Td>
                   <Link className="flex items-center gap-3 text-tinta no-underline hover:underline" href={hrefOf(r.teacher.id)}>
                     <span className="hidden sm:inline-flex">
-                      <Avatar name={r.teacher.name} seed={r.teacher.id} size={30} />
+                      <Avatar name={r.teacher.name} seed={r.teacher.id} size={36} />
                     </span>
                     <span className="w-32 font-semibold sm:w-auto">{r.teacher.name}</span>
                   </Link>

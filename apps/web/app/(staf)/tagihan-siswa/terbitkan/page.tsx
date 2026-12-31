@@ -1,7 +1,7 @@
 'use client';
 
 import { BillingClassList, FeeTypeList, IssueBillsResult, MAX_INSTALLMENTS } from '@absah/contracts';
-import { Banner, Button, buttonStyles, Card, ChoiceGroup, cx, DataHeader, DateInput, Field, Input, PageMain, Select } from '@absah/ui';
+import { Banner, Button, buttonStyles, Card, ChoiceGroup, cx, DataHeader, DateInput, Field, Input, PageMain, pillStyles, Select } from '@absah/ui';
 import { CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -161,10 +161,7 @@ function Issue() {
                         type="button"
                         aria-pressed={form.grade.trim() === String(g)}
                         onClick={() => change({ grade: String(g) })}
-                        className={cx(
-                          'min-h-11 cursor-pointer rounded-full border px-4 text-small font-semibold lg:min-h-8',
-                          form.grade.trim() === String(g) ? 'border-papan bg-papan-soft text-papan' : 'border-garis bg-transparent text-tinta-muted hover:text-tinta',
-                        )}
+                        className={cx(pillStyles(form.grade.trim() === String(g)), 'px-4', form.grade.trim() !== String(g) && 'bg-transparent hover:text-tinta')}
                       >
                         Kelas {g}
                       </button>
@@ -210,7 +207,7 @@ function Issue() {
           )}
           <div className="card-surface flex flex-wrap items-center justify-end gap-3 rounded-kartu border border-hairline bg-kapur-raised px-4 py-3 lg:sticky lg:bottom-3 lg:z-30">
             <span className="mr-auto text-small text-tinta-muted">{students && amount ? `${students} siswa × ${rupiah(amount)}` : 'Lengkapi isian untuk melihat jumlahnya.'}</span>
-            <Button type="submit" size="48" disabled={busy}>
+            <Button variant="stabilo" type="submit" size="48" disabled={busy}>
               {busy ? 'Menerbitkan…' : 'Terbitkan'}
             </Button>
           </div>

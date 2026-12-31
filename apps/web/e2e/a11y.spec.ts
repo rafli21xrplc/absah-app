@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { createSchool, onboardAdmin } from './helpers';
+import { createSchool, expectOneYellow, onboardAdmin } from './helpers';
 
 // WCAG 2.1 A and AA on the pages moved to the design system, in the real app (real data, real fonts, real layout), light and dark.
 // Storybook's axe run checks components alone; this one catches what only shows when they are put together (two landmarks with
@@ -42,6 +42,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.waitForLoadState('networkidle');
       const found = await violations(page);
       if (found.length > 0) report[path] = found;
+      await expectOneYellow(page, path);
     }
     expect(report).toEqual({});
   });
@@ -56,6 +57,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.waitForLoadState('networkidle');
       const found = await violations(page);
       if (found.length > 0) report[path] = found;
+      await expectOneYellow(page, path);
     }
     expect(report).toEqual({});
   });

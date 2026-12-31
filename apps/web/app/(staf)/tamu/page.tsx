@@ -85,8 +85,8 @@ function Tamu() {
           <Field label="Tanggal" className="w-56">
             <DateInput type="date" value={date} max={today} onChange={(e) => e.target.value && goDate(e.target.value > today ? today : e.target.value)} />
           </Field>
-          <IconButton variant="secondary" className="lg:size-9" label="Hari sebelumnya" onClick={() => goDate(shiftDate(date, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
-          <IconButton variant="secondary" className="lg:size-9" label="Hari berikutnya" disabled={isToday} onClick={() => goDate(shiftDate(date, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+          <IconButton variant="secondary" label="Hari sebelumnya" onClick={() => goDate(shiftDate(date, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+          <IconButton variant="secondary" label="Hari berikutnya" disabled={isToday} onClick={() => goDate(shiftDate(date, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
           {!isToday && (
             <Button variant="secondary" onClick={() => goDate(today)}>
               Hari ini

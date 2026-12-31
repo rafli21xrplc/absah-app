@@ -87,7 +87,7 @@ export default function DudiHome() {
       </label>
       {error && <p role="alert">{error}</p>}
       {day && day.pending > 0 && (
-        <Button disabled={busy} onClick={() => void send('/pkl/checkins/confirm', confirmKey, { date })}>
+        <Button variant="stabilo" disabled={busy} onClick={() => void send('/pkl/checkins/confirm', confirmKey, { date })}>
           {busy ? 'Mengirim…' : `Konfirmasi ${day.pending} siswa hadir`}
         </Button>
       )}

@@ -6,6 +6,7 @@ import {
   Button,
   buttonStyles,
   cx,
+  pillStyles,
   DataCard,
   DataHeader,
   Dialog,
@@ -109,7 +110,7 @@ function Bills() {
         {...(manage
           ? {
               actions: (
-                <Link className={cx(buttonStyles({ size: '48' }), 'no-underline')} href="/tagihan-siswa/terbitkan">
+                <Link className={cx(buttonStyles({ variant: 'stabilo', size: '48' }), 'no-underline')} href="/tagihan-siswa/terbitkan">
                   <FilePlus2 aria-hidden strokeWidth={1.75} className="size-4" /> Terbitkan
                   <span className="sr-only"> tagihan baru</span>
                 </Link>
@@ -185,10 +186,7 @@ function Bills() {
             <Input value={period} maxLength={40} placeholder="2026-11" className="w-32" onChange={(e) => setPeriod(e.target.value)} />
           </label>
           <label
-            className={cx(
-              'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3 text-small font-semibold lg:min-h-8 [&>input]:size-4 [&>input]:accent-alpa',
-              overdue ? 'border-alpa bg-alpa-soft text-alpa' : 'border-garis text-tinta-muted',
-            )}
+            className={cx(pillStyles(overdue, 'alpa'), 'inline-flex items-center gap-2 px-3 [&>input]:size-4 [&>input]:accent-alpa')}
           >
             <input type="checkbox" checked={overdue} onChange={(e) => setOverdue(e.target.checked)} /> Hanya yang lewat jatuh tempo
           </label>
@@ -264,7 +262,7 @@ function Bills() {
                   {manage && (
                     <Td className="text-right">
                       {b.status === 'open' && b.paid === 0 && (
-                        <Button variant="ghost" type="button" onClick={() => setVoiding(b)}>
+                        <Button variant="ghost" size="36" type="button" onClick={() => setVoiding(b)}>
                           Batalkan
                         </Button>
                       )}

@@ -51,7 +51,7 @@ export function ManualArrival({ schoolId, student, onDone, onCancel }: { schoolI
         </Field>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t.reasonGroup}>
           {COMMON_ARRIVAL_REASONS.map((r) => (
-            <Button key={r} type="button" variant="secondary" aria-pressed={reason === r} className="rounded-full px-3 text-small lg:min-h-8 aria-pressed:border-papan aria-pressed:bg-papan-soft" onClick={() => setReason(r)}>
+            <Button key={r} type="button" variant="secondary" aria-pressed={reason === r} size="quick" onClick={() => setReason(r)}>
               {r}
             </Button>
           ))}

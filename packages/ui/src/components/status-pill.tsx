@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Clock, FileText, Plus, X, type LucideIcon } from 'lucide-react';
 import { statusTokens, type StatusCode } from '../status';
 import { cx } from '../cx';
 import { Glyph } from './glyph';
@@ -13,6 +13,9 @@ export const STATUS_LOOK: Record<StatusCode, { pill: string; chip: string }> = {
   // Dashed border: the one cue that tells "not filled" from the rest without colour.
   '?': { pill: 'border-[1.5px] border-dashed border-garis-kuat bg-kapur-raised text-tinta-muted', chip: 'bg-garis text-tinta' },
 };
+
+/** The icon of each status, so it can be told apart by shape too. "Belum diisi" has none: its dashed border is the cue. */
+export const STATUS_ICON: Record<StatusCode, LucideIcon | null> = { H: Check, T: Clock, I: FileText, S: Plus, A: X, '?': null };
 
 export interface StatusPillProps {
   code: StatusCode;
@@ -32,21 +35,29 @@ export interface StatusPillProps {
   className?: string;
 }
 
-/** Status is letter + word + colour, in a fixed order (Hadir, Telat, Izin, Sakit, Alpa). Never colour alone. */
+/**
+ * Status reads "icon H · Hadir" in the status colour on its soft fill, in a fixed order (Hadir, Telat, Izin, Sakit, Alpa).
+ * Never colour alone. 28 px high as a label, 44 px as a button.
+ */
 export function StatusPill({ code, onPress, ariaLabel, chevron = false, drawLetter = false, drawWord = false, className }: StatusPillProps) {
   const { huruf, kata } = statusTokens(code);
   const look = STATUS_LOOK[code];
-  const base = cx('inline-flex min-h-11 items-center gap-2 rounded-md border py-0 pl-2 pr-3 text-body-strong font-bold', look.pill, className);
+  const Icon = STATUS_ICON[code];
+  const base = cx('box-border inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 text-small font-semibold', onPress ? 'min-h-11' : 'min-h-7', look.pill, className);
+  const letter = `${huruf} · `;
   const inner = (
     <>
-      {drawLetter ? (
-        <Glyph text={huruf} className={cx('inline-flex size-6 items-center justify-center rounded-sm text-small font-bold', look.chip)} />
-      ) : (
-        <span aria-hidden className={cx('inline-flex size-6 items-center justify-center rounded-sm text-small font-bold', look.chip)}>
-          {huruf}
-        </span>
-      )}
-      {drawWord ? <Glyph text={kata} /> : kata}
+      {Icon && <Icon aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />}
+      <span>
+        {drawLetter ? (
+          <Glyph text={letter} className="whitespace-pre" />
+        ) : (
+          <span aria-hidden className="whitespace-pre">
+            {letter}
+          </span>
+        )}
+        {drawWord ? <Glyph text={kata} /> : kata}
+      </span>
       {onPress && <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />}
       {/* Down: it opens a list of choices below, as on the board. */}
       {!onPress && chevron && <ChevronDown aria-hidden strokeWidth={1.75} className="size-4" />}

@@ -119,13 +119,12 @@ function Kebiasaan() {
             </Select>
           </Field>
           <div className="flex items-center gap-2">
-            <IconButton variant="secondary" className="lg:size-9" label="Pekan sebelumnya" onClick={() => goWeek(addDays(weekStart, -7))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+            <IconButton variant="secondary" label="Pekan sebelumnya" onClick={() => goWeek(addDays(weekStart, -7))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
             <span className="min-w-44 text-center text-isi font-semibold tabular-nums" aria-live="polite">
               {shortDay(weekStart)} – {shortDay(addDays(weekStart, 6))}
             </span>
             <IconButton
               variant="secondary"
-              className="lg:size-9"
               label="Pekan berikutnya"
               disabled={weekStart >= thisWeek}
               onClick={() => goWeek(addDays(weekStart, 7))}
@@ -217,7 +216,7 @@ function Kebiasaan() {
                         <TableRow key={s.studentId}>
                           <Th scope="row">
                             <span className="flex items-center gap-2">
-                              <Avatar name={s.name} seed={s.studentId} size={30} />
+                              <Avatar name={s.name} seed={s.studentId} size={36} />
                               <span className="font-semibold whitespace-nowrap">{s.name}</span>
                             </span>
                           </Th>

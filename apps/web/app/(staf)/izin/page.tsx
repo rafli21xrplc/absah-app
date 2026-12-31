@@ -306,7 +306,7 @@ export default function IzinPage() {
       <ListHeader
         title={t.title}
         actions={
-          <Link href="/izin/baru" className={cx(buttonStyles(), 'no-underline')}>
+          <Link href="/izin/baru" className={cx(buttonStyles({ variant: 'stabilo' }), 'no-underline')}>
             {t.new}
           </Link>
         }

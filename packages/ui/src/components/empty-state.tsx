@@ -1,7 +1,8 @@
 import { CalendarOff, CircleCheck, Inbox, Lock, SearchX, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cx } from '../cx';
-import { PROSE_WIDTH } from './card-shell';
+import { CARD_SURFACE, PROSE_WIDTH } from './card-shell';
+import { STATE_ICON } from './state-shell';
 
 /**
  * What kind of "nothing" this is. Each has its own icon and tone, so a person sees at a glance whether something is missing
@@ -34,7 +35,7 @@ export interface EmptyStateProps {
   icon?: LucideIcon;
   /** Heading level of the title, to fit the page outline. `p` for an empty part of a card that already has its heading. */
   headingLevel?: 'h1' | 'h2' | 'h3' | 'p';
-  /** Inside a card that already has its border: no box in a box, smaller icon. */
+  /** Inside a card already: no box in a box. */
   bare?: boolean;
   className?: string;
 }
@@ -46,12 +47,12 @@ export function EmptyState({ title, children, action, secondaryAction, tips, kin
     <section
       className={cx(
         'flex flex-col items-center gap-3 text-center text-tinta',
-        bare ? 'px-4 py-8' : 'rounded-lg border border-dashed border-garis-kuat bg-kapur-raised px-6 py-10',
+        bare ? 'px-4 py-8' : cx(CARD_SURFACE, 'px-6 py-10'),
         className,
       )}
     >
-      <span aria-hidden className={cx('inline-flex shrink-0 items-center justify-center rounded-lg', bare ? 'size-11' : 'size-14', LOOK[kind].tile)}>
-        <Icon strokeWidth={1.75} className={bare ? 'size-5' : 'size-7'} />
+      <span aria-hidden className={cx(STATE_ICON, LOOK[kind].tile)}>
+        <Icon strokeWidth={1.75} className="size-6" />
       </span>
       <Heading className="m-0 max-w-xl text-body-strong">{title}</Heading>
       {children && <p className={cx('m-0 text-body text-tinta-muted', PROSE_WIDTH)}>{children}</p>}

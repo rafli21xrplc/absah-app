@@ -43,13 +43,13 @@ export function Thresholds({ schoolId, manage, onCount }: { schoolId: string | n
       {tiers === null ? (
         <LoadingState variant="table" />
       ) : tiers.length === 0 ? (
-        <EmptyState kind="empty" title="Belum ada ambang." action={manage ? <Button onClick={() => setAdding(true)}>Ambang baru</Button> : undefined}>
+        <EmptyState kind="empty" title="Belum ada ambang." action={manage ? <Button variant="stabilo" onClick={() => setAdding(true)}>Ambang baru</Button> : undefined}>
           {manage ? 'Tanpa ambang, poin pelanggaran tidak memicu tugas tindak lanjut.' : 'Wakasek atau admin menambahkannya.'}
         </EmptyState>
       ) : (
         <>
           {manage && (
-            <Button className="self-start" onClick={() => setAdding(true)}>
+            <Button variant="stabilo" className="self-start" onClick={() => setAdding(true)}>
               Ambang baru
             </Button>
           )}

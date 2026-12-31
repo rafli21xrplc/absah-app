@@ -89,7 +89,7 @@ export default function InvitationPage() {
               {passwordError && <span className={styles.error}>{passwordError}</span>}
             </label>
           )}
-          <Button type="submit" disabled={busy}>
+          <Button variant="stabilo" type="submit" disabled={busy}>
             Terima undangan
           </Button>
         </form>

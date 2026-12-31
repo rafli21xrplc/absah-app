@@ -106,7 +106,7 @@ function PeringatanDini() {
                     <Td>
                       <span className="flex items-center gap-3">
                         <span className="hidden sm:inline-flex">
-                          <Avatar name={w.student.name} seed={w.student.enrollmentId} size={30} />
+                          <Avatar name={w.student.name} seed={w.student.enrollmentId} size={36} />
                         </span>
                         {profiles ? (
                           <Link className="w-36 font-semibold sm:w-auto" href={`/poin/${w.student.enrollmentId}`}>

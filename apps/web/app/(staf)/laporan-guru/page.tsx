@@ -78,8 +78,8 @@ function Laporan() {
                 <Field label="Bulan" className="w-52">
                   <DateInput type="month" value={month} max={thisMonth} onChange={(e) => e.target.value && goMonth(monthFrom(e.target.value, thisMonth))} />
                 </Field>
-                <IconButton variant="secondary" className="lg:size-9" label="Bulan sebelumnya" onClick={() => goMonth(shiftMonth(month, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
-                <IconButton variant="secondary" className="lg:size-9" label="Bulan berikutnya" disabled={month >= thisMonth} onClick={() => goMonth(shiftMonth(month, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+                <IconButton variant="secondary" label="Bulan sebelumnya" onClick={() => goMonth(shiftMonth(month, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+                <IconButton variant="secondary" label="Bulan berikutnya" disabled={month >= thisMonth} onClick={() => goMonth(shiftMonth(month, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
                 {month !== thisMonth && (
                   <Button variant="secondary" onClick={() => goMonth(thisMonth)}>
                     Bulan ini
@@ -88,11 +88,11 @@ function Laporan() {
               </div>
               {report && index >= 0 && (
                 <div className="flex items-center gap-2">
-                  <IconButton variant="secondary" className="lg:size-9" label="Guru sebelumnya" disabled={index <= 0} onClick={() => goTeacher(-1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+                  <IconButton variant="secondary" label="Guru sebelumnya" disabled={index <= 0} onClick={() => goTeacher(-1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
                   <span className="text-small text-tinta-muted">
                     Guru {index + 1} dari {report.items.length}
                   </span>
-                  <IconButton variant="secondary" className="lg:size-9" label="Guru berikutnya" disabled={index >= report.items.length - 1} onClick={() => goTeacher(1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+                  <IconButton variant="secondary" label="Guru berikutnya" disabled={index >= report.items.length - 1} onClick={() => goTeacher(1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
                 </div>
               )}
             </div>

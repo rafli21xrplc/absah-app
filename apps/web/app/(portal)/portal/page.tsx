@@ -348,7 +348,7 @@ function StudentCard({ schoolId, studentId, name }: { schoolId: string; studentI
           <p className="m-0 text-body text-tinta-muted">
             {lost ? t.cardLost : t.cardInactive} {t.cardNote}
           </p>
-          <Button loading={busy} onClick={() => void activate()}>
+          <Button variant="stabilo" loading={busy} onClick={() => void activate()}>
             {t.cardActivate}
           </Button>
         </>

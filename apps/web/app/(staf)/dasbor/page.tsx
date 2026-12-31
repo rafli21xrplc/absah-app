@@ -183,7 +183,7 @@ export default function DasborPage() {
               </Link>
             )}
             {hasRole(...RECAP_MANAGERS) && (
-              <Link href="/rekap" className={cx(buttonStyles({ variant: 'primary' }), 'no-underline')}>
+              <Link href="/rekap" className={cx(buttonStyles({ variant: 'stabilo' }), 'no-underline')}>
                 <Download aria-hidden strokeWidth={1.75} className="size-4" />
                 {t.recap}
               </Link>
@@ -355,7 +355,7 @@ export default function DasborPage() {
                       </Td>
                       <Td>
                         <span className="flex items-center gap-2">
-                          {s.teacher && <Avatar name={s.teacher.name} seed={s.teacher.name} size={30} />}
+                          {s.teacher && <Avatar name={s.teacher.name} seed={s.teacher.name} size={28} />}
                           <span className="text-isi">{s.teacher?.name ?? t.noTeacher}</span>
                         </span>
                       </Td>
@@ -440,7 +440,7 @@ export default function DasborPage() {
                 {(atRisk?.items ?? []).map((s) => (
                   <ListCardRow
                     key={s.enrollmentId}
-                    lead={<Avatar name={s.name} seed={s.enrollmentId} size={38} />}
+                    lead={<Avatar name={s.name} seed={s.enrollmentId} size={36} />}
                     title={s.name}
                     tags={
                       <>
@@ -490,7 +490,7 @@ function TopClasses({ title, tone, items }: { title: string; tone: 'telat' | 'al
   return (
     <div className="flex flex-col gap-2">
       <h3 className="m-0 text-small font-semibold text-tinta">{title}</h3>
-      <ul aria-label={title} className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+      <ul aria-label={title} className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 p-0">
         {items.map((c) => (
           <li key={c.id} className="flex flex-col items-start gap-1 rounded-ubin bg-ubin px-2 py-3">
             <Chip tone={tone} square>

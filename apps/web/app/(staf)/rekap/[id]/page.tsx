@@ -141,7 +141,7 @@ function RekapRombel({ id }: { id: string }) {
                       <TableRow key={s.enrollmentId}>
                         <Td>
                           <span className="flex items-center gap-3">
-                            <Avatar name={s.name} seed={s.studentId} size={30} />
+                            <Avatar name={s.name} seed={s.studentId} size={36} />
                             <span className="flex flex-col">
                               <span className="font-semibold">{s.name}</span>
                               <span className="text-mini tabular-nums text-tinta-muted">{s.nisn ? `NISN ${s.nisn}` : 'NISN belum ada'}</span>

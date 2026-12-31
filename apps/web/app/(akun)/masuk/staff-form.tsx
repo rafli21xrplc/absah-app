@@ -165,7 +165,7 @@ export function StaffForm({ onSignedIn, onStage }: StaffFormProps) {
             <span className="text-small text-tinta-muted">{t.rememberHint}</span>
           </span>
         </label>
-        <Button type="submit" size="52" loading={busy} disabled={!busy && (!online || Boolean(unlockAt))} className="w-full">
+        <Button variant="stabilo" type="submit" size="52" loading={busy} disabled={!busy && (!online || Boolean(unlockAt))} className="w-full">
           {label}
         </Button>
       </form>

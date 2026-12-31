@@ -242,7 +242,7 @@ function NewEntry({ schoolId, timezone, onDone }: { schoolId: string | null; tim
               Akan dicatat: <strong>{rule.name}</strong> ({signedPoints(rule.points)}) untuk <strong>{student.name}</strong>.
             </p>
           )}
-          <Button type="submit" loading={busy} className="w-full sm:w-auto sm:self-start">
+          <Button variant="stabilo" type="submit" loading={busy} className="w-full sm:w-auto sm:self-start">
             Simpan
           </Button>
         </Card>

@@ -51,17 +51,24 @@ async function toSend(over: Partial<AttendanceFlowProps> = {}) {
 }
 
 describe('step 2: opened, everyone "Belum diisi"', () => {
-  it('shows 25 students all "Belum diisi", the progress, the filters and the footer', async () => {
-    const { container } = setup();
+  it('shows 25 students all "Belum diisi", the progress, the filters and the footer', () => {
+    setup();
     expect(screen.getByRole('heading', { level: 1, name: 'X-2 · Matematika' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /: Belum diisi\. Ketuk untuk mengubah\.$/ })).toHaveLength(25);
     const bar = screen.getByRole('progressbar', { name: 'Siswa yang sudah diisi' });
     expect(bar.getAttribute('aria-valuetext')).toBe('0 dari 25 siswa sudah diisi');
-    expect(screen.getByRole('button', { name: 'Semua 25' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Belum 25' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Tidak hadir 0' })).toBeTruthy();
+    // Searched inside their group: a name lookup over the whole screen reads all 25 rows again each time.
+    const filters = within(screen.getByRole('group', { name: 'Tampilkan siswa' }));
+    expect(filters.getByRole('button', { name: 'Semua 25' }).getAttribute('aria-pressed')).toBe('true');
+    expect(filters.getByRole('button', { name: 'Belum 25' })).toBeTruthy();
+    expect(filters.getByRole('button', { name: 'Tidak hadir 0' })).toBeTruthy();
     // The total is one tile: the word and its number (a separate span, big on a laptop).
     expect(screen.getByText((_, el) => el?.tagName === 'SPAN' && el.children.length === 1 && el.textContent === 'Hadir 0')).toBeTruthy();
+  });
+
+  // On its own: axe over 25 rows is the slowest step, and with the queries above it passed 5 s on the CI runner.
+  it('has no axe violations when opened', async () => {
+    const { container } = setup();
     await expectNoAxeViolations(container);
   });
 
@@ -154,7 +161,11 @@ describe('step 4: choose a reason in the sheet', () => {
       'Alpa: Tidak hadir tanpa kabar',
       'Batal',
     ]);
-    expect(within(sheet).getByRole('button', { name: /^Hadir:/ }).getAttribute('aria-pressed')).toBe('true');
+    const chosen = within(sheet).getByRole('button', { name: /^Hadir:/ });
+    expect(chosen.getAttribute('aria-pressed')).toBe('true');
+    // The chosen row carries the status colour on its words and border, not the ink of the others.
+    expect(chosen.className.split(' ')).toEqual(expect.arrayContaining(['text-hadir', 'border-hadir']));
+    expect(chosen.className.split(' ')).not.toContain('text-tinta');
     expect(within(sheet).getByText('Dipilih')).toBeTruthy();
     await expectNoAxeViolations(container);
   });
@@ -220,8 +231,8 @@ describe('step 5: check before sending', () => {
     expect(boxes).toEqual(['22Hadir', '1Telat', '1Izin', '0Sakit', '1Alpa']);
     expect(within(sheet).getByText('Yang tidak hadir (3)')).toBeTruthy();
     const list = within(sheet).getByRole('list');
-    // In lesson order, not in the order they were tapped. (The first letter is the pill's decorative chip.)
-    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Bayu FirmansyahTTelat', 'Putri Ayu LestariAAlpa', 'Rizky MaulanaIIzin']);
+    // In lesson order, not in the order they were tapped. (The letter before the dot is decorative.)
+    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Bayu FirmansyahT · Telat', 'Putri Ayu LestariA · Alpa', 'Rizky MaulanaI · Izin']);
     expect(within(sheet).getByText(/orang tua siswa yang Alpa diberi tahu lewat WhatsApp/)).toBeTruthy();
     expect(within(sheet).getByText(/Presensi masih bisa diubah sampai pukul 23.59 hari ini/)).toBeTruthy();
     // The absent pills carry no chevron: they are not buttons here.

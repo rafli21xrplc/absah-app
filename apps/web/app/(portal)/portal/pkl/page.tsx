@@ -142,7 +142,7 @@ export default function PortalPklPage() {
                 </p>
               )}
               {!today.checkIn && (
-                <Button size="64" disabled={busy} onClick={() => void check('in')}>
+                <Button variant="stabilo" size="64" disabled={busy} onClick={() => void check('in')}>
                   {busy ? t.reading : t.checkIn}
                 </Button>
               )}

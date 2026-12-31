@@ -181,7 +181,7 @@ function Gerbang() {
             {today && (
               <span className="flex items-center gap-2" title={t.auto}>
                 {fill(t.updated, { time: timeIn(timezone, new Date(today.at).toISOString()) })}
-                <IconButton variant="secondary" className="lg:size-8" label={t.reload} disabled={loading} onClick={() => setReloads((n) => n + 1)} icon={<RefreshCw strokeWidth={1.75} className="size-4" />} />
+                <IconButton variant="secondary" label={t.reload} disabled={loading} onClick={() => setReloads((n) => n + 1)} icon={<RefreshCw strokeWidth={1.75} className="size-4" />} />
               </span>
             )}
           </>
@@ -203,7 +203,7 @@ function Gerbang() {
                 <ul aria-label={t.lateTitle} className="m-0 flex list-none flex-col p-0">
                   {data.late.map((a) => (
                     <li key={a.enrollmentId} aria-label={fill(t.lateRowLabel, { name: a.name })} className="flex items-start gap-3 border-b border-hairline py-2 last:border-b-0">
-                      <Avatar name={a.name} seed={a.enrollmentId} size={30} />
+                      <Avatar name={a.name} seed={a.enrollmentId} size={28} />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="font-semibold">{a.name}</span>
                         <span className="text-small text-tinta-muted">

@@ -16,12 +16,12 @@ describe('StatusPill', () => {
     ['?', 'Belum diisi'],
   ] as const)('%s shows the letter and the word %s', (code, word) => {
     const { container } = render(<StatusPill code={code} />);
-    expect(container.textContent).toBe(`${code}${word}`);
+    expect(container.textContent).toBe(`${code} · ${word}`);
   });
 
   it('? has a dashed border so it differs from the rest without colour', () => {
-    render(<StatusPill code="?" />);
-    expect(screen.getByText('Belum diisi').closest('span')?.className).toContain('border-dashed');
+    const { container } = render(<StatusPill code="?" />);
+    expect(container.firstElementChild?.className).toContain('border-dashed');
   });
 
   it('without onPress it is plain text, not a button', () => {
@@ -48,7 +48,7 @@ describe('StatusPill', () => {
         <StatusPill code="A" onPress={() => undefined} ariaLabel="Rina: Alpa. Ketuk untuk mengubah." />
       </div>,
     );
-    expect(container.textContent).toContain('HHadirTTelatIIzinSSakitAAlpa?Belum diisi');
+    expect(container.textContent).toContain('H · HadirT · TelatI · IzinS · SakitA · Alpa? · Belum diisi');
     await expectNoAxeViolations(container);
   });
 });

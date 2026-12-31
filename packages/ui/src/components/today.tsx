@@ -3,6 +3,7 @@ import type { ElementType, ReactNode } from 'react';
 import { messages } from '../../messages/id';
 import { cx } from '../cx';
 import { buttonStyles } from './button-styles';
+import { Chip } from './chip';
 import { Card } from './card';
 
 /** The top of the teacher's day: the long date small, the greeting large. */
@@ -45,14 +46,14 @@ export function SessionHero({ pill = messages.today.current, time, title, meta, 
   return (
     <Card as="article" tone="active" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <span className="rounded-full bg-stabilo px-3 py-1 text-small font-bold text-on-stabilo">{pill}</span>
+        <Chip tone="papan">{pill}</Chip>
         {time && <span className="text-small tabular-nums text-tinta-muted">{time}</span>}
       </div>
       <div className="flex flex-col gap-1">
         <h2 className="m-0 text-h2">{title}</h2>
         {meta && <p className="m-0 text-body text-tinta-muted">{meta}</p>}
       </div>
-      <Link href={href} aria-label={actionLabel ?? `${messages.today.fill} ${title}`} className={cx(buttonStyles({ variant: 'primary', size: '52' }), 'w-full no-underline')}>
+      <Link href={href} aria-label={actionLabel ?? `${messages.today.fill} ${title}`} className={cx(buttonStyles({ variant: 'stabilo', size: '52' }), 'w-full no-underline')}>
         {messages.today.fill}
       </Link>
     </Card>

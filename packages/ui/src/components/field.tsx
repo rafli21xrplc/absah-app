@@ -49,7 +49,7 @@ export function Field({ label, optional, hint, error, className, children }: Fie
   return (
     <FieldContext.Provider value={{ id, labelId, describedBy, invalid: Boolean(error) }}>
       <div className={cx('flex flex-col gap-1', className)}>
-        <label id={labelId} htmlFor={id} className="text-small font-semibold text-tinta">
+        <label id={labelId} htmlFor={id} className="text-isi-strong text-tinta">
           {label}
           {optional && <span className="font-medium text-tinta-muted"> {messages.field.optional}</span>}
         </label>
@@ -60,7 +60,7 @@ export function Field({ label, optional, hint, error, className, children }: Fie
           </p>
         )}
         {error && (
-          <p id={errorId} aria-live="polite" className="m-0 flex items-start gap-1 text-small font-semibold text-alpa">
+          <p id={errorId} aria-live="polite" className="m-0 flex items-start gap-1 text-small text-alpa">
             <CircleAlert aria-hidden strokeWidth={1.75} className="mt-px size-4 shrink-0" />
             <span>
               <span className="sr-only">{messages.field.errorLabel}: </span>
@@ -74,13 +74,13 @@ export function Field({ label, optional, hint, error, className, children }: Fie
 }
 
 export const controlClass =
-  'box-border w-full rounded-md bg-kapur-raised px-3 text-body text-tinta lg:text-isi placeholder:text-tinta-muted disabled:cursor-not-allowed disabled:bg-garis disabled:text-tinta-muted';
-export const borderClass = (invalid: boolean) => (invalid ? 'border-2 border-alpa' : 'border border-garis-kuat');
+  'box-border w-full rounded-kontrol bg-kapur-raised px-3 text-body text-tinta lg:text-isi placeholder:text-tinta-muted focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--papan)_26%,transparent)] disabled:cursor-not-allowed disabled:bg-garis disabled:text-tinta-muted';
+export const borderClass = (invalid: boolean) => (invalid ? 'border-2 border-alpa' : 'border border-garis-kuat focus-visible:border-papan');
 
 /** `ref` works as a plain prop (React 19), so a page can focus the first box with a mistake. */
 export function Input({ className, ...props }: ComponentPropsWithRef<'input'>) {
   const c = useControl(props);
-  return <input {...props} id={c.id} aria-describedby={c['aria-describedby']} aria-invalid={c['aria-invalid']} className={cx(controlClass, 'min-h-12 lg:min-h-9 lg:max-w-120', borderClass(c.invalid), className)} />;
+  return <input {...props} id={c.id} aria-describedby={c['aria-describedby']} aria-invalid={c['aria-invalid']} className={cx(controlClass, 'min-h-11 lg:max-w-120', borderClass(c.invalid), className)} />;
 }
 
 export function Textarea({ className, rows = 4, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {

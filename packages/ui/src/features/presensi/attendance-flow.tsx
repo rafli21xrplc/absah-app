@@ -12,7 +12,7 @@ import { FilterChip } from '../../components/filter-chip';
 import { Field, Input, Textarea } from '../../components/field';
 import { ProgressBar } from '../../components/progress-bar';
 import { Sheet } from '../../components/sheet';
-import { STATUS_LOOK, StatusPill } from '../../components/status-pill';
+import { STATUS_ICON, STATUS_LOOK, StatusPill } from '../../components/status-pill';
 import { Toast, ToastProvider } from '../../components/toast';
 import { statusTokens } from '../../status';
 import { AttendanceRow } from './attendance-row';
@@ -152,17 +152,17 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
     const saved = phase === 'saved' && waitingCount > 0;
     return (
       <main className="mx-auto box-border flex min-h-dvh w-full max-w-xl flex-col items-center justify-center gap-4 px-6 py-8 text-center lg:min-h-dvh">
-        <span aria-hidden className={cx('inline-flex size-16 items-center justify-center rounded-lg', saved ? 'bg-stabilo text-on-stabilo' : 'bg-papan text-on-papan')}>
+        <span aria-hidden className={cx('inline-flex size-16 items-center justify-center rounded-lg', saved ? 'bg-telat-soft text-telat' : 'bg-papan text-on-papan')}>
           {saved ? <Smartphone strokeWidth={2.25} className="size-8" /> : <CircleCheck strokeWidth={2.25} className="size-8" />}
         </span>
         <h1 className="m-0 text-h1">{fill(saved ? t.savedTitle : t.sentTitle, { name: shortTitle })}</h1>
-        {saved && <span className="rounded-full bg-stabilo px-3 py-1 text-small font-bold text-on-stabilo">{fill(t.waitingBadge, { n: waitingCount })}</span>}
+        {saved && <span className="rounded-full bg-telat-soft px-3 py-1 text-small font-semibold text-telat">{fill(t.waitingBadge, { n: waitingCount })}</span>}
         <p className="m-0 text-body text-tinta-muted">
           {STATUSES.map((s) => `${statusTokens(s).kata} ${c[s]}`).join(' · ')}.
           <br />
           {saved ? `${t.savedBody} ${t.savedUntil}` : t.sentUntil}
         </p>
-        <Link href={next?.href ?? backHref} className={cx(buttonStyles({ variant: 'primary', size: '52' }), 'w-full no-underline')}>
+        <Link href={next?.href ?? backHref} className={cx(buttonStyles({ variant: 'stabilo', size: '52' }), 'w-full no-underline')}>
           {next ? fill(t.next, { label: next.label }) : t.backToday}
         </Link>
         <Button variant="secondary" size="48" className="w-full" onClick={() => setPhase('editing')}>
@@ -177,13 +177,13 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
     if (readOnly || c.total === 0) return null;
     if (correction) {
       return (
-        <Button size="52" className="w-full" disabled={changes.length === 0} disabledReason={t.correctionNone} onClick={() => dispatch({ type: 'openReview' })}>
+        <Button variant="stabilo" size="52" className="w-full" disabled={changes.length === 0} disabledReason={t.correctionNone} onClick={() => dispatch({ type: 'openReview' })}>
           {fill(t.correctionSubmit, { n: changes.length })}
         </Button>
       );
     }
     return primaryAction(state) === 'review' ? (
-      <Button size="52" className="w-full" onClick={() => dispatch({ type: 'openReview' })}>
+      <Button variant="stabilo" size="52" className="w-full" onClick={() => dispatch({ type: 'openReview' })}>
         {offline ? t.saveOnPhone : t.review}
       </Button>
     ) : (
@@ -231,17 +231,17 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
           </div>
           {/* Laptop only: what each status means, so the panel next to the list explains the choices before a row is opened. */}
           <section aria-labelledby="arti-status" className="hidden flex-col gap-2 border-t border-garis pt-3 lg:flex">
-            <h2 id="arti-status" className="m-0 text-small font-bold uppercase text-tinta-muted">
+            <h2 id="arti-status" className="m-0 text-small font-semibold uppercase text-tinta-muted">
               {t.legendTitle}
             </h2>
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {STATUSES.map((status) => (
                 <li key={status} className="flex items-start gap-3">
-                  <span aria-hidden className={cx('inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-small font-bold', STATUS_LOOK[status].chip)}>
+                  <span aria-hidden className={cx('inline-flex size-7 shrink-0 items-center justify-center rounded-full text-small font-semibold', STATUS_LOOK[status].chip)}>
                     {status}
                   </span>
                   <span className="flex min-w-0 flex-col">
-                    <span className="text-small font-bold">{statusTokens(status).kata}</span>
+                    <span className="text-small font-semibold">{statusTokens(status).kata}</span>
                     <span className="text-small text-tinta-muted">{DESC[status]}</span>
                   </span>
                 </li>
@@ -282,7 +282,7 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
             <button
               type="button"
               onClick={() => dispatch({ type: 'allPresent' })}
-              className="box-border flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-md border border-papan bg-papan px-4 py-3 text-left text-on-papan"
+              className="box-border flex min-h-16 shrink-0 w-full cursor-pointer items-center gap-3 rounded-md border border-papan bg-papan px-4 py-3 text-left text-on-papan"
             >
               <CircleCheck aria-hidden strokeWidth={1.75} className="size-6 shrink-0" />
               <span className="flex flex-col">
@@ -375,7 +375,7 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
           ))}
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="m-0 text-small font-bold text-tinta-muted">{fill(t.absentTitle, { n: absent.length })}</h3>
+          <h3 className="m-0 text-small font-semibold text-tinta-muted">{fill(t.absentTitle, { n: absent.length })}</h3>
           {absent.length === 0 ? (
             <p className="m-0 text-body">{t.allHere}</p>
           ) : (
@@ -425,7 +425,7 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
 function HelpStep({ n, children }: { n: number; children: ReactNode }) {
   return (
     <p className={cx('m-0 flex gap-3 text-body', PROSE_WIDTH)}>
-      <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-papan text-small font-bold text-on-papan">
+      <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-papan text-small font-semibold text-on-papan">
         {n}
       </span>
       <span>{children}</span>
@@ -435,25 +435,36 @@ function HelpStep({ n, children }: { n: number; children: ReactNode }) {
 
 const DESC: Record<Status, string> = { H: t.descH, T: t.descT, I: t.descI, S: t.descS, A: t.descA };
 
-/** One of the five big choices of the sheet: letter, word, what it means, and "Dipilih" on the current one. */
+/** One of the five big choices of the sheet: a 44 px tile with the letter, the word, what it means, and "Dipilih" on the current one (which also gets the status colour and icon). */
+/** The chosen row of the sheet: soft fill, with words and border in the status colour. */
+const CHOSEN: Record<Status, string> = {
+  H: 'border-hadir bg-hadir-soft text-hadir',
+  T: 'border-telat bg-telat-soft text-telat',
+  I: 'border-izin bg-izin-soft text-izin',
+  S: 'border-sakit bg-sakit-soft text-sakit',
+  A: 'border-alpa bg-alpa-soft text-alpa',
+};
+
 function StatusChoice({ status, selected, onPick }: { status: Status; selected: boolean; onPick: () => void }) {
   const { kata } = statusTokens(status);
+  const Icon = STATUS_ICON[status];
   return (
     <button
       type="button"
       aria-pressed={selected}
       aria-label={`${kata}: ${DESC[status]}`}
       onClick={onPick}
-      className={cx('box-border flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-body text-tinta', selected ? cx('border-2', STATUS_LOOK[status].pill) : 'border border-garis bg-kapur-raised')}
+      className={cx('box-border flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-body', selected ? cx('border-2', CHOSEN[status]) : 'border border-garis bg-kapur-raised text-tinta')}
     >
-      <span aria-hidden className={cx('inline-flex size-9 shrink-0 items-center justify-center rounded-sm text-body-strong font-bold', STATUS_LOOK[status].chip)}>
+      <span aria-hidden className={cx('box-border inline-flex size-11 shrink-0 items-center justify-center gap-0.5 rounded-kontrol border text-body-strong', selected ? 'border-current' : 'border-batas-lembut bg-kapur-raised text-tinta')}>
+        {selected && Icon && <Icon strokeWidth={2} className="size-3" />}
         {status}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-body-strong">{kata}</span>
         <span className="text-small text-tinta-muted">{DESC[status]}</span>
       </span>
-      {selected && <span className="shrink-0 text-small font-bold">{t.chosen}</span>}
+      {selected && <span className="shrink-0 text-small font-semibold">{t.chosen}</span>}
     </button>
   );
 }

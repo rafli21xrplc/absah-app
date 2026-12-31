@@ -52,7 +52,7 @@ describe('flat list page (UIX-02 L4 to L9)', () => {
     render(<SegmentedControl variant="underline" label="Tampilkan" value="a" onChange={onChange} options={[{ value: 'a', label: 'Menunggu', count: 7 }, { value: 'b', label: 'Semua', count: 66 }]} />);
     expect(screen.getByRole('group', { name: 'Tampilkan' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Menunggu\s*7/ }).getAttribute('aria-pressed')).toBe('true');
-    expect(classes(screen.getByRole('button', { name: /Menunggu/ }))).toContain('border-papan');
+    expect(classes(screen.getByRole('button', { name: /Menunggu/ }))).toContain('bg-papan-soft');
     fireEvent.click(screen.getByRole('button', { name: /Semua/ }));
     expect(onChange).toHaveBeenCalledWith('b');
   });

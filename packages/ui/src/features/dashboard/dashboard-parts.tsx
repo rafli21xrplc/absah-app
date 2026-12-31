@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Search, type LucideIcon } from 'lucide-react
 import { useMemo, useState, type ReactNode } from 'react';
 import { messages } from '../../../messages/id';
 import { cx } from '../../cx';
+import { Button } from '../../components/button';
 import { CARD_SHELL } from '../../components/card-shell';
 import { Skeleton } from '../../components/skeleton';
 
@@ -62,7 +63,7 @@ export interface StatCardProps {
 
 /**
  * A compact number card (PG2): icon chip and title on one line, the number with its unit, an optional thin meter, then one line of
- * split or note. UIX-01 K3: about 120 px high on a laptop with the 20 px shell (24 px chip, 28 px number line), so five fit in a row.
+ * split or note. UIX-01 K3: about 120 px high on a laptop with the 24 px shell (24 px chip, 28 px number line), so five fit in a row.
  */
 export function StatCard({ title, tone, icon: Icon, value, unit, delta, parts, note, meter, className }: StatCardProps) {
   return (
@@ -75,7 +76,7 @@ export function StatCard({ title, tone, icon: Icon, value, unit, delta, parts, n
         )}
         <h2 className="m-0 min-w-0 flex-1 truncate text-small font-semibold text-tinta-muted">{title}</h2>
         {delta && (
-          <span title={delta.label} className="shrink-0 rounded-sm bg-papan-soft px-2 text-small font-bold tabular-nums text-papan">
+          <span title={delta.label} className="shrink-0 rounded-sm bg-papan-soft px-2 text-small font-semibold tabular-nums text-papan">
             {delta.text}
             <span className="sr-only"> {delta.label}</span>
           </span>
@@ -87,7 +88,7 @@ export function StatCard({ title, tone, icon: Icon, value, unit, delta, parts, n
         {unit && <span className="text-small text-tinta-muted">{unit}</span>}
       </div>
       {meter !== undefined && (
-        <span aria-hidden className="my-1 block h-2 overflow-hidden rounded-full bg-kapur">
+        <span aria-hidden className="my-1 block h-2 overflow-hidden rounded-full bg-track">
           <span className={cx('block h-full rounded-full', FILL[tone])} style={{ width: `${meter === null ? 0 : Math.round(Math.max(0, Math.min(1, meter)) * 100)}%` }} />
         </span>
       )}
@@ -96,7 +97,7 @@ export function StatCard({ title, tone, icon: Icon, value, unit, delta, parts, n
           {parts.map((p) => (
             <div key={p.label} className="flex items-baseline gap-1">
               <dt className="sr-only">{p.label}</dt>
-              <dd className="m-0 font-bold tabular-nums">{p.value}</dd>
+              <dd className="m-0 font-semibold tabular-nums">{p.value}</dd>
               <span aria-hidden className="text-tinta-muted">
                 {p.label}
               </span>
@@ -150,7 +151,7 @@ export function CompositionBar({ label, items }: { label: string; items: Composi
   const share = (v: number) => (total > 0 ? `${Math.round((v / total) * 1000) / 10}%`.replace('.', ',') : '–');
   return (
     <div className="flex flex-col gap-3">
-      <div aria-hidden className="flex h-3 gap-1 overflow-hidden rounded-full bg-kapur">
+      <div aria-hidden className="flex h-2 gap-1 overflow-hidden rounded-full bg-track">
         {total > 0 && items.filter((i) => i.value > 0).map((i) => <span key={i.key} className={cx('block h-full', FILL[i.tone])} style={{ width: `${(i.value / total) * 100}%` }} />)}
       </div>
       <dl aria-label={label} className="m-0 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 xl:grid-cols-5">
@@ -158,7 +159,7 @@ export function CompositionBar({ label, items }: { label: string; items: Composi
           <div key={i.key} className="flex min-w-0 flex-col">
             <dt className="flex items-center gap-2 text-small text-tinta-muted">
               <span aria-hidden className={cx('size-3 shrink-0 rounded-full', FILL[i.tone])} />
-              {i.code && <span className="font-bold text-tinta">{i.code}</span>}
+              {i.code && <span className="font-semibold text-tinta">{i.code}</span>}
               <span className="truncate">{i.label}</span>
             </dt>
             <dd className="m-0 flex items-baseline gap-2">
@@ -222,7 +223,7 @@ export function StackedBars({ title, bars, legend, compact = false }: { title: s
           const total = b.segments.reduce((n, s) => n + s.value, 0);
           return (
             <div key={b.key} className="flex h-full min-w-0 flex-1 flex-col items-center gap-1">
-              <div className="flex w-full max-w-10 flex-1 flex-col-reverse overflow-hidden rounded-md bg-kapur">
+              <div className="flex w-full max-w-10 flex-1 flex-col-reverse overflow-hidden rounded-md bg-track">
                 {total > 0 &&
                   b.segments.map((s) => <span key={s.label} className={cx('block w-full', s.fill)} style={{ height: `${(s.value / total) * 100}%` }} />)}
               </div>
@@ -261,7 +262,7 @@ export function StackedBars({ title, bars, legend, compact = false }: { title: s
 /** The search box inside a card's header (smaller than the page toolbar's). The label is for screen readers. */
 export function SearchBox({ label, value, onChange, placeholder, className }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
   return (
-    <label className={cx('box-border flex min-h-10 min-w-0 items-center gap-2 rounded-md border border-garis bg-kapur px-3 focus-within:border-papan has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus lg:min-h-9', className)}>
+    <label className={cx('kolom-cari box-border flex min-h-11 min-w-0 items-center gap-2 rounded-kontrol border border-transparent px-3 focus-within:border-papan has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus', className)}>
       <Search aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-tinta-muted" />
       <span className="sr-only">{label}</span>
       <input
@@ -361,16 +362,17 @@ export function Pagination({
   const to = span?.to ?? Math.min(total, page * size);
   const range = t.range.replace('{from}', String(from)).replace('{to}', String(to)).replace('{total}', String(total)) + (unit ? ` ${unit}` : '');
   const pages = pageList(page, pageCount);
-  const btn = 'inline-flex size-9 cursor-pointer items-center justify-center rounded-kontrol border text-isi-strong tabular-nums disabled:cursor-not-allowed disabled:opacity-40';
+  // The shared small button (44 px on a phone, 36 with a mouse), square.
+  const btn = { type: 'button', size: '36', className: 'min-w-11 tabular-nums lg:min-w-9' } as const;
   return (
     <nav aria-label={t.pages} className={cx('flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3', className)}>
       <p className="m-0 text-small text-tinta-muted">{range}</p>
       {pageCount > 1 && (
-        <ul className="m-0 flex list-none items-center gap-1 p-0">
+        <ul className="m-0 flex list-none flex-wrap items-center gap-1 p-0">
           <li>
-            <button type="button" aria-label={t.previous} disabled={page === 1} onClick={() => onPage(page - 1)} className={cx(btn, 'border-batas-lembut bg-kapur-raised text-tinta')}>
+            <Button {...btn} variant="outline" aria-label={t.previous} disabled={page === 1} onClick={() => onPage(page - 1)}>
               <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
-            </button>
+            </Button>
           </li>
           {pages.map((p, i) =>
             p === null ? (
@@ -379,22 +381,16 @@ export function Pagination({
               </li>
             ) : (
               <li key={p}>
-                <button
-                  type="button"
-                  aria-current={p === page ? 'page' : undefined}
-                  aria-label={t.page.replace('{n}', String(p))}
-                  onClick={() => onPage(p)}
-                  className={cx(btn, p === page ? 'border-papan bg-papan text-on-papan' : 'border-batas-lembut bg-kapur-raised text-tinta hover:border-garis-kuat')}
-                >
+                <Button {...btn} variant={p === page ? 'primary' : 'outline'} aria-current={p === page ? 'page' : undefined} aria-label={t.page.replace('{n}', String(p))} onClick={() => onPage(p)}>
                   {p}
-                </button>
+                </Button>
               </li>
             ),
           )}
           <li>
-            <button type="button" aria-label={t.next} disabled={page === pageCount} onClick={() => onPage(page + 1)} className={cx(btn, 'border-batas-lembut bg-kapur-raised text-tinta')}>
+            <Button {...btn} variant="outline" aria-label={t.next} disabled={page === pageCount} onClick={() => onPage(page + 1)}>
               <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />
-            </button>
+            </Button>
           </li>
         </ul>
       )}
@@ -425,7 +421,7 @@ export function PersonCell({ name, detail }: { name: string; detail?: string }) 
     .join('');
   return (
     <span className="flex min-w-0 items-center gap-3">
-      <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-papan-soft text-small font-bold text-papan">
+      <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-papan-soft text-small font-semibold text-papan">
         {initial || '?'}
       </span>
       <span className="flex min-w-0 flex-col">
@@ -461,10 +457,10 @@ export function CountList({ label, rows, tone = 'papan', max }: { label: string;
             <span className="truncate text-small font-semibold">{r.label}</span>
             {r.detail && <span className="truncate text-small text-tinta-muted">{r.detail}</span>}
           </span>
-          <span aria-hidden className="block h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-kapur">
+          <span aria-hidden className="block h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-track">
             <span className={cx('block h-full rounded-full', FILL[tone])} style={{ width: `${Math.round((r.value / (r.of && r.of > 0 ? r.of : top)) * 100)}%` }} />
           </span>
-          <span className="min-w-12 shrink-0 whitespace-nowrap text-right text-small font-bold tabular-nums">{r.text ?? r.value}</span>
+          <span className="min-w-12 shrink-0 whitespace-nowrap text-right text-small font-semibold tabular-nums">{r.text ?? r.value}</span>
         </li>
       ))}
     </ul>

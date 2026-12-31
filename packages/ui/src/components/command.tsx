@@ -4,8 +4,9 @@ import { Command as CommandPrimitive } from 'cmdk';
 import { Search } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { cx } from '../cx';
+import { MENU_PADDING } from './overlay';
 
-// shadcn/ui "command" (cmdk), mapped to Absah tokens. Rows are 44 px (tap target), the selected row is papan-soft.
+// shadcn/ui "command" (cmdk), mapped to Absah tokens. Rows are 44 px on a phone and 40 on a laptop, radius 12; the selected row is papan-soft.
 // CommandDialog is left out: nothing here opens a command palette.
 
 function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>) {
@@ -14,7 +15,7 @@ function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive
 
 function CommandInput({ className, ...props }: ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="flex min-h-11 items-center gap-2 border-b border-garis px-3 focus-within:border-papan">
+    <div data-slot="command-input-wrapper" className="flex min-h-11 items-center gap-2 border-b border-hairline px-3 focus-within:border-papan">
       <Search aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-tinta-muted" />
       <CommandPrimitive.Input
         data-slot="command-input"
@@ -39,7 +40,8 @@ function CommandGroup({ className, ...props }: ComponentProps<typeof CommandPrim
     <CommandPrimitive.Group
       data-slot="command-group"
       className={cx(
-        'overflow-hidden p-1 text-tinta [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-small [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-tinta-muted',
+        MENU_PADDING,
+        'overflow-hidden text-tinta [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-small [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-tinta-muted',
         className,
       )}
       {...props}
@@ -56,7 +58,7 @@ function CommandItem({ className, ...props }: ComponentProps<typeof CommandPrimi
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cx(
-        'relative flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-md px-3 text-body text-tinta outline-hidden data-[disabled=true]:pointer-events-none data-[disabled=true]:text-tinta-muted data-[selected=true]:bg-papan-soft [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        'relative flex min-h-11 lg:min-h-10 cursor-pointer select-none items-center gap-2 rounded-md px-3 text-body text-tinta outline-hidden data-[disabled=true]:pointer-events-none data-[disabled=true]:text-tinta-muted data-[selected=true]:bg-papan-soft [&_svg]:pointer-events-none [&_svg]:shrink-0',
         className,
       )}
       {...props}

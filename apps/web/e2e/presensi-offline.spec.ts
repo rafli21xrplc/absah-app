@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { choose, createSchool, generateSessions, markStudents, onboardAdmin, pickStatus, sendReview } from './helpers';
+import { choose, createSchool, expectOneYellow, generateSessions, markStudents, onboardAdmin, pickStatus, sendReview } from './helpers';
 
 // The app's own server stays reachable here (the service worker that keeps the page shells is production-only);
 // what drops is the API, which is what "no signal" means for the session screens (PRS-08).
@@ -26,6 +26,7 @@ test('Guru mengisi dua sesi tanpa sinyal, lalu terkirim otomatis saat sinyal kem
   await page.goto('/hari-ini');
   await expect(page.getByRole('link', { name: /VII A/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /VII B/ })).toContainText('Belum diisi');
+  await expectOneYellow(page, '/hari-ini');
   // Both rosters are kept on the phone before the signal drops (the page keeps polling, so "network idle" never comes).
   await expect
     .poll(() =>
@@ -73,6 +74,7 @@ test('Guru mengisi dua sesi tanpa sinyal, lalu terkirim otomatis saat sinyal kem
   await expect(page.getByRole('heading', { name: 'Presensi VII A tersimpan di HP' })).toBeVisible();
   await expect(page.locator('main').getByText('Menunggu · 1')).toBeVisible();
   await expect(page.getByText('1 presensi menunggu dikirim.')).toBeVisible();
+  await expectOneYellow(page, 'Tersimpan di HP');
 
   await page.getByRole('link', { name: 'Kembali ke Hari ini' }).click();
   await expect(page.getByText(/Tanpa sinyal\. Daftar dari salinan di HP/)).toBeVisible();

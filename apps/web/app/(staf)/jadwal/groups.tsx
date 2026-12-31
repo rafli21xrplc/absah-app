@@ -198,7 +198,7 @@ export function GroupsTab({ data, canEdit, onChanged }: { data: ScheduleData; ca
                 {data.groups.map((g) => (
                   <TableRow key={g.id}>
                     <Th scope="row">
-                      <Button type="button" variant="secondary" aria-pressed={open === g.id} onClick={() => setOpen(g.id)}>
+                      <Button type="button" variant="secondary" size="36" aria-pressed={open === g.id} onClick={() => setOpen(g.id)}>
                         {g.name}
                       </Button>
                     </Th>
@@ -241,7 +241,7 @@ export function GroupsTab({ data, canEdit, onChanged }: { data: ScheduleData; ca
                 </Select>
               </Field>
               {data.subjects.length === 0 && <p className="m-0 text-small text-tinta-muted">{t.groupsNeedSubject}</p>}
-              <Button type="submit" loading={busy} disabled={data.subjects.length === 0}>
+              <Button variant="stabilo" type="submit" loading={busy} disabled={data.subjects.length === 0}>
                 {t.createGroup}
               </Button>
               {error && (

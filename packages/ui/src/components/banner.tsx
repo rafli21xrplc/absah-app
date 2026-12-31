@@ -6,13 +6,13 @@ import { PROSE_WIDTH } from './card-shell';
 
 export type BannerKind = 'info' | 'warning' | 'offline' | 'error';
 
-// The board's own text and border colours for banners are not in tokens.json, so the body is tinta and the border is the
-// status colour at low strength. The title keeps the status colour. Icon, bold title and colour always travel together.
+// v4: a soft fill, no visible line (the transparent one keeps an outline in forced colours). The body is tinta and the title
+// keeps the status colour. Icon, bold title and colour always travel together.
 const KIND: Record<BannerKind, { box: string; title: string; icon: typeof Info; role: 'status' | 'alert' }> = {
-  info: { box: 'border-papan/30 bg-papan-soft', title: 'text-papan', icon: Info, role: 'status' },
-  warning: { box: 'border-telat/30 bg-telat-soft', title: 'text-telat', icon: TriangleAlert, role: 'status' },
-  offline: { box: 'border-telat/30 bg-telat-soft', title: 'text-telat', icon: WifiOff, role: 'status' },
-  error: { box: 'border-alpa/30 bg-alpa-soft', title: 'text-alpa', icon: CircleAlert, role: 'alert' },
+  info: { box: 'bg-papan-soft', title: 'text-papan', icon: Info, role: 'status' },
+  warning: { box: 'bg-telat-soft', title: 'text-telat', icon: TriangleAlert, role: 'status' },
+  offline: { box: 'bg-telat-soft', title: 'text-telat', icon: WifiOff, role: 'status' },
+  error: { box: 'bg-alpa-soft', title: 'text-alpa', icon: CircleAlert, role: 'alert' },
 };
 
 export interface BannerProps {
@@ -32,10 +32,10 @@ export function Banner({ kind = 'info', title, children, icon, action, className
   const k = KIND[kind];
   const Icon = icon ?? k.icon;
   return (
-    <div role={k.role} className={cx('motion-banner-in flex items-start gap-3 rounded-md border px-4 py-3 text-body text-tinta', k.box, className)}>
+    <div role={k.role} className={cx('motion-banner-in flex items-start gap-3 rounded-ubin border border-transparent px-4 py-3 text-body text-tinta', k.box, className)}>
       <Icon aria-hidden strokeWidth={1.75} className={cx('mt-px size-5 shrink-0', k.title)} />
       <p className={cx('m-0 min-w-0 flex-1', PROSE_WIDTH)}>
-        <b className={cx('font-bold', k.title)}>{title ?? messages.banner[kind]}.</b> {children}
+        <b className={cx('font-semibold', k.title)}>{title ?? messages.banner[kind]}.</b> {children}
       </p>
       {action && <div className="shrink-0">{action}</div>}
     </div>

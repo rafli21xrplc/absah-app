@@ -2,7 +2,7 @@ import { expect, test, devices } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DAPODIK_FIXTURES } from './env';
-import { acceptInvite, choose, createSchool, fillSession, generateSessions, onboardAdmin } from './helpers';
+import { acceptInvite, choose, createSchool, expectOneYellow, fillSession, generateSessions, onboardAdmin } from './helpers';
 
 // The teacher's phone at its real width. Admin pages are covered under 500 px (NarrowScreenGuard, V10), so the `hp` project runs at
 // 500 px and every admin-driven spec there never sees a 412 px screen. This is where it is seen: a wali kelas (not an admin)
@@ -35,9 +35,18 @@ test('HP 412 px: wali kelas mengisi presensi dari Hari ini tanpa geser mendatar 
   await expect(page.getByText('Wali kelas VII A: Bu Wali HP.')).toBeVisible();
   generateSessions(schoolId);
 
+  // V4-F2 B3: the narrowest phone still says the whole status on the home card.
+  await wali.setViewportSize({ width: 320, height: 700 });
+  await wali.goto('/');
+  const chip = wali.getByText('Belum diisi', { exact: true });
+  await expect(chip).toBeVisible();
+  expect(await chip.evaluate((el) => el.scrollWidth <= el.clientWidth), 'chip "Belum diisi" tidak terpotong').toBe(true);
+  await wali.setViewportSize({ width: 412, height: 839 });
+
   await wali.goto('/hari-ini');
   const card = wali.getByRole('link', { name: /VII A/ });
   await expect(card).toHaveText('Isi presensi');
+  await expectOneYellow(wali, '/hari-ini');
   // A teacher is not sent away: no "Buka di layar yang lebih lebar" cover (that is for admins).
   await expect(wali.getByRole('alertdialog')).toHaveCount(0);
   const noSideScroll = () => wali.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);

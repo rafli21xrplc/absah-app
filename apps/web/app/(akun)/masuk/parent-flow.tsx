@@ -100,7 +100,7 @@ export function ParentFlow({ onSignedIn, onStage }: ParentFlowProps) {
           <b>{t.parentInfoBold}</b>
           {t.parentInfoAfter}
         </div>
-        <Button type="submit" size="52" loading={busy} disabled={!busy && !online} className="w-full">
+        <Button variant="stabilo" type="submit" size="52" loading={busy} disabled={!busy && !online} className="w-full">
           {online ? t.parentSend : t.submitOffline}
         </Button>
       </form>

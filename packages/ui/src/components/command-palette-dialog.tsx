@@ -18,7 +18,7 @@ export default function CommandPaletteDialog({ open, onOpenChange, groups, query
         <RDialog.Content
           onCloseAutoFocus={restoreFocus}
           aria-describedby="palette-hint"
-          className="popover-surface fixed left-1/2 top-[12vh] z-50 w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-lg border border-garis bg-kapur-raised text-tinta outline-none"
+          className="popover-surface fixed left-1/2 top-[12vh] z-50 w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-lg border border-transparent bg-kapur-raised text-tinta outline-none"
         >
           <RDialog.Title className="sr-only">{t.title}</RDialog.Title>
           <p id="palette-hint" className="sr-only">

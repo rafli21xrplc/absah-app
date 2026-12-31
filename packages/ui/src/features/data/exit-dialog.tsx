@@ -51,7 +51,7 @@ export function ExitDialog<V extends string>({ open, onOpenChange, title, descri
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="mb-1 p-0 text-small font-semibold text-tinta">{reasonLabel}</legend>
         {reasons.map((r) => (
-          <label key={r.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-garis-kuat bg-kapur-raised px-3 text-body text-tinta">
+          <label key={r.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-kontrol border border-garis-kuat bg-kapur-raised px-3 text-body text-tinta">
             <input type="radio" name="exit-reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} className="size-5 accent-papan" />
             {r.label}
           </label>

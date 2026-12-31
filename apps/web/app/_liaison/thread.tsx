@@ -81,7 +81,7 @@ export function LiaisonThreadView({ schoolId, studentId, timezone }: { schoolId:
   return (
     <section aria-label={`Buku penghubung ${thread.student.name}`} className="card-surface flex min-w-0 flex-col overflow-hidden rounded-kartu">
       <header className="flex items-center gap-3 border-b border-hairline px-4 py-3">
-        <Avatar name={thread.student.name} seed={thread.student.id} size={40} />
+        <Avatar name={thread.student.name} seed={thread.student.id} size={44} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-semibold">{thread.student.name}</span>
           <span className="text-small text-tinta-muted">Pesan baru muncul sendiri tiap 30 detik.</span>
@@ -115,7 +115,7 @@ export function LiaisonThreadView({ schoolId, studentId, timezone }: { schoolId:
               </span>
               {m.body !== null && m.retractedAt && <span className="px-1 text-small text-tinta-muted">Ditarik pengirim</span>}
               {m.canRetract && (
-                <Button variant="secondary" size="36" className="lg:min-h-8" onClick={() => setRetracting(m.id)}>
+                <Button variant="secondary" size="36" onClick={() => setRetracting(m.id)}>
                   Tarik pesan
                 </Button>
               )}
@@ -141,7 +141,7 @@ export function LiaisonThreadView({ schoolId, studentId, timezone }: { schoolId:
               }}
             />
           </Field>
-          <Button type="submit" loading={busy && !retracting} disabled={busy || !text.trim()} className="self-end">
+          <Button variant="stabilo" type="submit" loading={busy && !retracting} disabled={busy || !text.trim()} className="self-end">
             <Send aria-hidden strokeWidth={1.75} className="size-4" /> Kirim
           </Button>
         </form>

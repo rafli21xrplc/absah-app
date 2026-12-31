@@ -259,8 +259,8 @@ export function ScheduleGrid({
               )}
             </Select>
           </Field>
-          <IconButton variant="secondary" className="lg:size-9" label={t.previousOwner} disabled={index <= 0} onClick={() => go(index - 1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
-          <IconButton variant="secondary" className="lg:size-9" label={t.nextOwner} disabled={index >= owners.length - 1} onClick={() => go(index + 1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+          <IconButton variant="secondary" label={t.previousOwner} disabled={index <= 0} onClick={() => go(index - 1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+          <IconButton variant="secondary" label={t.nextOwner} disabled={index >= owners.length - 1} onClick={() => go(index + 1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
         </div>
         {mine?.slots && (
           <div className="flex flex-wrap gap-2">
@@ -303,9 +303,9 @@ export function ScheduleGrid({
               <ul className="m-0 grid list-none gap-2 p-0 md:grid-cols-2 xl:grid-cols-3">
                 {load.map((row) => (
                   <li key={row.id} className="flex items-center gap-3 rounded-ubin bg-ubin p-2">
-                    <span className={cx('inline-flex h-9 min-w-14 shrink-0 items-center justify-center rounded-md px-2 text-mini font-bold tabular-nums', tintClasses(row.id))}>{fill(t.loadHours, { n: row.hours })}</span>
+                    <span className={cx('inline-flex h-9 min-w-14 shrink-0 items-center justify-center rounded-md px-2 text-mini font-semibold tabular-nums', tintClasses(row.id))}>{fill(t.loadHours, { n: row.hours })}</span>
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-small font-bold">{row.name}</span>
+                      <span className="truncate text-small font-semibold">{row.name}</span>
                       <span className="truncate text-mini text-tinta-muted">{row.teachers.join(', ') || t.noTeacher}</span>
                     </span>
                   </li>

@@ -98,8 +98,8 @@ function Uks() {
             <Field label="Tanggal" className="w-56">
               <DateInput type="date" value={date} max={today} onChange={(e) => e.target.value && goDate(e.target.value > today ? today : e.target.value)} />
             </Field>
-            <IconButton variant="secondary" className="lg:size-9" label="Hari sebelumnya" onClick={() => goDate(shiftDate(date, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
-            <IconButton variant="secondary" className="lg:size-9" label="Hari berikutnya" disabled={isToday} onClick={() => goDate(shiftDate(date, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+            <IconButton variant="secondary" label="Hari sebelumnya" onClick={() => goDate(shiftDate(date, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+            <IconButton variant="secondary" label="Hari berikutnya" disabled={isToday} onClick={() => goDate(shiftDate(date, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
             {!isToday && (
               <Button variant="secondary" onClick={() => goDate(today)}>
                 Hari ini
@@ -260,7 +260,7 @@ function NewVisit({ schoolId, onDone }: { schoolId: string | null; onDone: (v: U
                 type="button"
                 variant="secondary"
                 aria-pressed={complaint === c}
-                className="rounded-full px-3 text-small lg:min-h-8 aria-pressed:border-papan aria-pressed:bg-papan-soft"
+                size="quick"
                 onClick={() => {
                   changed();
                   setComplaint(c);
@@ -294,7 +294,7 @@ function NewVisit({ schoolId, onDone }: { schoolId: string | null; onDone: (v: U
           }}
           options={OUTCOMES.map((o) => ({ value: o, label: OUTCOME_LABELS[o], hint: OUTCOME_HINTS[o] }))}
         />
-        <Button type="submit" loading={busy} className="w-full sm:w-auto sm:self-start">
+        <Button variant="stabilo" type="submit" loading={busy} className="w-full sm:w-auto sm:self-start">
           Simpan kunjungan
         </Button>
       </form>

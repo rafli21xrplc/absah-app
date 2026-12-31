@@ -62,7 +62,7 @@ export function Rules({ schoolId, manage, onCount }: { schoolId: string | null; 
         <EmptyState
           kind="empty"
           title="Belum ada aturan poin."
-          action={manage ? <Button onClick={() => setAdding(true)}>Aturan baru</Button> : undefined}
+          action={manage ? <Button variant="stabilo" onClick={() => setAdding(true)}>Aturan baru</Button> : undefined}
         >
           {manage ? 'Tambahkan pelanggaran dan prestasi yang bisa dicatat guru.' : 'Wakasek atau admin menambahkannya.'}
         </EmptyState>
@@ -73,7 +73,7 @@ export function Rules({ schoolId, manage, onCount }: { schoolId: string | null; 
               <Input type="search" className="w-full" aria-label="Cari aturan" placeholder="Cari aturan atau kategori" value={query} onChange={(e) => setQuery(e.target.value)} />
             </ToolbarSearch>
             {manage && (
-              <Button className="sm:ml-auto" onClick={() => setAdding(true)}>
+              <Button variant="stabilo" className="sm:ml-auto" onClick={() => setAdding(true)}>
                 Aturan baru
               </Button>
             )}

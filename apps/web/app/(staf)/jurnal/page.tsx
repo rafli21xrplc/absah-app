@@ -70,7 +70,7 @@ function Jurnal() {
           subtitle={subtitle}
           actions={
             !overview && person?.teacher ? (
-              <Button disabled={downloading !== null} onClick={() => download(person.teacher?.id ?? '')}>
+              <Button variant="stabilo" disabled={downloading !== null} onClick={() => download(person.teacher?.id ?? '')}>
                 {downloading ? <Spinner size={16} /> : <Download aria-hidden strokeWidth={1.75} className="size-4" />}
                 {downloading ? 'Menyiapkan…' : 'Unduh Excel'}
               </Button>
@@ -88,8 +88,8 @@ function Jurnal() {
           <Field label="Bulan" className="w-52">
             <DateInput type="month" value={month} max={current} onChange={(e) => e.target.value && goMonth(monthFrom(e.target.value, current))} />
           </Field>
-          <IconButton variant="secondary" className="lg:size-9" label="Bulan sebelumnya" onClick={() => goMonth(shiftMonth(month, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
-          <IconButton variant="secondary" className="lg:size-9" label="Bulan berikutnya" disabled={month >= current} onClick={() => goMonth(shiftMonth(month, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+          <IconButton variant="secondary" label="Bulan sebelumnya" onClick={() => goMonth(shiftMonth(month, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+          <IconButton variant="secondary" label="Bulan berikutnya" disabled={month >= current} onClick={() => goMonth(shiftMonth(month, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
           {month !== current && (
             <Button variant="secondary" onClick={() => goMonth(current)}>
               Bulan ini
@@ -98,11 +98,11 @@ function Jurnal() {
         </div>
         {manager && index >= 0 && (
           <div className="flex items-center gap-2">
-            <IconButton variant="secondary" className="lg:size-9" label="Guru sebelumnya" disabled={index <= 0} onClick={() => goTeacher(-1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+            <IconButton variant="secondary" label="Guru sebelumnya" disabled={index <= 0} onClick={() => goTeacher(-1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
             <span className="text-small text-tinta-muted">
               Guru {index + 1} dari {teachers.length}
             </span>
-            <IconButton variant="secondary" className="lg:size-9" label="Guru berikutnya" disabled={index >= teachers.length - 1} onClick={() => goTeacher(1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+            <IconButton variant="secondary" label="Guru berikutnya" disabled={index >= teachers.length - 1} onClick={() => goTeacher(1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
           </div>
         )}
       </div>

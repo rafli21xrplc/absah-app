@@ -64,7 +64,7 @@ export function UploadStep({ words, busy, onUpload }: { words: Source; busy: boo
             />
           </div>
           {problem && <Banner kind="error">{problem}</Banner>}
-          <Button type="submit" className="self-start" loading={busy}>
+          <Button variant="stabilo" type="submit" className="self-start" loading={busy}>
             {t.upload}
           </Button>
         </form>

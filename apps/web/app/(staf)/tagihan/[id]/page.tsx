@@ -187,7 +187,7 @@ function InvoiceView({ id }: { id: string }) {
               )}
               {payer ? (
                 <div className="flex flex-col gap-2">
-                  <Button disabled={busy || payment?.status === 'requested'} onClick={() => void pay('va')}>
+                  <Button variant="stabilo" disabled={busy || payment?.status === 'requested'} onClick={() => void pay('va')}>
                     <CreditCard aria-hidden strokeWidth={1.75} className="size-4" /> Bayar lewat Virtual Account
                   </Button>
                   <Button variant="secondary" disabled={busy || payment?.status === 'requested'} onClick={() => void pay('qris')}>

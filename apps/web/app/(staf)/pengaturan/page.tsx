@@ -164,7 +164,7 @@ export default function Pengaturan() {
                 )}
                 {ready && (
                   <div className="flex flex-wrap items-center gap-3">
-                    <Button size="48" variant={active ? 'secondary' : 'primary'} disabled={busy} onClick={() => void (active ? disable() : enable())}>
+                    <Button size="48" variant={active ? 'secondary' : 'stabilo'} disabled={busy} onClick={() => void (active ? disable() : enable())}>
                       {active ? 'Matikan notifikasi di HP ini' : 'Aktifkan notifikasi di HP ini'}
                     </Button>
                     {!active && <span className="text-small text-tinta-muted">Browser akan meminta izin sekali.</span>}

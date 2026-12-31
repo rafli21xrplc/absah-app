@@ -194,7 +194,7 @@ export default function NewPlacementsPage() {
                 {message}
               </p>
             )}
-            <Button type="submit" disabled={busy || picked.length === 0}>
+            <Button variant="stabilo" type="submit" disabled={busy || picked.length === 0}>
               {busy ? 'Menyimpan…' : `Tempatkan ${picked.length} siswa`}
             </Button>
           </form>

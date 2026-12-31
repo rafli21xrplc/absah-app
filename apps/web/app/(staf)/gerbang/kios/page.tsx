@@ -107,7 +107,7 @@ function Kios() {
               </li>
             ))}
           </ol>
-          <Button loading={busy && !revoking} disabled={busy} className="w-full sm:w-auto sm:self-start" onClick={() => void createPairing()}>
+          <Button variant="stabilo" loading={busy && !revoking} disabled={busy} className="w-full sm:w-auto sm:self-start" onClick={() => void createPairing()}>
             {pairing ? 'Buat kode baru' : 'Buat kode sambung'}
           </Button>
           {pairing && (

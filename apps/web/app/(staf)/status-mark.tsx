@@ -10,7 +10,7 @@ const LOOK: Record<AttendanceStatus, { soft: string; solid: string }> = {
   A: { soft: 'bg-alpa-soft text-alpa', solid: 'bg-alpa' },
 };
 
-const letter = 'inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-small font-bold';
+const letter = 'inline-flex size-6 shrink-0 items-center justify-center rounded-full text-small font-semibold';
 
 /**
  * An attendance status in a grid or a list: its letter and colour, never colour alone. Hadir is only its letter unless
@@ -38,7 +38,7 @@ export function Mark({ status, spelled = false, emptyText = 'Belum diisi' }: { s
     );
   }
   return (
-    <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-md py-0.5 pl-0.5 pr-2 text-mini font-bold', LOOK[status].soft)}>
+    <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full py-0.5 pl-0.5 pr-2 text-small font-semibold', LOOK[status].soft)}>
       <span aria-hidden className={cx(letter, 'text-on-papan', LOOK[status].solid)}>
         {status}
       </span>

@@ -213,7 +213,7 @@ function ContactsView() {
                 Kontak tersimpan.
               </p>
             )}
-            <Button type="submit" disabled={busy}>
+            <Button variant="stabilo" type="submit" disabled={busy}>
               {busy ? 'Menyimpan…' : 'Simpan kontak'}
             </Button>
           </div>

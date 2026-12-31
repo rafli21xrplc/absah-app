@@ -264,3 +264,20 @@ export function rekapRombel(page: Page, rombel: string): Locator {
     .filter({ has: page.getByRole('link', { name: `Rekap ${rombel}` }) });
   return page.getByRole('row', { name: new RegExp(`^${rombel}`) }).or(card);
 }
+
+/**
+ * v4: at most one yellow (stabilo) thing shows on a screen, buttons and markers alike: anything visible filled with the
+ * `stabilo` token counts. A soft expect, so one run lists every screen that breaks it.
+ */
+export async function expectOneYellow(page: Page, screen: string) {
+  const yellow = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.background = 'var(--stabilo)';
+    const stabilo = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return [...document.querySelectorAll<HTMLElement>('body *')]
+      .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible' && getComputedStyle(el).backgroundColor === stabilo)
+      .map((el) => el.textContent?.trim().slice(0, 30) || el.tagName);
+  });
+  expect.soft(yellow.length, `kuning di ${screen}: ${yellow.join(' | ')}`).toBeLessThanOrEqual(1);
+}

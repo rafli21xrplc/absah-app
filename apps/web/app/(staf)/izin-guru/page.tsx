@@ -85,7 +85,7 @@ function IzinGuru() {
         subtitle={decides ? 'Putuskan izin guru yang menunggu' + (teaches ? ', atau ajukan izin Anda sendiri.' : '.') : 'Ajukan izin sakit, izin, atau dinas luar. Wakasek yang memutuskan.'}
         actions={
           teaches ? (
-            <Button onClick={() => setAsking((n) => n + 1)}>
+            <Button variant="stabilo" onClick={() => setAsking((n) => n + 1)}>
               Ajukan izin
             </Button>
           ) : undefined

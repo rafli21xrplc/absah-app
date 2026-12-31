@@ -6,6 +6,7 @@ import { messages } from '../../messages/id';
 import { cx } from '../cx';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
 import { AccountSummary, AccountTrigger, SchoolTrigger, type SchoolChoice } from './sidebar-menus';
+import { MENU_PADDING } from './overlay';
 
 const t = messages.sidebar;
 
@@ -18,8 +19,8 @@ export function SchoolPopover({ schools, activeId, onSelect, defaultOpen }: { sc
       <PopoverTrigger asChild>
         <SchoolTrigger school={active} />
       </PopoverTrigger>
-      <PopoverContent align="start" aria-label={t.chooseSchool} className="flex w-60 flex-col gap-1 p-2">
-        <p className="m-0 px-3 py-1 text-small font-bold uppercase text-tinta-muted">{t.chooseSchool}</p>
+      <PopoverContent align="start" aria-label={t.chooseSchool} className={cx('flex w-60 flex-col gap-1', MENU_PADDING)}>
+        <p className="m-0 px-3 py-1 text-small font-semibold uppercase text-tinta-muted">{t.chooseSchool}</p>
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
           {schools.map((s) => (
             <li key={s.id}>
@@ -60,7 +61,7 @@ export function AccountPopover({ name, detail, email, defaultOpen, children }: {
         side="top"
         align="start"
         aria-label={t.accountMenu}
-        className="flex w-60 flex-col gap-1 p-2"
+        className={cx('flex w-60 flex-col gap-1', MENU_PADDING)}
         // A link or a button marked data-menu-close ends the visit to the menu; the theme switch inside it does not.
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('a, [data-menu-close]')) setOpen(false);

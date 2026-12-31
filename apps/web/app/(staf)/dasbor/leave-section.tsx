@@ -68,7 +68,7 @@ export function LeaveSection({ section, onDecided }: { section: Section<LeaveReq
         {items.map((l) => (
           <ListCardRow
             key={l.id}
-            lead={<Avatar name={l.student.name} seed={l.student.enrollmentId} size={38} />}
+            lead={<Avatar name={l.student.name} seed={l.student.enrollmentId} size={36} />}
             title={l.student.name}
             tags={
               <>

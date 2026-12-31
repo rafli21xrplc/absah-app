@@ -165,12 +165,12 @@ function AbsenGuru() {
                   </p>
                 )}
                 {today.schoolDay && !a && (
-                  <Button type="button" size="52" loading={busy} disabled={busy} className="w-full" onClick={() => void act('check-in')}>
+                  <Button variant="stabilo" type="button" size="52" loading={busy} disabled={busy} className="w-full" onClick={() => void act('check-in')}>
                     <LogIn aria-hidden strokeWidth={1.75} className="size-5" /> Absen masuk
                   </Button>
                 )}
                 {a && (
-                  <Button type="button" size="52" variant={a.checkedOutAt ? 'secondary' : 'primary'} loading={busy} disabled={busy} className="w-full" onClick={() => void act('check-out')}>
+                  <Button type="button" size="52" variant={a.checkedOutAt ? 'secondary' : 'stabilo'} loading={busy} disabled={busy} className="w-full" onClick={() => void act('check-out')}>
                     <LogOut aria-hidden strokeWidth={1.75} className="size-5" /> {a.checkedOutAt ? 'Perbarui jam pulang' : 'Absen pulang'}
                   </Button>
                 )}

@@ -114,7 +114,7 @@ export function NewNote({ schoolId, today, onDone }: { schoolId: string | null; 
             />
           </Field>
         )}
-        <Button type="submit" loading={busy} className="w-full sm:w-auto sm:self-start">
+        <Button variant="stabilo" type="submit" loading={busy} className="w-full sm:w-auto sm:self-start">
           Simpan catatan
         </Button>
       </form>

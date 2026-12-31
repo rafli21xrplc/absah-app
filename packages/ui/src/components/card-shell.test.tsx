@@ -16,10 +16,10 @@ const classes = (el: Element | null) => (el?.className ?? '').split(/\s+/);
 
 // UIX-01 S1/W2: one shell for every white card. The page never writes a radius or a padding on a card.
 describe('card shell (S1, W2)', () => {
-  it('is radius 20, padding 16 on a phone and 20 on a laptop, a transparent border', () => {
+  it('is radius 24, padding 16 on a phone and 24 on a laptop, a transparent border', () => {
     expect(CARD_SURFACE).toContain('rounded-kartu');
     expect(CARD_SURFACE).toContain('border-transparent');
-    expect(CARD_PADDING).toBe('p-4 lg:p-5');
+    expect(CARD_PADDING).toBe('p-4 lg:p-6');
     expect(CARD_SHELL).toBe(`${CARD_SURFACE} ${CARD_PADDING}`);
   });
 

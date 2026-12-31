@@ -84,7 +84,7 @@ function Shell(props: {
       )}
       <WizardNav onBack={props.onBack} backLabel={t.back}>
         {props.extra}
-        <Button type="submit" loading={props.busy}>
+        <Button variant="stabilo" type="submit" loading={props.busy}>
           {props.submitLabel ?? t.next}
         </Button>
       </WizardNav>
@@ -369,6 +369,7 @@ export function InviteStep({ schoolId, onDone, onBack }: StepProps) {
 
       <WizardNav onBack={onBack} backLabel={t.back}>
         <Button
+          variant="stabilo"
           loading={finishing}
           onClick={() => {
             setFinishing(true);

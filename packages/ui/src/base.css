@@ -35,7 +35,7 @@ a {
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--garis-kuat);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-kontrol);
   background: var(--kapur-raised);
   color: var(--tinta);
   font-size: var(--text-body);
@@ -45,11 +45,10 @@ a {
   padding: 12px;
   min-height: 96px;
 }
-/* From 1024 px (mouse) a bare control is as thin as Input: 36 px, 14 px text. Phones keep 44. */
+/* From 1024 px (mouse) a bare control has the 14 px text of Input. It stays 44 px high. */
 @media (min-width: 1024px) {
   :where(input:not([class]):not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'], [type='range'], [type='color'])),
   :where(select:not([class])) {
-    min-height: 36px;
     font-size: var(--text-isi);
   }
 }
@@ -80,6 +79,52 @@ input[type='radio'] {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--kapur);
+}
+
+/* A focused bare control also takes the board border and a soft halo, like Input. */
+:where(input:not([class]):not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'], [type='range'], [type='color']), textarea:not([class]), select:not([class])):focus-visible {
+  border-color: var(--papan);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--papan) 26%, transparent);
+}
+
+/* The search box of a toolbar has no line. It is white on the page canvas and `ubin` on a white surface (a card, a flat list
+   page, or the staff page area from 1024 px), so it is always visible against what it stands on. */
+.kolom-cari {
+  background: var(--kapur-raised);
+  box-shadow: var(--shadow-halus);
+}
+.card-surface .kolom-cari,
+[data-page='daftar'] .kolom-cari {
+  background: var(--ubin);
+  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  .surface-content .kolom-cari {
+    background: var(--ubin);
+    box-shadow: none;
+  }
+}
+
+/* The track of a segmented control: `ubin` on a white surface (as the search box above), `track` on the page canvas, where
+   `ubin` is the canvas colour itself. */
+.wadah-pilih {
+  background: var(--track);
+}
+.card-surface .wadah-pilih {
+  background: var(--ubin);
+}
+@media (min-width: 1024px) {
+  .surface-content .wadah-pilih {
+    background: var(--ubin);
+  }
+}
+
+/* Forced colours drop the fills that mark a chosen tab, segment, chip or choice; an outline says it again. */
+@media (forced-colors: active) {
+  :where([aria-pressed='true'], [aria-selected='true'], [aria-current='page']):not(:focus-visible) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
 }
 
 /* Side menu (v3, light): the same papan ring, with a gap in the menu's own colour. Stabilo is never a focus ring. */
@@ -365,8 +410,8 @@ input[type='radio'] {
   }
 }
 
-/* The soft surface of popovers (Select, pickers). No shadow token exists; the border carries the edge in the dark theme. It
-   appears without animation: a dropdown is not one of the 12 motions of the Motion-UI board. */
+/* The soft surface of popovers (Select, pickers): shadow-lapis and no line (DESIGN v4 Bab 3: in the dark theme depth comes
+   from the colours). It appears without animation: a dropdown is not one of the 12 motions of the Motion-UI board. */
 .popover-surface {
-  box-shadow: 0 12px 28px -10px color-mix(in srgb, black 28%, transparent), 0 2px 6px -2px color-mix(in srgb, black 12%, transparent);
+  box-shadow: var(--shadow-lapis);
 }

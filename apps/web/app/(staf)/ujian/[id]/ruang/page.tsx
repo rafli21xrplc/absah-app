@@ -273,7 +273,7 @@ function NewRoom({ periodId, schoolId, staff, onCreated }: { periodId: string; s
           </Select>
         </Field>
         {error && <Banner kind="error">{error}</Banner>}
-        <Button type="submit" disabled={busy}>
+        <Button variant="stabilo" type="submit" disabled={busy}>
           {busy ? 'Menyimpan…' : 'Tambah ruang'}
         </Button>
       </form>

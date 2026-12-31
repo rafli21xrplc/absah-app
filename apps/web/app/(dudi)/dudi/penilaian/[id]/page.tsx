@@ -90,7 +90,7 @@ export default function DudiAssessmentFormPage() {
                 <span className={forms.label}>Catatan (boleh kosong)</span>
                 <Textarea rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
               </label>
-              <Button type="submit" disabled={busy}>
+              <Button variant="stabilo" type="submit" disabled={busy}>
                 {busy ? 'Menyimpan…' : form.assessment ? 'Simpan perbaikan' : 'Simpan penilaian'}
               </Button>
             </form>
