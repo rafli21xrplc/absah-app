@@ -169,10 +169,13 @@ export function StaffForm({ onSignedIn, onStage }: StaffFormProps) {
           {label}
         </Button>
       </form>
-      {AUTH.passwordReset && (
+      {AUTH.passwordReset ? (
         <p className="m-0 mt-4 text-center text-body-strong font-bold">
           <Link href="/lupa">{t.forgot}</Link>
         </p>
+      ) : (
+        // No reset by email: the admin asks Absah for a one-time link (AKUN-01).
+        <p className="m-0 mt-4 text-center text-small text-tinta-muted">{t.forgotAsk}</p>
       )}
     </div>
   );

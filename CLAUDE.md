@@ -65,6 +65,8 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - A route whose answer holds a secret (staff invitation, kiosk pairing, API key, webhook) answers a resend with 409
   shown_once (ADR 0006): lib/shown-once.tsx reloads the list and offers a new one. A queued presensi refused with 403/404
   says it cannot be sent from this account, never that it was not recorded (lib/sync-sessions.ts).
+- /sandi-baru#<token> (AKUN-01): the operator's one-time link, public, same token handling as invitations; it posts
+  /api/auth/reset-password. There is no token check endpoint, so a dead link shows on save. /lupa stays hidden.
 - Better Auth endpoints go through lib/auth.ts. Invitation tokens are read from the #fragment, removed
   from the address bar, and sent only in POST bodies.
 
