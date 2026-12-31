@@ -1,11 +1,11 @@
 'use client';
 
 import { WorkspaceExport, WorkspaceExportDownload, WorkspaceExportList, WORKSPACE_EXPORT_RETENTION_DAYS } from '@absah/contracts';
-import { Banner, Button, Card, Chip, cx, DataHeader, EmptyState, LoadingState, PageMain, type ChipTone } from '@absah/ui';
+import { Banner, Button, Card, Chip, cx, DataHeader, EmptyState, LoadingState, PageMain, type ChipTone, messages } from '@absah/ui';
 import { CircleAlert, Download, FileArchive, FileCheck, FileX, Images, Loader, ShieldCheck, Table2, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
-import { availableUntil, EXPORT_POLL_MS, EXPORT_STATUS_LABELS, exportSummary, hasQueued } from '@/lib/workspace-export';
+import { availableUntil, downloadFailure, type DownloadFailure, EXPORT_POLL_MS, EXPORT_STATUS_LABELS, exportSummary, hasQueued } from '@/lib/workspace-export';
 import { useWorkspace } from '@/lib/workspace';
 
 const CONTENTS: { icon: LucideIcon; title: string; text: string }[] = [
@@ -23,6 +23,11 @@ const LOOK: Record<WorkspaceExport['status'], { icon: LucideIcon; tone: ChipTone
 const dateTime = (timezone: string, iso: string) =>
   new Intl.DateTimeFormat('id-ID', { timeZone: timezone, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 
+/** A message that appears away from the tapped button is brought on screen; "nearest" does nothing when it already is. */
+const reveal = (el: HTMLElement | null) => {
+  el?.scrollIntoView({ block: 'nearest' });
+};
+
 /** Unduh data sekolah (PLT-11): the admin takes the school's data along as a ZIP of CSV files and uploaded files. */
 export default function EksporDataPage() {
   const { schoolId, me, isAdmin } = useWorkspace();
@@ -31,6 +36,8 @@ export default function EksporDataPage() {
   const [includeFiles, setIncludeFiles] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // A download that did not happen is said beside its own button, per export.
+  const [failures, setFailures] = useState<Partial<Record<string, DownloadFailure>>>({});
   const requestKey = useRef<string | null>(null);
 
   const load = useCallback(() => api('/workspace/exports', WorkspaceExportList, { schoolId }).then((r) => r.items), [schoolId]);
@@ -79,14 +86,18 @@ export default function EksporDataPage() {
   async function download(id: string) {
     // The tab is opened inside the click so a popup blocker lets it through; the link is only known after the call.
     const tab = window.open('', '_blank');
+    setFailures((f) => ({ ...f, [id]: undefined }));
     try {
       const link = await api(`/workspace/exports/${id}/download`, WorkspaceExportDownload, { schoolId });
       if (tab) tab.location.href = link.url;
       else window.location.assign(link.url);
     } catch (err) {
       tab?.close();
-      setMessage({ ok: false, text: err instanceof ApiError ? err.message : 'Tidak bisa membuka berkas.' });
-      void load().then(setItems);
+      setFailures((f) => ({ ...f, [id]: downloadFailure(err) }));
+      // The refusal may mean the list is out of date (the file has expired meanwhile).
+      void load()
+        .then(setItems)
+        .catch(() => undefined);
     }
   }
 
@@ -102,14 +113,17 @@ export default function EksporDataPage() {
   return (
     <PageMain width="full">
       <DataHeader title="Unduh data sekolah" subtitle="Bawa semua data sekolah dalam satu berkas ZIP: tabel yang bisa dibuka di Excel dan berkas unggahan." />
-      {message &&
-        (message.ok ? (
-          <Banner kind="info" title="Tersimpan">
-            {message.text}
-          </Banner>
-        ) : (
-          <Banner kind="error">{message.text}</Banner>
-        ))}
+      {message && (
+        <div ref={reveal} className="scroll-mt-20">
+          {message.ok ? (
+            <Banner kind="info" title="Tersimpan">
+              {message.text}
+            </Banner>
+          ) : (
+            <Banner kind="error">{message.text}</Banner>
+          )}
+        </div>
+      )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start">
         <div className="flex flex-col gap-4">
           <Card as="section" padding="lg" aria-labelledby="buat" className="flex flex-col gap-4">
@@ -157,7 +171,7 @@ export default function EksporDataPage() {
               <li>Isinya data semua siswa. Simpan di tempat aman dan jangan dibagikan.</li>
               <li>Berkas dihapus otomatis {WORKSPACE_EXPORT_RETENTION_DAYS} hari setelah dibuat.</li>
               <li>Setiap unduhan tercatat atas nama Anda.</li>
-              <li>Data TPPK hanya ikut bila Anda anggota tim TPPK.</li>
+              <li>{messages.pengaduan.exportNote}</li>
             </ul>
           </Card>
         </div>
@@ -175,32 +189,77 @@ export default function EksporDataPage() {
           {items && items.length > 0 && (
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
               {items.map((e) => (
-                <Card as="li" key={e.id} aria-label={`Unduhan ${dateTime(timezone, e.createdAt)}`} className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                  <span aria-hidden className={cx('inline-flex size-10 shrink-0 items-center justify-center rounded-ubin', LOOK[e.status].tile)}>
-                    {(() => {
-                      const Icon = LOOK[e.status].icon;
-                      return <Icon strokeWidth={1.75} className={cx('size-5', e.status === 'queued' && 'motion-spin')} />;
-                    })()}
-                  </span>
-                  <span className="flex min-w-48 flex-1 flex-col gap-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <Chip tone={LOOK[e.status].tone}>{EXPORT_STATUS_LABELS[e.status]}</Chip>
-                      <span className="text-small text-tinta-muted">diminta {dateTime(timezone, e.createdAt)}</span>
-                    </span>
-                    <span className="text-isi">{exportSummary(e)}</span>
-                    {e.status === 'done' && e.finishedAt && <span className="text-small text-tinta-muted">Tersedia sampai {dateTime(timezone, availableUntil(e.finishedAt))}.</span>}
-                  </span>
-                  {e.status === 'done' && e.finishedAt && (
-                    <Button variant="secondary" onClick={() => void download(e.id)}>
-                      <Download aria-hidden strokeWidth={1.75} className="size-4" /> Unduh {e.fileName ?? 'berkas'}
-                    </Button>
-                  )}
-                </Card>
+                <ExportRow
+                  key={e.id}
+                  item={e}
+                  timezone={timezone}
+                  failure={failures[e.id]}
+                  preparing={busy}
+                  canPrepare={!busy && !queued}
+                  onDownload={() => void download(e.id)}
+                  onPrepare={() => void request()}
+                />
               ))}
             </ul>
           )}
         </section>
       </div>
     </PageMain>
+  );
+}
+
+/** One export in the history. A file the API will never hand out again offers a new one in place of "Unduh". */
+function ExportRow({
+  item: e,
+  timezone,
+  failure,
+  preparing,
+  canPrepare,
+  onDownload,
+  onPrepare,
+}: {
+  item: WorkspaceExport;
+  timezone: string;
+  failure: DownloadFailure | undefined;
+  preparing: boolean;
+  canPrepare: boolean;
+  onDownload: () => void;
+  onPrepare: () => void;
+}) {
+  const outdated = failure?.outdated === true;
+  const look = LOOK[outdated ? 'failed' : e.status];
+  const Icon = look.icon;
+  const finishedAt = e.status === 'done' ? e.finishedAt : null;
+  return (
+    <Card as="li" aria-label={`Unduhan ${dateTime(timezone, e.createdAt)}`} className="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <span aria-hidden className={cx('inline-flex size-10 shrink-0 items-center justify-center rounded-ubin', look.tile)}>
+        <Icon strokeWidth={1.75} className={cx('size-5', e.status === 'queued' && 'motion-spin')} />
+      </span>
+      <span className="flex min-w-48 flex-1 flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <Chip tone={look.tone}>{outdated ? messages.dataExport.outdatedLabel : EXPORT_STATUS_LABELS[e.status]}</Chip>
+          <span className="text-small text-tinta-muted">diminta {dateTime(timezone, e.createdAt)}</span>
+        </span>
+        <span className="text-isi">{exportSummary(e)}</span>
+        {finishedAt && !outdated && <span className="text-small text-tinta-muted">Tersedia sampai {dateTime(timezone, availableUntil(finishedAt))}.</span>}
+      </span>
+      {finishedAt && (
+        // One button in one place, so keyboard focus stays when "Unduh" turns into "Siapkan berkas baru".
+        <Button variant="secondary" disabled={outdated && !canPrepare} loading={outdated && preparing} onClick={outdated ? onPrepare : onDownload}>
+          {outdated ? (
+            messages.dataExport.prepareNew
+          ) : (
+            <>
+              <Download aria-hidden strokeWidth={1.75} className="size-4" /> Unduh {e.fileName ?? 'berkas'}
+            </>
+          )}
+        </Button>
+      )}
+      {failure && (
+        <p ref={reveal} role="alert" className="m-0 w-full text-small text-alpa">
+          {failure.text}
+        </p>
+      )}
+    </Card>
   );
 }

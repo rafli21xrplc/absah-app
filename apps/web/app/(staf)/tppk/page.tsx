@@ -1,7 +1,7 @@
 'use client';
 
 import { TppkCaseList, TppkReportList } from '@absah/contracts';
-import { Badge, Banner, DataCard, DataHeader, EmptyState, ErrorState, PageMain, SegmentedControl, SkeletonRows, StatCard } from '@absah/ui';
+import { Badge, Banner, DataCard, DataHeader, EmptyState, ErrorState, PageMain, SegmentedControl, SkeletonRows, StatCard, messages } from '@absah/ui';
 import { ChevronRight, FolderCheck, FolderOpen, Inbox, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ import { CATEGORY_LABELS } from '@/lib/tppk';
 import { useWorkspace } from '@/lib/workspace';
 import { TppkOff, when } from './parts';
 
-/** Papan TPPK (KSW-07): new reports first, then the cases. Members only; every load is audited. */
+/** Papan pengaduan (KSW-07): new reports first, then the cases. Members only; every load is audited. */
 export default function TppkPage() {
   return (
     <IfCap name="student.tppk" fallback={<TppkOff />}>
@@ -35,7 +35,7 @@ function Board() {
         setReports(r);
         setCases(c);
       })
-      .catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'Tidak bisa memuat papan TPPK.'));
+      .catch((err: unknown) => setError(err instanceof ApiError ? err.message : messages.pengaduan.boardError));
   }, [schoolId]);
   useEffect(load, [load]);
 
@@ -45,14 +45,14 @@ function Board() {
 
   return (
     <PageMain width="full">
-      <DataHeader title="TPPK" subtitle="Laporan kekerasan dan penanganannya. Hanya anggota TPPK yang melihat halaman ini." />
+      <DataHeader title={messages.pengaduan.name} subtitle={messages.pengaduan.boardSubtitle} />
       <Banner kind="info" title="Setiap pembukaan tercatat">
         Laporan dan kasus yang Anda buka masuk catatan akses. Jangan menyalin isinya ke grup atau tempat lain.
       </Banner>
       {error && <ErrorState title={error} onRetry={load} />}
 
       {reports && cases && (
-        <ul aria-label="Ringkasan TPPK" className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3">
+        <ul aria-label={messages.pengaduan.boardSummary} className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3">
           <li className="flex">
             <StatCard className="flex-1" title="Laporan baru" tone={reports.items.length > 0 ? 'alpa' : 'netral'} icon={Inbox} value={reports.items.length} unit="laporan" note={reports.items.length > 0 ? 'Belum dibuatkan kasus' : 'Tidak ada yang menunggu'} />
           </li>

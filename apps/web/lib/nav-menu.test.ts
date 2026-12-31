@@ -114,8 +114,8 @@ describe('TPPK in the menu (UIX-01 11a)', () => {
       .flatMap((g) => g.items)
       .filter((i) => i.href.startsWith('/tppk'))
       .map((i) => [i.label, i.href]);
-  const reports = ['TPPK: laporan dan kasus', '/tppk'];
-  const team = ['Tim TPPK', '/tppk/tim'];
+  const reports = ['Pengaduan: laporan dan kasus', '/tppk'];
+  const team = ['Penerima pengaduan', '/tppk/tim'];
 
   it('a member of the team gets the reports and cases, whatever their role', () => {
     for (const role of ['guru', 'wali_kelas', 'kepsek', 'guru_bk'] as Role[]) expect(tppk([role], true), role).toEqual([reports]);

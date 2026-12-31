@@ -16,7 +16,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 type Channel = { state: 'loading' } | { state: 'closed' } | { state: 'open'; schoolName: string };
 
 /**
- * Lapor ke TPPK (KSW-06): calm and short. Anonymous by default; an anonymous report is sent without
+ * Sampaikan pengaduan (KSW-06): calm and short. Anonymous by default; an anonymous report is sent without
  * cookies, so not even the session travels with it. Nothing is stored in the browser.
  */
 function LaporForm() {
@@ -124,6 +124,9 @@ function LaporForm() {
       <p className="m-0 text-body">{t.privacy}</p>
       <Banner kind="warning" title={t.safetyTitle}>
         {t.safety}
+      </Banner>
+      <Banner kind="info" title={t.principalTitle}>
+        {t.principalBody} {t.pokjaDirect}
       </Banner>
 
       <form className="flex flex-col gap-5" onSubmit={(e) => void submit(e)}>

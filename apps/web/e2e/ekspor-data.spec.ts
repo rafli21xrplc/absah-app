@@ -23,6 +23,18 @@ test('Unduh data sekolah: admin meminta, pekerja menyelesaikan, berkas ZIP bisa 
   await expect(page.getByText('Siap diunduh')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(/\d+ tabel/)).toBeVisible();
 
+  // A refused download (complaint data, requester no longer a recipient) is said beside its button, and the list stays.
+  const refusal = 'Ekspor ini memuat data pengaduan. Hanya pembuatnya yang masih menjadi penerima yang bisa mengunduh.';
+  await page.route('**/api/v1/workspace/exports/*/download', (route) =>
+    route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'FORBIDDEN', message: refusal, requestId: 'e2e' }) }),
+  );
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Unduh data-sekolah-/ }) });
+  await row.getByRole('button', { name: /^Unduh data-sekolah-/ }).click();
+  await expect(row.getByRole('alert')).toHaveText(refusal);
+  await expect(row).toContainText('Siap diunduh');
+  await page.unroute('**/api/v1/workspace/exports/*/download');
+  for (const tab of context.pages()) if (tab !== page) await tab.close().catch(() => undefined);
+
   // "Unduh" opens a tab (a download never navigates it) and the link is what the API answered.
   const answered = page.waitForResponse((r) => r.url().endsWith('/download') && r.request().method() === 'GET');
   await page.getByRole('button', { name: /^Unduh data-sekolah-/ }).click();
@@ -38,4 +50,24 @@ test('Unduh data sekolah: admin meminta, pekerja menyelesaikan, berkas ZIP bisa 
 
   // A fresh request is allowed once the first one is done.
   await expect(page.getByRole('button', { name: 'Siapkan berkas' })).toBeEnabled();
+
+  // An export made before the security update is refused for good (409 outdated): said at the tapped button, on screen, and the
+  // card stops offering it. The one action left is to prepare a new file.
+  const outdated = 'Ekspor ini dibuat sebelum pembaruan keamanan dan tidak bisa diunduh lagi. Siapkan berkas baru.';
+  await page.route('**/api/v1/workspace/exports/*/download', (route) =>
+    route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 'CONFLICT', message: outdated, requestId: 'e2e', details: { reason: 'outdated' } }) }),
+  );
+  await page.reload();
+  const old = page.getByRole('listitem', { name: /^Unduhan / });
+  await old.getByRole('button', { name: /^Unduh data-sekolah-/ }).click();
+  await expect(old.getByRole('alert')).toHaveText(outdated);
+  await expect(old.getByRole('alert')).toBeInViewport();
+  await expect(old).not.toContainText('Siap diunduh');
+  await expect(old).not.toContainText('Tersedia sampai');
+  await expect(old).toContainText('Tidak bisa diunduh');
+  await expect(old.getByRole('button', { name: /^Unduh / })).toHaveCount(0);
+  for (const tab of context.pages()) if (tab !== page) await tab.close().catch(() => undefined);
+  await old.getByRole('button', { name: 'Siapkan berkas baru' }).click();
+  await expect(page.getByText(/Permintaan diterima/)).toBeInViewport();
+  await expect(page.getByRole('listitem', { name: /^Unduhan / })).toHaveCount(2);
 });

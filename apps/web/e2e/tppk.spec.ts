@@ -1,22 +1,30 @@
 import { expect, test } from '@playwright/test';
-import { choose, createSchool, onboardAdmin } from './helpers';
+import { randomUUID } from 'node:crypto';
+import { acceptInvite, choose, createSchool, onboardAdmin } from './helpers';
 
-test('TPPK: admin menunjuk tim, laporan anonim hanya untuk anggota, kode lacak mengikuti penanganan', async ({ page, browser }) => {
+test('Pengaduan: admin menunjuk penerima, laporan anonim hanya untuk anggota, kode lacak mengikuti penanganan', async ({ page, browser }) => {
   const { schoolId, inviteUrl, email } = createSchool('SMP Lapor E2E', 'smp');
   await onboardAdmin(page, inviteUrl, email);
 
-  // Not on the team yet: even the admin cannot open reports.
+  // Not a recipient yet: even the admin cannot open reports.
   const refused = await page.request.get('/api/v1/tppk/reports', { headers: { 'x-school-id': schoolId } });
   expect(refused.status()).toBe(403);
 
-  // The admin forms the team (just themself here: below 3 is warned, not refused) and prints the poster.
+  // The admin appoints (just themself here: below the minimum is warned, not refused) and prints the poster.
   await page.goto('/tppk/tim');
-  await expect(page.getByText('Belum ada anggota.')).toBeVisible();
-  await page.getByRole('group', { name: 'Pilih anggota TPPK' }).getByLabel('Admin E2E').check();
-  await page.getByRole('button', { name: 'Simpan tim' }).click();
-  await expect(page.getByText('Tim TPPK tersimpan.')).toBeVisible();
-  await expect(page.getByRole('note')).toContainText('minimal 3 orang. Saat ini 1.');
-  await expect(page.getByRole('img', { name: 'QR kanal lapor TPPK' })).toBeVisible();
+  await expect(page.getByText('Belum ada penerima pengaduan.')).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('belum bisa dibaca siapa pun');
+  await page.getByRole('group', { name: 'Pilih penerima pengaduan' }).getByLabel('Admin E2E').check();
+  await page.getByRole('button', { name: 'Simpan penerima' }).click();
+  await expect(page.getByText('Penerima pengaduan tersimpan.')).toBeVisible();
+  // The minimum is the API's (BSAN-01): with 1 nothing is warned any more, above 1 the page says how many.
+  const team = await page.request.get('/api/v1/tppk/members', { headers: { 'x-school-id': schoolId } });
+  const { minimum } = (await team.json()) as { minimum: number };
+  if (minimum > 1) await expect(page.getByRole('note')).toContainText(`minimal ${minimum} orang. Saat ini 1.`);
+  else await expect(page.getByRole('note')).toHaveCount(0);
+  // With one recipient and no warning, a second one is only suggested (KM-3).
+  await expect(page.getByText('Sebaiknya ada 2 penerima, agar ada pengganti.')).toHaveCount(minimum > 1 ? 0 : 1);
+  await expect(page.getByRole('img', { name: 'QR kanal pengaduan' })).toBeVisible();
   const posterLink = ((await page.getByTestId('report-link').textContent()) ?? '').trim();
   expect(posterLink).toContain(`/lapor?s=${schoolId}`);
 
@@ -24,8 +32,10 @@ test('TPPK: admin menunjuk tim, laporan anonim hanya untuk anggota, kode lacak m
   const context = await browser.newContext();
   const student = await context.newPage();
   await student.goto(posterLink);
-  await expect(student.getByRole('heading', { name: 'Lapor ke TPPK' })).toBeVisible();
+  await expect(student.getByRole('heading', { name: 'Sampaikan pengaduan' })).toBeVisible();
   await expect(student.getByText('SMP Lapor E2E')).toBeVisible();
+  await expect(student.getByText('Bila yang dilaporkan kepala sekolah')).toBeVisible();
+  await expect(student.getByText('Anda juga boleh mengadu langsung ke Pokja.')).toBeVisible();
   await student.getByRole('button', { name: 'Kirim laporan' }).click();
   await expect(student.getByText('Pilih jenis kejadian.')).toBeVisible();
   await student.getByLabel('Perundungan').check();
@@ -72,4 +82,32 @@ test('TPPK: admin menunjuk tim, laporan anonim hanya untuk anggota, kode lacak m
   await student.goto('/lapor?s=bukan-sekolah');
   await expect(student.getByRole('heading', { name: 'Kanal lapor tidak tersedia' })).toBeVisible();
   await context.close();
+});
+
+test('Pengaduan: penerima yang akunnya tidak aktif tidak menghalangi admin menyimpan pengganti', async ({ page }) => {
+  const { schoolId, inviteUrl, email } = createSchool('SMP Penerima E2E', 'smp');
+  await onboardAdmin(page, inviteUrl, email);
+  const headers = () => ({ 'x-school-id': schoolId, 'idempotency-key': randomUUID() });
+
+  // A teacher accepts an invitation, is appointed, and is then switched off.
+  const guruEmail = `e2e-${randomUUID()}@test.local`;
+  const invited = await page.request.post('/api/v1/school/invitations', { headers: headers(), data: { name: 'Bu Guru Lama', email: guruEmail, role: 'guru' } });
+  expect(invited.ok()).toBe(true);
+  const context = await page.context().browser()!.newContext();
+  await acceptInvite(await context.newPage(), ((await invited.json()) as { inviteUrl: string }).inviteUrl, guruEmail);
+  await context.close();
+  const members = (await (await page.request.get('/api/v1/school/members', { headers: headers() })).json()) as { items: { membershipId: string; userId: string; name: string }[] };
+  const guru = members.items.find((m) => m.name === 'Bu Guru Lama')!;
+  expect((await page.request.put('/api/v1/tppk/members', { headers: headers(), data: { userIds: [guru.userId] } })).ok()).toBe(true);
+  expect((await page.request.patch(`/api/v1/school/members/${guru.membershipId}`, { headers: headers(), data: { status: 'suspended' } })).ok()).toBe(true);
+
+  await page.goto('/tppk/tim');
+  const inactive = page.getByRole('list', { name: 'Akun tidak aktif, tidak dihitung' });
+  await expect(inactive).toContainText('Bu Guru Lama');
+  await expect(inactive).not.toContainText('WhatsApp');
+  await expect(page.getByText('Belum ada penerima pengaduan.')).toBeVisible();
+  await page.getByRole('group', { name: 'Pilih penerima pengaduan' }).getByLabel('Admin E2E').check();
+  await page.getByRole('button', { name: 'Simpan penerima' }).click();
+  await expect(page.getByText('Penerima pengaduan tersimpan.')).toBeVisible();
+  await expect(inactive).toHaveCount(0);
 });

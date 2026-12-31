@@ -338,22 +338,26 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   "n kali ke UKS hari itu" chip (lib/uks.ts visitsPerStudent). A 403 (anyone but the petugas) is EmptyState noAccess.
 - e2e: uks.spec.ts invites the petugas through POST /school/invitations and helpers.acceptInvite.
 
-## Kanal lapor TPPK (apps/web/app/(lapor), KSW-06)
+## Pengaduan (apps/web/app/(lapor) and (staf)/tppk, KSW-06, BSAN-01)
+- The school's complaint channel. What people read says "Pengaduan" and "penerima pengaduan" (messages.pengaduan in
+  packages/ui/messages/id.ts); routes, schema, capability `student.tppk`, role and event codes keep `tppk`. Spec:
+  docs/fitur/BSAN-01 in the parent folder. The minimum number of recipients comes from the API/contracts, never written in text.
+  The `tppk` membership role gives no access and is not offered on invitations (INVITE_ROLES, lib/roles.ts).
 - Public route group, no login, no service worker, noindex, no-referrer. /lapor?s=<schoolId> (QR poster,
   lib/tppk.ts reportUrl) asks GET /tppk/channel/{id} first; unknown id or student.tppk off = "Kanal lapor
   tidak tersedia". Anonymous is the default; an anonymous POST goes with api(..., { anonymous: true }) =
   credentials 'omit', so not even the session cookie travels. The tracking code is shown once
   (formatCode: XXXXX-XXXXX) and kept nowhere in the browser; the story is cleared after sending.
 - /lapor/lacak: GET /tppk/reports/track/{code} (status only: STATUS_LABELS). 429 has its own message.
-- Staff side (app/(staf)/tppk), behind student.tppk: the menu entry "TPPK: laporan dan kasus" is for team members (lib/staff-menu.tsx
-  asks GET /tppk/members) and "Tim TPPK" for the admin; the home page only shows the team-below-3 row to the admin and never calls
+- Staff side (app/(staf)/tppk), behind student.tppk: the menu entry "Pengaduan: laporan dan kasus" is for recipients (lib/staff-menu.tsx
+  asks GET /tppk/members) and "Penerima pengaduan" for the admin; the home page only shows the no-recipient / below-minimum row to the admin and never calls
   /tppk/reports (ADR 0001 in the parent docs folder: every read is audited).
   /tppk board (new reports = status diterima, open and closed cases), /tppk/laporan/[id] (story,
   reporter or "Anonim", Buat kasus), /tppk/kasus/[id] (events, langkah/catatan, close with confirm,
   reopen; one Idempotency-Key per write until it went through). /tppk/tim: admin picks active staff
   (GET /school/members -> staffCandidates), canBeNotified badge, QR poster built after mount
   (window.location.origin) to avoid a hydration mismatch.
-- v3: tppk/parts.tsx (when, TppkOff, BoardLink "Papan TPPK"). Board: info Banner about audited reads, 3 StatCards, new
+- v3: tppk/parts.tsx (when, TppkOff, BoardLink "Papan pengaduan"). Board: info Banner about audited reads, 3 StatCards, new
   reports as link cards (name = category, so getByRole('link', { name: 'Perundungan' }) still finds it), cases with a
   Ditangani/Selesai SegmentedControl. Laporan: Kronologi card + Pelapor card + "Tangani laporan ini" form. Kasus: a vertical
   timeline (ol "Riwayat penanganan"), sticky form (Select "Jenis" kept for e2e choose), closing asks in an alert Dialog
@@ -715,7 +719,7 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   unggahan" (default on), "Minta ekspor" = POST /workspace/exports with ONE Idempotency-Key per form state (renewed on a change, kept
   after a lost reply, dropped after any API answer; 409 = one is already being built, shown from the API). GET /workspace/exports is
   polled every 3 s only while a row is `queued` (the button then says "Sedang dibuat" and is disabled).
-- Done rows show tables, files, size, "termasuk data TPPK" only when the API says includesTppk (the admin must be on the TPPK team
+- Done rows show tables, files, size, "termasuk data pengaduan" only when the API says includesTppk (the admin must be a penerima pengaduan
   to get that schema), and "Tersedia sampai" = finished + WORKSPACE_EXPORT_RETENTION_DAYS (7). "Unduh" opens a tab inside the click
   (popup blockers), asks GET .../download for the 5-minute link and points the tab at it; 409 expired/not_ready reloads the list.
   Every download is audited by the API. The page never reads or parses the ZIP.
@@ -738,7 +742,8 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 ## Glossary
 rombel = class group; wali kelas = homeroom teacher; guru mapel = subject teacher;
 piket = duty teacher; S/I/A = sakit/izin/alpa, H = hadir, T = terlambat; izin = leave request;
-TPPK = school anti-violence team; UKS = school clinic; PKL = industry internship (SMK);
+pengaduan = the school's complaint channel (module and schema code `tppk`); penerima pengaduan = the appointed
+teachers who read it; Pokja = the regional government's working group (not part of the school); UKS = school clinic; PKL = industry internship (SMK);
 DUDI = industry partner; 7 KAIH = seven habits journal; MBG = free school meal program.
 
 ## Dasbor dan rapor karakter (RKP-05, RKP-06, KEG-04)
@@ -940,7 +945,7 @@ Bila ragu, desain menang. Bila desain bertabrakan dengan aturan di bawah, berhen
 - Hanya animasikan `transform` dan `opacity` (dua pengecualian yang digambar papan: goresan centang dan cincin hitung mundur). Tidak ada pustaka animasi baru; cukup CSS. `useReveal` (GSAP, layar lebar staf) adalah peninggalan yang tidak diperluas.
 - Setiap gerak ada di papan `Motion-UI` beserta alasannya. Gerak baru: tambahkan ke papan lebih dulu, tanya sebelum membuat. Peta 12 gerak ke komponen ada di Storybook (Gerak/Komponen, "Peta 12 gerak").
 - Setiap gerak punya perilaku `prefers-reduced-motion` (keadaan akhir tanpa perjalanan). Gerak berulang lebih dari 5 detik wajib punya tombol "Jeda animasi".
-- Layar TPPK, keluar otomatis, dan galat berat hanya muncul dan memudar: tidak bergetar, tidak berkedip, tidak merah.
+- Layar pengaduan, keluar otomatis, dan galat berat hanya muncul dan memudar: tidak bergetar, tidak berkedip, tidak merah.
 - Komponen: `Spinner`, `CheckDraw`, `CountdownRing` (angka dan cincin dari satu jam; pembaca layar hanya diberi tahu saat mulai, 10 detik terakhir, dan selesai), `StepList` (status diatur halaman dari kemajuan sungguhan, tidak pewaktu palsu), hook `useShake(hitungan)` dan `useReducedMotion()`. `Button loading` memakai `Spinner` dan tetap berwarna; yang abu-abu hanya tombol nonaktif.
 
 ### Masuk (UA2; `app/(akun)/masuk`)

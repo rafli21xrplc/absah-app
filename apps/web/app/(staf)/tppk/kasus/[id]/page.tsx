@@ -1,7 +1,7 @@
 'use client';
 
 import { TppkCaseDetail } from '@absah/contracts';
-import { Badge, Banner, Button, Card, cx, DataHeader, Dialog, ErrorState, Field, LoadingState, PageMain, Select, Textarea } from '@absah/ui';
+import { Badge, Banner, Button, Card, cx, DataHeader, Dialog, ErrorState, Field, LoadingState, PageMain, Select, Textarea, messages } from '@absah/ui';
 import { CircleCheck, Footprints, NotebookPen, RotateCcw, type LucideIcon } from 'lucide-react';
 import { use, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
@@ -20,8 +20,8 @@ const EVENT_STYLE: Record<EventKind, { icon: LucideIcon; dot: string }> = {
 };
 
 const ACTION_HINT: Record<Action, string> = {
-  langkah: 'Yang sudah dilakukan tim: memanggil, mediasi, merujuk, mendampingi.',
-  catatan: 'Hal yang perlu diingat tim, tanpa langkah baru.',
+  langkah: messages.pengaduan.hintStep,
+  catatan: messages.pengaduan.hintNote,
   tutup: 'Hasil akhir penanganan. Pelapor akan melihat status "Selesai".',
   buka: 'Mengapa kasus ini perlu ditangani lagi.',
 };
@@ -114,7 +114,7 @@ export default function KasusPage({ params }: { params: Promise<{ id: string }> 
           <h2 id="langkah" className="m-0 text-body-strong">
             Penanganan
           </h2>
-          {detail.events.length === 0 && <p className="m-0 text-small text-tinta-muted">Belum ada catatan. Tulis langkah pertama tim di sebelah kanan.</p>}
+          {detail.events.length === 0 && <p className="m-0 text-small text-tinta-muted">{messages.pengaduan.caseEmpty}</p>}
           <ol aria-label="Riwayat penanganan" className="m-0 flex list-none flex-col p-0">
             {detail.events.map((e, i) => {
               const style = EVENT_STYLE[e.kind];
@@ -146,6 +146,13 @@ export default function KasusPage({ params }: { params: Promise<{ id: string }> 
             <h2 id="tulis" className="m-0 text-body-strong">
               {closed ? 'Buka kembali kasus' : 'Catat penanganan'}
             </h2>
+            {!closed && (
+              <div className="flex flex-col gap-2 text-small text-tinta-muted">
+                <p className="m-0">{messages.pengaduan.caseRoute}</p>
+                <p className="m-0">{messages.pengaduan.caseNoPokja}</p>
+                <p className="m-0">{messages.pengaduan.caseCare}</p>
+              </div>
+            )}
             <form className="flex flex-col gap-3" onSubmit={submit}>
               {!closed && (
                 <Field label="Jenis">

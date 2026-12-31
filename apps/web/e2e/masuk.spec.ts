@@ -39,6 +39,13 @@ test('salah isi: pesan di kolom, fokus ke kolom pertama yang salah, tidak ada pe
 
 test('berhasil: centang, langkah mengikuti pemuatan sungguhan, lalu pindah ke beranda', async ({ page }) => {
   await meContext(page);
+  // The success screen leaves as soon as the home data is ready: hold that answer until the screen has been read.
+  let openHome = () => {};
+  const homeReady = new Promise<void>((resolve) => (openHome = resolve));
+  await page.route('**/api/v1/me/context', async (route) => {
+    if (route.request().headers()['x-school-id']) await homeReady;
+    await route.fallback();
+  });
   let body: Record<string, unknown> = {};
   await page.route('**/api/auth/sign-in/email', (route) => {
     body = route.request().postDataJSON() as Record<string, unknown>;
@@ -50,6 +57,7 @@ test('berhasil: centang, langkah mengikuti pemuatan sungguhan, lalu pindah ke be
   expect(body).toMatchObject({ email: 'hendra@absahuji.sch.id', rememberMe: false });
   await expect(page.getByRole('heading', { name: 'Berhasil masuk' })).toBeVisible();
   await expect(page.getByText('Selamat datang, Pak Hendra.')).toBeVisible();
+  openHome();
   await page.waitForURL((url) => url.pathname === '/siswa');
 });
 

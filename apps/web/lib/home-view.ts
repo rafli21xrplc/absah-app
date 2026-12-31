@@ -1,6 +1,7 @@
 import type { LeaveRequest, SessionSummary } from '@absah/contracts';
 import { groupToday, minutesOfDay } from './session-clock';
 import type { VisibleItem, VisibleGroup } from './nav-menu';
+import { noActiveRecipient, type RecipientTeam } from './tppk';
 
 /** The staff home shows at most this many shortcuts (UIX-01 T7): everything else is in the menu. */
 export const MAX_SHORTCUTS = 6;
@@ -153,14 +154,14 @@ export function oldestPending(leaves: readonly LeaveRequest[]): LeaveRequest | n
 }
 
 /** What the home page says about TPPK, for one person (UIX-01 T11, K3). */
-export type TppkRow = { kind: 'team'; minimum: number };
+export type TppkRow = { kind: 'team'; minimum: number; empty: boolean };
 
 export interface TppkInput {
   /** The school has TPPK switched on (capability student.tppk). Without it there is nothing to say. */
   enabled: boolean;
   isAdmin: boolean;
   /** GET /tppk/members, or null while it is not known. */
-  team: { belowMinimum: boolean; minimum: number } | null;
+  team: RecipientTeam | null;
 }
 
 /**
@@ -172,5 +173,5 @@ export interface TppkInput {
  */
 export function tppkRows(i: TppkInput): TppkRow[] {
   if (!i.enabled || !i.team) return [];
-  return i.isAdmin && i.team.belowMinimum ? [{ kind: 'team', minimum: i.team.minimum }] : [];
+  return i.isAdmin && i.team.belowMinimum ? [{ kind: 'team', minimum: i.team.minimum, empty: noActiveRecipient(i.team) }] : [];
 }

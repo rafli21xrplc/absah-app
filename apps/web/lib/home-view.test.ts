@@ -218,13 +218,27 @@ describe('oldestPending', () => {
 });
 
 describe('tppkRows (UIX-01 T11, K3)', () => {
-  const team = (belowMinimum: boolean) => ({ belowMinimum, minimum: 3 });
+  const team = (belowMinimum: boolean, size = belowMinimum ? 1 : 3) => ({ belowMinimum, minimum: 3, items: Array.from({ length: size }, () => ({})) });
 
   it('tells the admin about a team that is too small', () => {
-    expect(tppkRows({ enabled: true, isAdmin: true, team: team(true) })).toEqual([{ kind: 'team', minimum: 3 }]);
+    expect(tppkRows({ enabled: true, isAdmin: true, team: team(true) })).toEqual([{ kind: 'team', minimum: 3, empty: false }]);
+  });
+  it('says there is no recipient at all, apart from too few (BSAN-01)', () => {
+    expect(tppkRows({ enabled: true, isAdmin: true, team: team(true, 0) })).toEqual([{ kind: 'team', minimum: 3, empty: true }]);
   });
   it('says nothing about a team that is large enough: no permanent "Papan TPPK" row', () => {
     expect(tppkRows({ enabled: true, isAdmin: true, team: team(false) })).toEqual([]);
+  });
+  it('with a minimum of 1: a row only when there is nobody', () => {
+    const one = (n: number) => ({ belowMinimum: n < 1, minimum: 1, items: Array.from({ length: n }, () => ({})) });
+    expect(tppkRows({ enabled: true, isAdmin: true, team: one(0) })).toEqual([{ kind: 'team', minimum: 1, empty: true }]);
+    expect(tppkRows({ enabled: true, isAdmin: true, team: one(1) })).toEqual([]);
+  });
+  it('says nobody when the only recipients are inactive accounts, with or without the `active` field', () => {
+    const row = [{ kind: 'team', minimum: 1, empty: true }];
+    expect(tppkRows({ enabled: true, isAdmin: true, team: { belowMinimum: true, minimum: 1, items: [{ active: false }] } })).toEqual(row);
+    // The pinned contracts drop `active`: the API's belowMinimum (which counts active ones only) still says it.
+    expect(tppkRows({ enabled: true, isAdmin: true, team: { belowMinimum: true, minimum: 1, items: [{}] } })).toEqual(row);
   });
   it('says nothing to someone who is not the admin', () => {
     expect(tppkRows({ enabled: true, isAdmin: false, team: team(true) })).toEqual([]);

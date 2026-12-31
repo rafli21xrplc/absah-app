@@ -1,13 +1,13 @@
 'use client';
 
-import { InvitationResponse, SchoolMember, SchoolMembersResponse, STAFF_ROLES, type MembershipStatus, type StaffRole } from '@absah/contracts';
+import { InvitationResponse, SchoolMember, SchoolMembersResponse, type MembershipStatus, type StaffRole } from '@absah/contracts';
 import { Avatar, Banner, Button, Chip, DataHeader, DataToolbar, Dialog, Drawer, EmptyState, ErrorState, Field, Input, PageMain, SegmentedControl, Select, SkeletonRows, Table, TableBody, TableHead, TableRow, Td, Th, messages } from '@absah/ui';
 import type { ChipTone } from '@absah/ui';
 import { CircleCheck, CircleSlash, Mail, type LucideIcon } from 'lucide-react';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, fieldError, newIdempotencyKey } from '@/lib/api';
 import { toE164 } from '@/lib/phone';
-import { ROLE_LABELS } from '@/lib/roles';
+import { INVITE_ROLES, ROLE_LABELS } from '@/lib/roles';
 import { STAFF_MANAGERS, STAFF_READERS } from '@/lib/staff-access';
 import { useSection } from '@/lib/use-section';
 import { useWorkspace } from '@/lib/workspace';
@@ -28,8 +28,6 @@ const PILL: Record<MembershipStatus, { text: string; tone: ChipTone; icon: Lucid
   invited: { text: t.pillInvited, tone: 'telat', icon: Mail },
   suspended: { text: t.pillSuspended, tone: 'neutral', icon: CircleSlash },
 };
-/** Pembimbing industri comes from the PKL partner flow, not from this list. */
-const INVITE_ROLES = STAFF_ROLES.filter((r) => r !== 'pembimbing_industri');
 
 /**
  * Guru dan staf (U6e; new page): who has access to the school and in which role. One row per membership, because that is what the API

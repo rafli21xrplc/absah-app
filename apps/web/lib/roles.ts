@@ -1,4 +1,5 @@
-import type { Role } from '@absah/contracts';
+import { messages } from '@absah/ui/messages';
+import { STAFF_ROLES, type Role } from '@absah/contracts';
 
 export const ROLE_LABELS: Record<Role, string> = {
   admin: 'Admin',
@@ -12,7 +13,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   guru_bk: 'Guru BK',
   guru_tahfidz: 'Guru tahfidz',
   bendahara: 'Bendahara',
-  tppk: 'Anggota TPPK',
+  tppk: messages.pengaduan.oldRole,
   pembina: 'Pembina',
   humas_pkl: 'Humas / koordinator PKL',
   pembimbing_pkl: 'Guru pembimbing PKL',
@@ -20,3 +21,9 @@ export const ROLE_LABELS: Record<Role, string> = {
   orang_tua: 'Orang tua',
   siswa: 'Siswa',
 };
+
+/**
+ * Roles the invitation forms offer. A pembimbing industri is invited from the PKL page. `tppk` gives no access at all (only the
+ * list of recipients does), so it is no longer offered (BSAN-01); people who already have it keep its label.
+ */
+export const INVITE_ROLES = STAFF_ROLES.filter((r) => r !== 'pembimbing_industri' && r !== 'tppk');

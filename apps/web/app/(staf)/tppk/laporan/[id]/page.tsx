@@ -11,7 +11,7 @@ import { CATEGORY_LABELS, RELATION_LABELS, STATUS_LABELS } from '@/lib/tppk';
 import { useWorkspace } from '@/lib/workspace';
 import { BoardLink } from '../../parts';
 
-/** One report for a TPPK member: the story, the reporter if named, and "Buat kasus". */
+/** One report for a penerima pengaduan: the story, the reporter if named, and "Buat kasus". */
 export default function LaporanPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { schoolId } = useWorkspace();

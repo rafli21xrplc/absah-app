@@ -230,7 +230,7 @@ const STAFF: [string, string, string, 'Aktif' | 'Undangan terkirim' | 'Dinonakti
   ['Hendra Setiawan', 'hendra@absah.test', 'Admin', 'Aktif', true],
   ['Sari Dewanti', 'sari@absah.test', 'Guru', 'Aktif', false],
   ['Sari Dewanti', 'sari@absah.test', 'Wali kelas', 'Aktif', false],
-  ['Dra. Maryati', 'maryati@absah.test', 'Anggota TPPK', 'Aktif', false],
+  ['Dra. Maryati', 'maryati@absah.test', 'Penerima pengaduan (peran lama)', 'Aktif', false],
   ['Nurhayati, S.Kep.', 'Masuk dengan WhatsApp', 'Petugas UKS', 'Undangan terkirim', false],
   ['Yoga Pradana', 'yoga@absah.test', 'Guru', 'Undangan terkirim', false],
   ['Darto', 'Masuk dengan WhatsApp', 'Guru piket', 'Dinonaktifkan', false],
