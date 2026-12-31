@@ -5,7 +5,7 @@ import { Button, fill, Input, LoadingState, messages } from '@absah/ui';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, fieldError } from '@/lib/api';
-import { currentUser, type CurrentUser } from '@/lib/auth';
+import { currentUser, type CurrentUser } from '@/lib/current-user';
 import { ROLE_LABELS } from '@/lib/roles';
 import styles from '../../forms.module.css';
 import { SignInFirst } from './sign-in-first';
