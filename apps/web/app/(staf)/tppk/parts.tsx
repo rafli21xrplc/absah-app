@@ -1,6 +1,6 @@
 'use client';
 
-import { buttonStyles, cx, EmptyState, PageMain } from '@absah/ui';
+import { buttonStyles, cx, EmptyState, PageMain, messages } from '@absah/ui';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
@@ -10,7 +10,7 @@ export const when = (iso: string) => new Intl.DateTimeFormat('id-ID', { dateStyl
 export function TppkOff() {
   return (
     <PageMain>
-      <EmptyState kind="empty" title="Kanal TPPK belum diaktifkan.">
+      <EmptyState kind="empty" title={messages.pengaduan.channelOff}>
         Admin sekolah bisa menyalakannya di pengaturan fitur.
       </EmptyState>
     </PageMain>
@@ -20,7 +20,7 @@ export function TppkOff() {
 export function BoardLink() {
   return (
     <Link className={cx(buttonStyles({ variant: 'secondary' }), 'no-underline')} href="/tppk">
-      <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" /> Papan TPPK
+      <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" /> {messages.pengaduan.board}
     </Link>
   );
 }

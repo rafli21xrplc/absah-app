@@ -1,3 +1,4 @@
+import { messages } from '@absah/ui/messages';
 import type { CapabilityKey } from '@absah/capabilities';
 
 /** How capabilities are named to school staff. */
@@ -15,7 +16,7 @@ export const CAPABILITY_LABELS: Record<CapabilityKey, string> = {
   'pkl.enabled': 'Praktik Kerja Lapangan (PKL)',
   'pkl.tracer': 'Penelusuran alumni',
   'mbg.enabled': 'Laporan Makan Bergizi Gratis (MBG)',
-  'student.tppk': 'Kanal lapor TPPK',
+  'student.tppk': messages.pengaduan.capability,
   'student.uks': 'Catatan UKS',
   'student.points': 'Poin kesiswaan, ambang, dan tugas tindak lanjut',
   'student.counseling': 'Catatan BK',

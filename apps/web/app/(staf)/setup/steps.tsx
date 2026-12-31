@@ -5,7 +5,6 @@ import {
   InvitationResponse,
   SchoolCapabilitiesResponse,
   SchoolProfileResponse,
-  STAFF_ROLES,
   type SchoolSetupResponse,
   type StaffRole,
 } from '@absah/contracts';
@@ -14,7 +13,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { api, ApiError, fieldError, newIdempotencyKey } from '@/lib/api';
 import { CAPABILITY_LABELS, CAPABILITY_VALUE_LABELS } from '@/lib/capability-labels';
 import { LEVEL_LABELS, LEVEL_OPTIONS } from '@/lib/levels';
-import { ROLE_LABELS } from '@/lib/roles';
+import { INVITE_ROLES, ROLE_LABELS } from '@/lib/roles';
 import { toE164 } from '@/lib/phone';
 
 const t = messages.setup;
@@ -279,8 +278,6 @@ export function GateStep({ schoolId, caps, onCaps, onDone, onBack }: StepProps) 
     </Shell>
   );
 }
-
-const INVITE_ROLES = STAFF_ROLES.filter((r) => r !== 'pembimbing_industri');
 
 /** 6. Invite staff by email or WhatsApp + role; links can be copied and shared. */
 export function InviteStep({ schoolId, onDone, onBack }: StepProps) {

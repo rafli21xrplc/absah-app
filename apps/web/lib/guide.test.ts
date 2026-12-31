@@ -36,6 +36,14 @@ describe('panduan pemakaian', () => {
     expect(keys(['kepsek'], false)).toEqual([]);
   });
 
+  it('tells the admin one recipient is enough and two are better, whatever the pinned contracts say', () => {
+    const caps = { ...presetCapabilities('smk', false), 'student.tppk': true } as ReturnType<typeof presetCapabilities>;
+    const topic = staffGuide(menuContext(['admin'], caps, { tppkMember: false }))
+      .flatMap((s) => s.topics)
+      .find((t) => t.key === 'tppk-tim');
+    expect(JSON.stringify(topic)).toContain('paling sedikit 1 orang, sebaiknya 2');
+  });
+
   it('gives each topic its own key (React list keys) and at least one step', () => {
     const all = tasks(['admin']);
     expect(new Set(all.map((t) => t.key)).size).toBe(all.length);

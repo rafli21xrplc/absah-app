@@ -1,3 +1,4 @@
+import { messages } from '@absah/ui/messages';
 import type { NotificationStatus, Role, TemplateCode } from '@absah/contracts';
 
 /** Mirrors absah-api canSeeNotifications. */
@@ -23,8 +24,8 @@ export const TEMPLATE_LABELS: Record<TemplateCode, string> = {
   student_sent_home: 'Dipulangkan dari UKS',
   student_picked_up: 'Dijemput pulang',
   unlisted_pickup: 'Penjemput tidak terdaftar',
-  tppk_report_received: 'Laporan TPPK baru',
-  tppk_team_changed: 'Tim TPPK diubah',
+  tppk_report_received: messages.pengaduan.notifyReport,
+  tppk_team_changed: messages.pengaduan.notifyRecipients,
   pkl_mentor_assigned: 'Akses pembimbing industri',
   pkl_checkin_missing: 'Pengingat absen PKL',
   student_discipline_threshold: 'Catatan kesiswaan perlu dibicarakan',

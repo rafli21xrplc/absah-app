@@ -5,6 +5,7 @@
  */
 import type { GuideSection, GuideTopic } from '@absah/ui';
 import { visibleMenu, type MenuContext, type VisibleGroup } from './nav-menu';
+import { recipientGuideTip } from './tppk';
 
 interface StaffTopic extends Omit<GuideTopic, 'key' | 'where' | 'href'> {
   /** The STAFF_MENU key this topic explains. */
@@ -274,17 +275,17 @@ const STAFF: readonly StaffTopic[] = [
   ]),
   t(
     'tppk',
-    'Menangani laporan TPPK',
-    'Laporan kekerasan dan kasusnya, hanya untuk anggota tim.',
+    'Menangani pengaduan',
+    'Dugaan pelanggaran dan kasusnya, hanya untuk penerima pengaduan.',
     ['Buka "Laporan baru", lalu pilih satu laporan untuk membaca ceritanya.', 'Tulis "Ringkasan kasus", lalu ketuk "Buat kasus".', 'Catat tiap langkah penanganan di kasus itu.', 'Selesai ditangani? Pilih "Tutup kasus".'],
-    ['Setiap kali laporan dibuka, sistem mencatatnya. Jangan membagikan isinya di luar tim.'],
+    ['Setiap kali laporan dibuka, sistem mencatatnya. Jangan membagikan isinya kepada yang bukan penerima.'],
   ),
   t(
     'tppk-tim',
-    'Mengatur tim TPPK',
-    'Siapa yang menerima dan menangani laporan kekerasan.',
-    ['Centang guru atau staf yang masuk tim, lalu ketuk "Simpan tim".', 'Pastikan tiap anggota punya nomor WhatsApp agar mendapat pemberitahuan.', 'Cetak poster kode QR dan tempel di tempat yang mudah dilihat siswa.'],
-    ['Tim perlu paling sedikit 3 orang. Admin yang bukan anggota tidak bisa membaca laporan.'],
+    'Menunjuk penerima pengaduan',
+    'Siapa yang menerima dan menangani pengaduan.',
+    ['Centang guru atau staf yang menerima pengaduan, lalu ketuk "Simpan penerima".', 'Pastikan tiap penerima punya nomor WhatsApp agar mendapat pemberitahuan.', 'Cetak poster kode QR dan tempel di tempat yang mudah dilihat siswa.'],
+    [recipientGuideTip()],
   ),
   t('penghubung', 'Buku penghubung', 'Pesan antara sekolah dan orang tua.', ['Ketuk "Tulis ke orang tua" dan cari siswa yang Anda ajar.', 'Tulis pesan, lalu kirim.', 'Salah kirim? Gunakan "Tarik pesan".']),
   t('ujian', 'Menyelenggarakan ujian', 'Syarat ikut ujian, ruang, dan daftar hadir.', [
@@ -405,6 +406,7 @@ export const GLOSSARY: readonly (readonly [string, string])[] = [
   ['Dapodik / EMIS', 'Sumber data siswa resmi: Dapodik untuk sekolah, EMIS untuk madrasah.'],
   ['Wakasek, Kepsek, Piket', 'Wakil kepala sekolah, kepala sekolah, dan guru yang sedang bertugas jaga.'],
   ['PKL / DUDI', 'Praktik Kerja Lapangan (magang) dan tempat usaha atau industri penerimanya.'],
-  ['BK / UKS / TPPK', 'Bimbingan Konseling, Usaha Kesehatan Sekolah, dan Tim Pencegahan dan Penanganan Kekerasan.'],
+  ['BK / UKS', 'Bimbingan Konseling dan Usaha Kesehatan Sekolah.'],
+  ['Pokja', 'Kelompok Kerja Budaya Sekolah Aman dan Nyaman, dibentuk pemerintah daerah.'],
   ['PIC', 'Orang yang bertanggung jawab menerima kabar.'],
 ];

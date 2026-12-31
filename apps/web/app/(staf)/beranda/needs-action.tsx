@@ -166,8 +166,8 @@ export function NeedsAction() {
         <ListCardRow
           key="tppk-team"
           lead={<IconChip icon={ShieldAlert} tone="alpa" />}
-          title={fill(t.tppkTeam, { n: row.minimum })}
-          detail={fill(t.tppkTeamDetail, { n: row.minimum })}
+          title={row.empty ? t.tppkNone : fill(t.tppkTeam, { n: row.minimum })}
+          detail={row.empty ? t.tppkNoneDetail : fill(t.tppkTeamDetail, { n: row.minimum })}
           end={link('/tppk/tim', t.tppkTeamAction, t.tppkTeamAction)}
         />,
       );
