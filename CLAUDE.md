@@ -62,6 +62,9 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - An invitation for an account that already has a password (preview: loginMethod password, needsPassword false; accept
   answers 401/403 otherwise, SEC-02) is accepted only signed in: /undangan shows the staff sign-in form inline
   (undangan/sign-in-first.tsx), so the token never leaves memory. Never put it in a URL or storage to survive a redirect.
+- A route whose answer holds a secret (staff invitation, kiosk pairing, API key, webhook) answers a resend with 409
+  shown_once (ADR 0006): lib/shown-once.tsx reloads the list and offers a new one. A queued presensi refused with 403/404
+  says it cannot be sent from this account, never that it was not recorded (lib/sync-sessions.ts).
 - Better Auth endpoints go through lib/auth.ts. Invitation tokens are read from the #fragment, removed
   from the address bar, and sent only in POST bodies.
 

@@ -10,6 +10,7 @@ import { toE164 } from '@/lib/phone';
 import { INVITE_ROLES, ROLE_LABELS } from '@/lib/roles';
 import { STAFF_MANAGERS, STAFF_READERS } from '@/lib/staff-access';
 import { useSection } from '@/lib/use-section';
+import { ShownOnceNotice, useShownOnce } from '@/lib/shown-once';
 import { useWorkspace } from '@/lib/workspace';
 
 const t = messages.staff;
@@ -120,6 +121,7 @@ function InviteDrawer({ open, onOpenChange, onInvited, onAgain }: { open: boolea
   const [copied, setCopied] = useState<string | null>(null);
   /** One key per attempt: a lost reply and a second tap must not invite twice. */
   const key = useRef<string | null>(null);
+  const once = useShownOnce();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -130,6 +132,7 @@ function InviteDrawer({ open, onOpenChange, onInvited, onAgain }: { open: boolea
     key.current ??= newIdempotencyKey();
     setBusy(true);
     setError(null);
+    once.clear();
     try {
       const res = await api('/school/invitations', InvitationResponse, {
         method: 'POST',
@@ -143,7 +146,7 @@ function InviteDrawer({ open, onOpenChange, onInvited, onAgain }: { open: boolea
     } catch (err) {
       if (err instanceof ApiError) {
         key.current = null;
-        setError(err);
+        if (!once.take(err, onInvited)) setError(err);
       } else setError(d.saveFailed);
     } finally {
       setBusy(false);
@@ -202,6 +205,7 @@ function InviteDrawer({ open, onOpenChange, onInvited, onAgain }: { open: boolea
             </>
           ) : (
             <>
+              {once.shownOnce && <ShownOnceNotice remedy={messages.shownOnce.invitation} busy={busy} />}
               <Field label={t.nameLabel} error={nameError}>
                 <Input name="name" required minLength={2} autoComplete="off" />
               </Field>

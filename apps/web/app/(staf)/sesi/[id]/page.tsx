@@ -62,6 +62,8 @@ export default function SesiPage({ params }: { params: Promise<{ id: string }> }
   const [copyFrom, setCopyFrom] = useState<string | null>(null);
   /** Presensi of this teacher that wait on the phone (the "Menunggu · n" badge). */
   const [waitingCount, setWaitingCount] = useState(0);
+  /** The server refused this session's queued presensi: the screen must not turn into "terkirim". */
+  const [refused, setRefused] = useState(false);
   const online = useOnline();
   const [next, setNext] = useState<{ label: string; href: string } | null>(null);
   /** One key per payload: sending the same answers again is the same action, different answers are a new one. */
@@ -71,8 +73,11 @@ export default function SesiPage({ params }: { params: Promise<{ id: string }> }
     () =>
       offlineStore()
         .queue(userId)
-        .then((q) => setWaitingCount(q.filter((i) => !i.rejected).length)),
-    [userId],
+        .then((q) => {
+          setWaitingCount(q.filter((i) => !i.rejected).length);
+          setRefused(q.some((i) => i.sessionId === id && i.rejected !== undefined));
+        }),
+    [userId, id],
   );
 
   useEffect(() => {
@@ -270,6 +275,7 @@ export default function SesiPage({ params }: { params: Promise<{ id: string }> }
       banner={banners}
       offline={offline}
       waitingCount={waitingCount}
+      refused={refused}
       readOnly={readOnly}
       readOnlyNote={
         <>

@@ -1,7 +1,7 @@
 'use client';
 
 import { KIOSK_PAIRING_TTL_MINUTES, KioskDevice, KioskDeviceList, KioskPairing } from '@absah/contracts';
-import { Banner, Button, buttonStyles, Card, Chip, cx, DataHeader, Dialog, EmptyState, LoadingState, PageMain } from '@absah/ui';
+import { Banner, Button, buttonStyles, Card, Chip, cx, DataHeader, Dialog, EmptyState, fill, LoadingState, messages, PageMain } from '@absah/ui';
 import { ArrowLeft, Tablet, Wifi, WifiOff } from 'lucide-react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { IfCap } from '@/lib/capabilities';
 import { agoLabel, timeIn } from '@/lib/gate';
+import { ShownOnceNotice, useShownOnce } from '@/lib/shown-once';
 import { useWorkspace } from '@/lib/workspace';
 import gate from '../gerbang.module.css';
 
@@ -31,6 +32,7 @@ function Kios() {
   const [revoking, setRevoking] = useState<KioskDevice | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reloads, setReloads] = useState(0);
+  const once = useShownOnce();
 
   useEffect(() => {
     if (!schoolId) return;
@@ -46,10 +48,12 @@ function Kios() {
   async function createPairing() {
     setBusy(true);
     setError(null);
+    once.clear();
     try {
       const p = await api('/gate/kiosks/pairings', KioskPairing, { method: 'POST', schoolId, idempotencyKey: newIdempotencyKey() });
       setPairing({ ...p, qr: await QRCode.toDataURL(p.pairingCode, { margin: 1, width: 480 }) });
     } catch (err) {
+      if (once.take(err, () => setReloads((n) => n + 1))) return;
       setError(err instanceof ApiError ? err.message : 'Kode belum dibuat. Coba lagi.');
     } finally {
       setBusy(false);
@@ -87,6 +91,7 @@ function Kios() {
         }
       />
       {error && <Banner kind="error">{error}</Banner>}
+      {once.shownOnce && <ShownOnceNotice remedy={fill(messages.shownOnce.pairing, { n: KIOSK_PAIRING_TTL_MINUTES })} busy={busy} onNew={() => void createPairing()} />}
       {notice && (
         <Banner kind="info" title="Tersimpan">
           {notice}

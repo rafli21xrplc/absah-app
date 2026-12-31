@@ -5,6 +5,7 @@ import { afterNoAnswer, backoffMs, forRetry, isDue, isTransient, memoryStore, qu
 import { describeResult, syncPending } from './sync-sessions';
 
 const USER = '0196a000-0000-7000-8000-000000000001';
+const T0 = new Date('2026-11-23T01:00:00.000Z');
 const item = (n: number, over: Partial<QueuedSession> = {}): QueuedSession => ({
   id: queuedId(USER, `s${n}`),
   userId: USER,
@@ -56,7 +57,7 @@ describe('syncPending (PRS-08)', () => {
     const store = memoryStore();
     await store.enqueue(item(1, { title: 'X-2' }));
     await store.enqueue(item(2));
-    const out = await syncPending(store, USER, (i) => Promise.reject(i.sessionId === 's1' ? apiError(403, 'Batas ubah sudah lewat.') : apiError(503)));
+    const out = await syncPending(store, USER, (i) => Promise.reject(i.sessionId === 's1' ? apiError(409, 'Batas ubah sudah lewat.') : apiError(503)));
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ kind: 'rejected', sessionId: 's1' });
     expect(out[0]?.text).toBe('Presensi X-2 belum terkirim. Batas ubah sudah lewat. Hubungi wali kelas.');
@@ -66,10 +67,22 @@ describe('syncPending (PRS-08)', () => {
     expect(left[1]?.attempts).toBe(1);
   });
 
+  it.each([
+    [403, 'Sesi ini diisi oleh guru pengampu atau wali kelas.'],
+    [404, 'Sesi tidak ditemukan.'],
+  ])('%i: keeps the session and does not claim the presensi was never recorded (ADR 0006)', async (status, message) => {
+    const store = memoryStore();
+    await store.enqueue(item(1, { title: 'X-2' }));
+    const out = await syncPending(store, USER, () => Promise.reject(apiError(status, message)));
+    const text = 'Presensi X-2 tidak bisa dikirim dari akun ini, misalnya karena guru sesi ini sudah berubah. Periksa ke wali kelas apakah sudah tercatat.';
+    expect(out[0]?.text).toBe(text);
+    expect((await store.queue(USER))[0]?.rejected?.message).toBe(text);
+  });
+
   it('does not send a refused session again by itself, but "Coba lagi" does, with the same key', async () => {
     const store = memoryStore();
     await store.enqueue(item(1, { title: 'X-2' }));
-    await syncPending(store, USER, () => Promise.reject(apiError(403, 'Batas ubah sudah lewat.')));
+    await syncPending(store, USER, () => Promise.reject(apiError(409, 'Batas ubah sudah lewat.')));
     const sent: string[] = [];
     const ok = (i: QueuedSession) => {
       sent.push(i.idempotencyKey);
@@ -116,7 +129,6 @@ describe('syncPending (PRS-08)', () => {
 });
 
 describe('waiting between tries (U5)', () => {
-  const T0 = new Date('2026-11-23T01:00:00.000Z');
   const later = (ms: number) => new Date(T0.getTime() + ms);
 
   it('the wait grows 15 s, 30 s, 1 min, 2 min and stops at 5 min', () => {

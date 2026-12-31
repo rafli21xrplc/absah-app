@@ -348,6 +348,18 @@ describe('step 6: sending', () => {
     expect(row('Putri Ayu Lestari', 'Alpa')).toBeTruthy();
   });
 
+  it('a saved presensi the server refused is never shown as sent, nor as going out by itself (ADR 0006)', async () => {
+    const onSubmit = vi.fn().mockResolvedValue({ kind: 'queued' } satisfies SendResult);
+    const { user, rerender } = await toSend({ onSubmit, waitingCount: 1 });
+    await user.click(await screen.findByRole('button', { name: 'Kirim presensi' }));
+    await screen.findByRole('heading', { name: 'Presensi X-2 tersimpan di HP' });
+    rerender(<AttendanceFlow title="X-2 · Matematika" subtitle="Jam ke-3 · 08.30–09.15" dateLabel="Senin, 25 Januari" shortTitle="X-2" students={roster()} backHref="/hari-ini" onSubmit={onSubmit} waitingCount={0} refused />);
+    expect(screen.getByRole('heading', { name: 'Presensi X-2 tersimpan di HP' })).toBeTruthy();
+    expect(screen.queryByText(/Dikirim otomatis/)).toBeNull();
+    expect(screen.queryByText(/Menunggu ·/)).toBeNull();
+    expect(screen.getByText(/Belum bisa dikirim. Lihat pesan di atas./)).toBeTruthy();
+  });
+
   it('when the last waiting one went out, the saved screen becomes the sent screen', async () => {
     const onSubmit = vi.fn<AttendanceFlowProps['onSubmit']>().mockResolvedValue({ kind: 'queued' });
     const { user, rerender } = await toSend({ onSubmit, waitingCount: 1 });

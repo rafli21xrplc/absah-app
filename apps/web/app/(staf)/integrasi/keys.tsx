@@ -1,10 +1,11 @@
 'use client';
 
 import { API_KEY_DEFAULT_RATE, API_KEY_SCOPES, ApiKey, ApiKeyList, CreatedApiKey, type ApiKeyScope } from '@absah/contracts';
-import { Button, Input, LoadingState } from '@absah/ui';
+import { Button, Input, LoadingState, messages } from '@absah/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { keyState, KEY_STATE_LABELS, parseRate, SCOPE_LABELS, toggle } from '@/lib/integration';
+import { ShownOnceNotice, useShownOnce } from '@/lib/shown-once';
 import forms from '../../forms.module.css';
 import styles from '../data.module.css';
 import local from './integrasi.module.css';
@@ -51,6 +52,7 @@ export function Keys({ schoolId, timezone }: { schoolId: string; timezone: strin
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const createKey = useRef<string | null>(null);
+  const once = useShownOnce();
 
   const load = useCallback(() => api('/integrations/api-keys', ApiKeyList, { schoolId }).then((r) => r.items), [schoolId]);
   useEffect(() => {
@@ -63,6 +65,7 @@ export function Keys({ schoolId, timezone }: { schoolId: string; timezone: strin
     createKey.current ??= newIdempotencyKey();
     setBusy(true);
     setMessage(null);
+    once.clear();
     try {
       const made = await api('/integrations/api-keys', CreatedApiKey, { method: 'POST', body: { name: name.trim(), scopes, rateLimitPerMinute: parsed.rate }, schoolId, idempotencyKey: createKey.current });
       createKey.current = null;
@@ -71,6 +74,7 @@ export function Keys({ schoolId, timezone }: { schoolId: string; timezone: strin
       setItems(await load());
     } catch (err) {
       if (err instanceof ApiError) createKey.current = null; // an answer ends the action; a lost reply keeps the key
+      if (once.take(err, () => void load().then(setItems, () => undefined))) return;
       setMessage(err instanceof ApiError ? err.message : 'Tidak terkirim. Periksa sinyal, lalu coba lagi.');
     } finally {
       setBusy(false);
@@ -95,6 +99,7 @@ export function Keys({ schoolId, timezone }: { schoolId: string; timezone: strin
         Untuk sistem lain yang membaca presensi harian sekolah, misalnya dasbor dinas atau aplikasi sekolah. Kunci hanya memberi id dan status, tanpa nama siswa, dan dikirim dari server ke server:
         jangan dipasang di aplikasi atau halaman web.
       </p>
+      {once.shownOnce && <ShownOnceNotice remedy={messages.shownOnce.apiKey} busy={busy} onNew={() => void create()} />}
       {created && <SecretNotice title={`Kunci "${created.name}" dibuat`} secret={created.key} onClose={() => setCreated(null)} />}
 
       <form

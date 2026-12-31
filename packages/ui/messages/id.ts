@@ -242,6 +242,7 @@ export const messages = {
     savedTitle: 'Presensi {name} tersimpan di HP',
     waitingBadge: 'Menunggu · {n}',
     savedBody: 'Dikirim otomatis saat sinyal kembali.',
+    savedRefused: 'Belum bisa dikirim. Lihat pesan di atas.',
     savedUntil: 'Masih bisa diubah sampai pukul 23.59 hari ini.',
     impactOffline: 'Presensi disimpan di HP ini dan dikirim otomatis saat sinyal kembali. Orang tua diberi tahu setelah terkirim.',
     locked: 'Sesi ini sudah dikunci. Perubahan diajukan sebagai koreksi dan disetujui wakasek.',
@@ -272,9 +273,11 @@ export const messages = {
     sendNow: 'Kirim sekarang',
     retry: 'Coba lagi',
     close: 'Tutup',
-    rejectedTitle: 'Presensi belum terkirim',
+    rejectedTitle: 'Presensi tidak bisa dikirim',
     rejected: 'Presensi {title} belum terkirim. {why} Hubungi wali kelas.',
     rejectedNoReason: 'Presensi tidak bisa diproses.',
+    /** 403 and 404 (ADR 0006): the presensi may already be recorded, and the cause is not told apart. */
+    notYours: 'Presensi {title} tidak bisa dikirim dari akun ini, misalnya karena guru sesi ini sudah berubah. Periksa ke wali kelas apakah sudah tercatat.',
     submitted: '{title}: presensi terkirim.',
     correction: '{title}: sesi sudah terkunci, jadi {n} perubahan diajukan sebagai koreksi ke wakasek.',
     unchanged: '{title}: sudah tercatat sama, tidak ada yang berubah.',
@@ -282,6 +285,16 @@ export const messages = {
     signOutBody: '{n} presensi masih di HP ini dan belum terkirim. Bila Anda keluar, presensi itu tetap di HP dan terkirim saat Anda masuk lagi dengan akun yang sama.',
     signOutStay: 'Tetap di sini',
     signOutGo: 'Tetap keluar',
+  },
+  /** 409 shown_once (ADR 0006): a resend of a request whose answer held a secret. */
+  shownOnce: {
+    title: 'Rahasia tidak bisa ditampilkan lagi',
+    body: 'Permintaan ini sudah diproses, tetapi rahasianya hanya tampil sekali.',
+    create: 'Buat yang baru',
+    apiKey: 'Cabut kunci yang tadi di daftar bila tidak dipakai.',
+    webhook: 'Hapus webhook yang tadi di daftar bila tidak dipakai.',
+    invitation: 'Tautan lama yang belum dipakai otomatis diganti.',
+    pairing: 'Kode lama mati sendiri dalam {n} menit.',
   },
   pickup: {
     scanHint: 'Pulang: tunjukkan kartu siswa',

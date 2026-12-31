@@ -24,8 +24,14 @@ export function describeResult(title: string, result: SyncSessionResult): { kind
   return { kind: 'unchanged', text: fill(t.unchanged, { title }) };
 }
 
-/** "Presensi X-2 belum terkirim. Batas ubah sudah lewat. Hubungi wali kelas." The API's own sentence says why. */
-export const rejectionText = (title: string, why: string | undefined): string => fill(t.rejected, { title, why: why?.trim() || t.rejectedNoReason });
+/**
+ * "Presensi X-2 belum terkirim. Batas ubah sudah lewat. Hubungi wali kelas." The API's own sentence says why. Except for 403
+ * and 404: the teacher may have been replaced after a send whose answer was lost, so it must not say "not sent" (ADR 0006).
+ */
+export function rejectionText(title: string, err: unknown): string {
+  if (err instanceof ApiError && (err.status === 403 || err.status === 404)) return fill(t.notYours, { title });
+  return fill(t.rejected, { title, why: (err instanceof ApiError && err.message.trim()) || t.rejectedNoReason });
+}
 
 export const sendQueued = (item: QueuedSession) =>
   api(`/sessions/${item.sessionId}/sync`, SyncSessionResult, {
@@ -71,7 +77,7 @@ export async function syncPending(store: OfflineStore, userId: string, send: (it
         await store.enqueue(afterNoAnswer(item, now));
         break;
       }
-      const text = rejectionText(item.title, err instanceof ApiError ? err.message : undefined);
+      const text = rejectionText(item.title, err);
       await store.enqueue({ ...item, rejected: { message: text, at: now.toISOString() } });
       outcomes.push({ id: item.id, sessionId: item.sessionId, kind: 'rejected', text });
     }
