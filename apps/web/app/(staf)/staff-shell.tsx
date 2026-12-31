@@ -13,6 +13,7 @@ import { StaffMenuProvider, useLoadStaffMenu } from '@/lib/staff-menu';
 import { STUDENT_READERS } from '@/lib/student-access';
 import { useWorkspace } from '@/lib/workspace';
 import { MenuCustomizer } from './menu-customizer';
+import { SchoolPicker } from './school-picker';
 import { useSignOut } from './sign-out-button';
 import { MIN_SEARCH, useStudentSearch } from './use-student-search';
 
@@ -27,10 +28,13 @@ function MenuLink(props: ComponentProps<typeof Link>) {
 /** Screens that are done with one thumb and keep the whole screen: no top bar on a phone (the page has its own Kembali). */
 const FOCUS_SCREENS = ['/sesi/'];
 
+/** Pages that belong to no single school (every school at once, or the app itself), so they open without a chosen one. */
+const NO_SCHOOL_PAGES = ['/dasbor/yayasan', '/rilis'];
+
 /**
  * The staff frame: side menu (248 px, a 72 px rail from 1024 to 1279 px) or a top bar with a menu sheet (below). What the menu holds comes from
  * lib/nav-menu.ts: roles in the active school, its capabilities and TPPK membership, never the level. Without a chosen school there is nothing
- * to navigate yet, so the home page's own picker shows alone.
+ * to navigate yet: an account at several schools gets the school picker in place of the page, which opens once one is chosen.
  */
 export function StaffShell({ children }: { children: ReactNode }) {
   const { me, schoolId, roles, selectSchool } = useWorkspace();
@@ -122,7 +126,10 @@ export function StaffShell({ children }: { children: ReactNode }) {
   }, [groups, me.schools, schoolId, router, setTheme, askSignOut, selectSchool, canSearchStudents, students.items]);
 
   const school = me.schools.find((s) => s.id === schoolId);
-  if (!school) return <StaffMenuProvider menu={ctx}>{children}</StaffMenuProvider>;
+  if (!school) {
+    const mustPick = me.schools.length > 1 && !NO_SCHOOL_PAGES.includes(pathname);
+    return <StaffMenuProvider menu={ctx}>{mustPick ? <SchoolPicker /> : children}</StaffMenuProvider>;
+  }
 
   const label = <WorkspaceLabel name={school.name} detail={LEVEL_LABELS[school.level]} />;
   const roleLine = roles.map((r) => ROLE_LABELS[r]).join(', ');

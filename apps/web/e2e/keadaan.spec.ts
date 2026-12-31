@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { WEB_URL } from './env';
-import { createSchool, onboardAdmin } from './helpers';
+import { acceptInvite, createSchool, onboardAdmin } from './helpers';
 
 /** Evidence for the PR: with M2_SHOT_DIR set, the page as it is now, in both themes. Nothing is written otherwise. */
 async function shot(page: Page, name: string) {
@@ -28,13 +29,15 @@ const PAGES = [
 
 test.describe.serial('Keadaan tanpa akses dan tanpa sinyal', () => {
   let page: Page;
+  let schoolId: string;
 
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(120_000);
     const context = await browser.newContext({ baseURL: WEB_URL, locale: 'id-ID', ...test.info().project.use });
     page = await context.newPage();
-    const { inviteUrl, email } = createSchool('SMP Keadaan E2E', 'smp');
-    await onboardAdmin(page, inviteUrl, email);
+    const school = createSchool('SMP Keadaan E2E', 'smp');
+    schoolId = school.schoolId;
+    await onboardAdmin(page, school.inviteUrl, school.email);
   });
 
   test.afterAll(async () => {
@@ -73,6 +76,93 @@ test.describe.serial('Keadaan tanpa akses dan tanpa sinyal', () => {
       await expect(head).toBeVisible();
     });
   }
+
+  test('/siswa tanpa sinyal: satu pesan yang benar, bukan daftar kosong, dan bisa dicoba lagi', async () => {
+    const list = /\/api\/v1\/students\?/;
+    await page.route(list, (route) => route.abort('internetdisconnected'));
+    await page.goto('/siswa');
+    await expect(page.getByRole('heading', { level: 1, name: 'Siswa' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Tanpa sinyal' })).toContainText('Daftar belum bisa dimuat');
+    await expect(page.getByRole('main').getByText(/Tanpa sinyal/)).toHaveCount(1);
+    await expect(page.getByRole('main')).not.toContainText('Tanpa sinyal. Tanpa sinyal.');
+    await expect(page.getByText('Tidak ada siswa yang cocok')).toHaveCount(0);
+    await shot(page, 'siswa-offline');
+
+    await page.unroute(list);
+    await page.getByRole('button', { name: 'Coba lagi' }).click();
+    await expect(page.getByText('Tidak ada siswa yang cocok')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Tanpa sinyal' })).toHaveCount(0);
+  });
+
+  test('/siswa: "Coba lagi" juga memuat ulang daftar rombel yang gagal dimuat', async () => {
+    const students = /\/api\/v1\/students\?/;
+    const classes = /\/api\/v1\/classes$/;
+    await page.route(students, (route) => route.abort('internetdisconnected'));
+    await page.route(classes, (route) => route.abort('internetdisconnected'));
+    await page.goto('/siswa');
+    await expect(page.getByRole('button', { name: 'Coba lagi' })).toBeVisible();
+    await expect(page.locator('option', { hasText: 'VII Z' })).toHaveCount(0);
+
+    // The signal is back: the same GET /classes now answers, with one rombel.
+    await page.unroute(students);
+    await page.unroute(classes);
+    const rombel = { id: '01a2cc17-1def-7e77-8992-2f48a0403d68', name: 'VII Z', grade: 7, stream: null, homeroomTeacher: null, activeStudents: 0, missingStudents: 0 };
+    await page.route(classes, (route) => route.fulfill({ json: { academicYear: null, items: [rombel] } }));
+    await page.getByRole('button', { name: 'Coba lagi' }).click();
+    await expect(page.locator('option', { hasText: 'VII Z' })).toHaveCount(1);
+    await expect(page.getByText('1 rombel')).toBeVisible();
+    await page.unroute(classes);
+  });
+
+  // A wakasek, not the admin: admin pages are covered under 500 px, and this is also looked at on a 390 px phone.
+  test('/siswa: hanya daftar rombel yang gagal: dikatakan, dan bisa dicoba lagi', async ({ browser }) => {
+    const email = `e2e-${randomUUID()}@test.local`;
+    const invited = await page.request.post('/api/v1/school/invitations', {
+      headers: { 'x-school-id': schoolId, 'idempotency-key': randomUUID() },
+      data: { name: 'Pak Wakasek Rombel', email, role: 'wakasek' },
+    });
+    expect(invited.ok()).toBe(true);
+    const context = await browser.newContext({ baseURL: WEB_URL, locale: 'id-ID' });
+    const wakasek = await context.newPage();
+    await acceptInvite(wakasek, ((await invited.json()) as { inviteUrl: string }).inviteUrl, email);
+
+    const classes = /\/api\/v1\/classes$/;
+    await wakasek.route(classes, (route) => route.abort('internetdisconnected'));
+    await wakasek.goto('/siswa');
+    const banner = wakasek.getByRole('status').filter({ hasText: 'Daftar rombel belum bisa dimuat' });
+    await expect(banner).toBeVisible();
+    await expect(wakasek.getByText('Tidak ada siswa yang cocok')).toBeVisible();
+    for (const scheme of ['light', 'dark'] as const) {
+      await wakasek.emulateMedia({ colorScheme: scheme });
+      for (const width of [390, 1440]) {
+        await wakasek.setViewportSize({ width, height: 844 });
+        await wakasek.waitForTimeout(400);
+        expect(await wakasek.evaluate(() => document.documentElement.scrollWidth), `geser pada ${width} (${scheme})`).toBeLessThanOrEqual(width);
+        if (process.env.M2_SHOT_DIR) await wakasek.screenshot({ path: `${process.env.M2_SHOT_DIR}/siswa-rombel-${width}-${scheme}.png` });
+      }
+    }
+
+    await wakasek.unroute(classes);
+    const rombel = { id: '01a2cc17-1def-7e77-8992-2f48a0403d68', name: 'VII Z', grade: 7, stream: null, homeroomTeacher: null, activeStudents: 0, missingStudents: 0 };
+    await wakasek.route(classes, (route) => route.fulfill({ json: { academicYear: null, items: [rombel] } }));
+    await banner.getByRole('button', { name: 'Coba lagi' }).click();
+    await expect(wakasek.locator('option', { hasText: 'VII Z' })).toHaveCount(1);
+    await expect(banner).toHaveCount(0);
+    await context.close();
+  });
+
+  test('/rombel, /mapel, /staf, /jadwal tanpa sinyal: "Tanpa sinyal" disebut sekali', async () => {
+    const data = /\/api\/v1\/(?!me\/)/;
+    await page.route(data, (route) => route.abort('internetdisconnected'));
+    for (const path of ['/rombel', '/mapel', '/staf', '/jadwal']) {
+      await page.goto(path);
+      const banner = page.getByRole('status').filter({ hasText: 'Daftar ini belum bisa diperbarui' });
+      await expect(banner, path).toBeVisible();
+      await expect(banner, path).not.toContainText('Tanpa sinyal. Tanpa sinyal.');
+      await expect(banner, path).toContainText('Tanpa sinyal.');
+    }
+    await page.unroute(data);
+  });
 
   test('/izin: data yang sudah termuat tetap ada saat perangkat kehilangan sinyal', async () => {
     await page.goto('/izin');

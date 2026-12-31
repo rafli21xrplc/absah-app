@@ -10,6 +10,7 @@ import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { isTransient } from '@/lib/offline-queue';
 import { STUDENT_MANAGERS, STUDENT_READERS } from '@/lib/student-access';
 import { useWorkspace } from '@/lib/workspace';
+import { OfflineNotice } from '../load-failure';
 
 const t = messages.students;
 const d = messages.data;
@@ -76,12 +77,17 @@ function StudentsView() {
     [schoolId, status, term, classId],
   );
 
-  useEffect(() => {
+  const [classesFailed, setClassesFailed] = useState(false);
+  const loadClasses = useCallback(() => {
     if (!schoolId || !allowed) return;
     api('/classes', ClassList, { schoolId })
-      .then((c) => setClasses(c.items))
-      .catch(() => undefined);
+      .then((c) => {
+        setClasses(c.items);
+        setClassesFailed(false);
+      })
+      .catch(() => setClassesFailed(true));
   }, [schoolId, allowed]);
+  useEffect(loadClasses, [loadClasses]);
 
   useEffect(() => {
     if (!schoolId || !allowed) return;
@@ -146,6 +152,12 @@ function StudentsView() {
     }
   }
 
+  function retry() {
+    if (classesFailed) loadClasses();
+    setState('loading');
+    setAttempt((n) => n + 1);
+  }
+
   if (!allowed) {
     return (
       <PageMain width="full">
@@ -160,6 +172,7 @@ function StudentsView() {
   const showAction = canManage;
   return (
     <PageMain width="full">
+      <OfflineNotice failed={state === 'offline'} hasData={state === 'ready' || items.length > 0} onRetry={retry} />
       <DataHeader
         title={t.title}
         subtitle={classes.length > 0 ? fill(t.subtitle, { n: classes.length }) : undefined}
@@ -184,20 +197,25 @@ function StudentsView() {
         </Field>
         <SegmentedControl label={t.statusLabel} options={STATUSES} value={status} onChange={change(setStatus)} />
       </DataToolbar>
+      {/* Only when the list itself came through: a failed list has its own "Coba lagi", which reloads the rombel too. */}
+      {classesFailed && state !== 'error' && (state === 'ready' || items.length > 0) && (
+        <Banner kind="warning" action={<Button variant="secondary" onClick={loadClasses}>{d.retry}</Button>}>
+          {t.classesFailed}
+        </Banner>
+      )}
       {status === 'missing' && <Banner kind="info">{t.missingNotice}</Banner>}
-      {state === 'offline' && <Banner kind="offline">{d.offlineBody}</Banner>}
       {done && (
         <p role="status" className="m-0 text-small text-papan">
           {done}
         </p>
       )}
       {state === 'error' && (
-        <ErrorState title={d.loadFailed} onRetry={() => { setState('loading'); setAttempt((n) => n + 1); }}>
+        <ErrorState title={d.loadFailed} onRetry={retry}>
           {d.loadFailedBody}
         </ErrorState>
       )}
       {state === 'loading' && items.length === 0 && <SkeletonRows count={6} />}
-      {state !== 'error' && state !== 'loading' && items.length === 0 && <EmptyState title={t.empty}>{t.emptyBody}</EmptyState>}
+      {state === 'ready' && items.length === 0 && <EmptyState title={t.empty}>{t.emptyBody}</EmptyState>}
       {items.length > 0 && (
         <>
           <Table caption={t.table} className="min-w-160">

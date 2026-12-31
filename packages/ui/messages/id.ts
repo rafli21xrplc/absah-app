@@ -891,11 +891,14 @@ export const messages = {
     offlineKept: 'Daftar di layar belum bisa diperbarui. Angka yang tampil bisa saja sudah lama.',
     offlineEmpty: 'Daftar belum bisa dimuat. Data Anda aman; coba lagi saat sinyal kembali.',
   },
+  schoolPicker: {
+    title: 'Pilih sekolah',
+  },
   data: {
     back: 'Beranda',
     loadFailed: 'Data belum bisa dimuat',
     loadFailedBody: 'Periksa sambungan, lalu coba lagi.',
-    offlineBody: 'Tanpa sinyal. Daftar ini belum bisa diperbarui.',
+    offlineBody: 'Daftar ini belum bisa diperbarui.',
     retry: 'Coba lagi',
     more: 'Muat lebih banyak',
     forbidden: 'Halaman ini untuk admin, operator, dan pimpinan sekolah.',
@@ -905,6 +908,7 @@ export const messages = {
     title: 'Siswa',
     subtitle: '{n} rombel',
     importAction: 'Ambil data dari Dapodik',
+    classesFailed: 'Daftar rombel belum bisa dimuat.',
     searchLabel: 'Cari siswa',
     searchPlaceholder: 'Nama, NISN, atau NIPD',
     classLabel: 'Rombel',
