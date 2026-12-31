@@ -46,6 +46,9 @@ function storeSchool(id: string | null) {
   }
 }
 
+/** After signing out: the next account on this phone picks its own school. */
+export const forgetSchool = () => storeSchool(null);
+
 /**
  * Loads who the user is and the active school (GET /me/context), redirects to /masuk without a
  * session and to /keamanan/dua-langkah when the role needs TOTP. Feeds capabilities to <IfCap>.

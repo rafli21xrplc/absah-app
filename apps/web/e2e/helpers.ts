@@ -5,7 +5,11 @@ import { API_ENV, API_SERVER_DIR } from './env';
 
 /** Creates a school with an admin invitation through absah-api's ops CLI (school:create). */
 export function createSchool(name: string, level?: 'sd' | 'smp' | 'sma' | 'smk'): { schoolId: string; inviteUrl: string; email: string } {
-  const email = `e2e-${randomUUID()}@test.local`;
+  return createSchoolFor(name, `e2e-${randomUUID()}@test.local`, level);
+}
+
+/** A school whose first admin is this email, which may already have an account elsewhere. */
+export function createSchoolFor(name: string, email: string, level?: 'sd' | 'smp' | 'sma' | 'smk'): { schoolId: string; inviteUrl: string; email: string } {
   const out = execFileSync(
     'pnpm',
     ['-s', 'school:create', '--name', name, '--admin-name', 'Admin E2E', '--admin-email', email, '--json', ...(level ? ['--level', level] : [])],
@@ -76,7 +80,7 @@ export function totp(secret: string, now = Date.now()): string {
 
 export const randomDigits = (n: number) => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join('');
 
-const PASSWORD = 'kata-sandi-e2e-123';
+export const PASSWORD = 'kata-sandi-e2e-123';
 
 /** Invitation -> password -> sign in -> TOTP enrollment -> lands in the wizard. */
 /** Accepts an email invitation and signs in (staff without TOTP land in their workspace). */
@@ -105,6 +109,7 @@ export async function onboardAdmin(page: Page, inviteUrl: string, email: string)
   await page.getByRole('button', { name: 'Aktifkan' }).click();
 
   await expect(page).toHaveURL(/\/setup$/);
+  return secret;
 }
 
 

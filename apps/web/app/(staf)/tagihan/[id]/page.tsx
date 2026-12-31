@@ -1,7 +1,7 @@
 'use client';
 
 import { InvoiceDetail, Payment, PaymentList, type PaymentMethod } from '@absah/contracts';
-import { Badge, Banner, Button, buttonStyles, Card, cx, DataCard, DataHeader, ErrorState, LoadingState, PageMain, Pagination, PersonCell, SearchBox, StatCard, Table, TableBody, TableHead, TableRow, Td, Th, usePaged } from '@absah/ui';
+import { Badge, Banner, Button, buttonStyles, Card, cx, DataCard, DataHeader, ErrorState, LoadingState, messages, PageMain, Pagination, PersonCell, SearchBox, StatCard, Table, TableBody, TableHead, TableRow, Td, Th, usePaged } from '@absah/ui';
 import { ArrowLeft, CalendarDays, CheckCircle2, CreditCard, QrCode, Users } from 'lucide-react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
@@ -10,6 +10,7 @@ import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { BILLING_PAYERS, dateLabel, groupDigits, INVOICE_STATUS_LABELS, monthLabel, PAYMENT_STATUS_LABELS, rupiah, share } from '@/lib/billing';
 import { timeIn } from '@/lib/gate';
 import { useWorkspace } from '@/lib/workspace';
+import { Calculation } from './calculation';
 
 const PAGE = 25;
 const linkButton = cx(buttonStyles({ variant: 'secondary' }), 'no-underline');
@@ -114,10 +115,7 @@ function InvoiceView({ id }: { id: string }) {
           <StatCard className="flex-1" title="Hari dalam bulan" tone="izin" icon={CalendarDays} value={invoice.daysInMonth} unit="hari" note={invoice.exemptDays > 0 ? `${invoice.exemptDays} hari libur akhir tahun tidak ditagih` : 'Semua hari ditagih'} />
         </li>
       </ul>
-      <p className="m-0 text-small text-tinta-muted">
-        {rupiah(invoice.unitPrice)} × {invoice.billedDays} hari-siswa ÷ {invoice.daysInMonth} hari
-        {invoice.exemptDays > 0 ? `, ${invoice.exemptDays} hari libur akhir tahun tidak ditagih` : ''}. Dibulatkan di total.
-      </p>
+      <Calculation invoice={invoice} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <DataCard
@@ -126,12 +124,13 @@ function InvoiceView({ id }: { id: string }) {
           toolbar={<SearchBox label="Cari nama atau NISN" value={query} onChange={setQuery} className="w-56" />}
           {...(lines.length > PAGE ? { footer: <Pagination page={paged.page} pageCount={paged.pageCount} total={paged.total} size={PAGE} onPage={paged.setPage} /> } : {})}
         >
+          <p className="m-0 text-small text-tinta-muted">{messages.subscription.shareNote}</p>
           <Table caption="Rincian per siswa" bare dense sticky className="min-w-[32rem]">
             <TableHead>
               <tr>
                 <Th>Nama</Th>
                 <Th className="text-right">Hari</Th>
-                <Th className="text-right">Biaya</Th>
+                <Th className="text-right">{messages.subscription.share}</Th>
               </tr>
             </TableHead>
             <TableBody>

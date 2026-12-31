@@ -125,6 +125,20 @@ export function normalizePhone(input: string): string {
   return digits;
 }
 
+export interface CurrentUser {
+  id: string;
+  email: string;
+}
+
+/** Who is signed in on this browser, or null (also when the server cannot be asked). */
+export async function currentUser(): Promise<CurrentUser | null> {
+  const res = await fetch('/api/auth/get-session', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
+  const user = field(await res?.json().catch(() => null), 'user');
+  const id = field(user, 'id');
+  const email = field(user, 'email');
+  return typeof id === 'string' && typeof email === 'string' ? { id, email } : null;
+}
+
 export async function signOut(): Promise<void> {
   await post('/sign-out', {});
 }

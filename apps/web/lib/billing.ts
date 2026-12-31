@@ -1,4 +1,5 @@
-import type { InvoiceStatus, PaymentStatus, Role } from '@absah/contracts';
+import type { InvoiceStatus, PaymentStatus, Role, SubscriptionTier } from '@absah/contracts';
+import { fill, messages } from '@absah/ui';
 
 /** Mirror absah-api subscription policies (the API enforces them). */
 export const BILLING_READERS: Role[] = ['admin', 'kepsek'];
@@ -20,6 +21,24 @@ export const rupiah = (amount: number) => `Rp${new Intl.NumberFormat('id-ID', { 
 
 /** "3225.8065" -> "Rp3.225,81" (a line's exact share; only the total is rounded). */
 export const share = (amount: string) => `Rp${new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(amount))}`;
+
+const t = messages.subscription;
+
+/** Absah's tariff in one sentence, worded from the contract's tiers (first, next..., the rest). */
+export function tariffSentence(tiers: readonly SubscriptionTier[]): string {
+  const parts = tiers.map((tier, i) => {
+    const values = { price: rupiah(tier.price), from: (tiers[i - 1]?.upTo ?? 0) + 1, upTo: tier.upTo ?? '' };
+    if (i === 0) return fill(t.tariffFirst, values);
+    return tier.upTo === null ? fill(t.tariffRest, { ...values, from: values.from - 1 }) : fill(t.tariffNext, values);
+  });
+  return `${parts.join(', ')}.`;
+}
+
+/** 301, 600 -> "Siswa 301–600"; 601, null -> "Siswa 601 ke atas". */
+export const tierRange = (from: number, upTo: number | null) => (upTo === null ? fill(t.tierRest, { from }) : fill(t.tierRange, { from, upTo }));
+
+/** "32.2581" -> "32,26": student equivalents of a tier. */
+export const seats = (students: string) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(Number(students));
 
 /** "2027-01" -> "Januari 2027". */
 export function monthLabel(month: string): string {
