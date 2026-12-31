@@ -37,20 +37,8 @@ export default function StafHome() {
     );
   }
 
-  if (!school) {
-    return (
-      <main className={styles.main}>
-        <h1 className={styles.title}>Pilih sekolah</h1>
-        <div className={styles.list}>
-          {me.schools.map((s) => (
-            <Button key={s.id} variant="secondary" onClick={() => selectSchool(s.id)}>
-              {s.name} · {LEVEL_LABELS[s.level]}
-            </Button>
-          ))}
-        </div>
-      </main>
-    );
-  }
+  // No school chosen: StaffShell shows the school picker in place of this page.
+  if (!school) return null;
 
   return (
     <PageMain width="xl">

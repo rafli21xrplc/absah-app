@@ -281,3 +281,33 @@ export async function expectOneYellow(page: Page, screen: string) {
   });
   expect.soft(yellow.length, `kuning di ${screen}: ${yellow.join(' | ')}`).toBeLessThanOrEqual(1);
 }
+
+/**
+ * Puts one waiting and one refused presensi straight into the phone's queue (IndexedDB) of the signed-in user, as if filled
+ * without signal. Block the sync route first, or the send is tried at once.
+ */
+export async function queueTwoSessions(page: Page, schoolId: string) {
+  await page.evaluate(async (school) => {
+    const me = (await (await fetch('/api/v1/me/context')).json()) as { user: { id: string } };
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const open = indexedDB.open('absah-staff-offline');
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    const tx = db.transaction('queue', 'readwrite');
+    const item = (sessionId: string, title: string) => ({
+      id: `${me.user.id}:${sessionId}`,
+      userId: me.user.id,
+      schoolId: school,
+      sessionId,
+      title,
+      exceptions: [],
+      capturedAt: new Date().toISOString(),
+      idempotencyKey: crypto.randomUUID(),
+    });
+    tx.objectStore('queue').put(item(crypto.randomUUID(), 'VII A'));
+    tx.objectStore('queue').put({ ...item(crypto.randomUUID(), 'VII B'), rejected: { message: 'Waktu perubahan sudah lewat.', at: new Date().toISOString() } });
+    await new Promise((resolve) => (tx.oncomplete = resolve));
+    window.dispatchEvent(new Event('absah:queue-changed'));
+  }, schoolId);
+}
