@@ -8,8 +8,10 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - absah-api (github.com/rafli21xrplc/absah-api): server, db, and the shared packages
   @absah/contracts (Zod) and @absah/capabilities (catalog + level presets).
 - Those two arrive here as git dependencies (github:rafli21xrplc/absah-api#path:/packages/<name>),
-  pinned to an absah-api commit in pnpm-lock.yaml. After an absah-api change to them, run
-  `pnpm update:shared` and commit the lockfile. Never copy their code into this repo.
+  pinned to an absah-api commit by its full SHA in apps/web/package.json and apps/kiosk/package.json (contracts) and in
+  pnpm-lock.yaml. After an absah-api change to them, write the new SHA after `#` in those files, run `pnpm install` and
+  commit both package.json files with the lockfile (`pnpm update:shared` does not move a pinned SHA). CI e2e checks out
+  the SHA of @absah/contracts in apps/web. Never copy their code into this repo.
 - This repo is PUBLIC. Never commit secrets; .env.local is gitignored.
 
 ## Stack
@@ -25,7 +27,7 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 - pnpm dev                        web :3000 + kiosk :3001 (needs absah-api on API_URL)
 - pnpm turbo lint typecheck test  must pass before you say a task is done
 - pnpm build
-- pnpm update:shared              pull the latest @absah/contracts and @absah/capabilities
+- pnpm install                    after changing the pinned absah-api SHA (see Two repositories)
 
 ## Rules
 1. Never branch on school level (no if level === 'sd'). Read capabilities from GET /api/v1/me/context

@@ -1,5 +1,18 @@
 import { messages } from '@absah/ui/messages';
-import type { Role, TppkReportCategory, TppkReporterRelation, TppkReportStatus } from '@absah/contracts';
+import {
+  TPPK_MIN_MEMBERS,
+  TPPK_RECIPIENT_ROLES,
+  TRACKING_CODE_LENGTH,
+  type Role,
+  type TppkCaseStatus,
+  type TppkEventKind,
+  type TppkMember,
+  type TppkMemberList,
+  type TppkReportCategory,
+  type TppkReporterRelation,
+  type TppkReportStatus,
+} from '@absah/contracts';
+import { staffCandidates } from './school-staff';
 
 /** Plain words so a reporter can pick one. A helping label, not a legal classification. */
 export const CATEGORY_LABELS: Record<TppkReportCategory, { label: string; hint: string }> = {
@@ -29,8 +42,8 @@ export const STATUS_LABELS: Record<TppkReportStatus, { label: string; hint: stri
   selesai: { label: 'Selesai', hint: messages.pengaduan.statusDone },
 };
 
-/** 10 characters as two groups of 5, easier to copy by hand. The API accepts it with or without the dash. */
-export const formatCode = (code: string) => (code.length === 10 ? `${code.slice(0, 5)}-${code.slice(5)}` : code);
+/** Two groups, easier to copy by hand. The API accepts the code with or without the dash. */
+export const formatCode = (code: string) => (code.length === TRACKING_CODE_LENGTH ? `${code.slice(0, TRACKING_CODE_LENGTH / 2)}-${code.slice(TRACKING_CODE_LENGTH / 2)}` : code);
 
 /** The address on the QR poster: the school id is not secret, the form is public. */
 export const reportUrl = (origin: string, schoolId: string) => `${origin}/lapor?s=${encodeURIComponent(schoolId)}`;
@@ -38,39 +51,30 @@ export const reportUrl = (origin: string, schoolId: string) => `${origin}/lapor?
 /** Admin appoints the team (mirrors absah-api canAppointTppk). */
 export const TPPK_APPOINTERS: Role[] = ['admin'];
 
-export const CASE_STATUS_LABELS = { open: 'Ditangani', closed: 'Selesai' } as const;
-export const EVENT_LABELS = { catatan: 'Catatan', langkah: 'Langkah', ditutup: 'Ditutup', dibuka_kembali: 'Dibuka kembali' } as const;
+export const CASE_STATUS_LABELS = { open: 'Ditangani', closed: 'Selesai' } as const satisfies Record<TppkCaseStatus, string>;
+export const EVENT_LABELS = { catatan: 'Catatan', langkah: 'Langkah', ditutup: 'Ditutup', dibuka_kembali: 'Dibuka kembali' } as const satisfies Record<TppkEventKind, string>;
 
-const NOT_APPOINTABLE: ReadonlySet<Role> = new Set<Role>(['orang_tua', 'siswa', 'pembimbing_industri']);
-
-/** Staff who can be appointed: active staff, once each (a person may hold several roles). */
-export function staffCandidates(members: { userId: string; name: string; role: Role; status: string }[]): { userId: string; name: string }[] {
-  const seen = new Map<string, string>();
-  for (const m of members) if (m.status === 'active' && !NOT_APPOINTABLE.has(m.role) && !seen.has(m.userId)) seen.set(m.userId, m.name);
-  return [...seen].map(([userId, name]) => ({ userId, name })).sort((a, b) => a.name.localeCompare(b.name, 'id'));
-}
+/** Who can be offered as a recipient: the contract's own rule, apart from the other staff pickers. */
+export const recipientCandidates = (members: Parameters<typeof staffCandidates>[0]) => staffCandidates(members, TPPK_RECIPIENT_ROLES);
 
 /** Whether the user is on the team that GET /tppk/members answered with. */
-export const isTppkMember = (team: { items: readonly { userId: string }[] }, userId: string): boolean => team.items.some((m) => m.userId === userId);
+export const isTppkMember = (team: { items: readonly Pick<TppkMember, 'userId'>[] }, userId: string): boolean => team.items.some((m) => m.userId === userId);
 
-/** `active` arrives with the next contracts (default true); the pinned ones do not carry it, so its absence means "not said". */
-type Recipient = { userId?: string; active?: boolean };
-export type RecipientTeam = { items: readonly Recipient[]; minimum: number; belowMinimum: boolean };
+/** A missing `active` counts as active, as the contract's default does. */
+type Recipient = Partial<Pick<TppkMember, 'userId' | 'active'>>;
+export type RecipientTeam = Pick<TppkMemberList, 'minimum' | 'belowMinimum'> & { items: readonly Recipient[] };
 
 const isActive = (m: Recipient): boolean => m.active !== false;
 const activeCount = (items: readonly Recipient[]): number => items.filter(isActive).length;
 
 /**
- * The advice written to people (KM-3). Not taken from TPPK_MIN_MEMBERS: the pinned contracts still say 3. Warnings keep using the
- * `minimum` the API answers with.
+ * The advice written to people (KM-3): the contract's minimum, and a second person as stand-in (the contract has no constant for
+ * that). Warnings use the `minimum` the API answers with.
  */
-const RECIPIENT_ADVICE = { minimum: 1, suggested: 2 } as const;
+const RECIPIENT_ADVICE = { minimum: TPPK_MIN_MEMBERS, suggested: 2 } as const;
 const withAdvice = (text: string): string => text.replace('{minimum}', String(RECIPIENT_ADVICE.minimum)).replace('{suggested}', String(RECIPIENT_ADVICE.suggested));
 
-/**
- * Nobody can read the complaints. With a minimum of 1, the API's belowMinimum says it by itself (it counts active recipients),
- * which covers an inactive account even when `active` did not come through.
- */
+/** Nobody can read the complaints. With a minimum of 1, the API's belowMinimum says it by itself (it counts active recipients). */
 export const noActiveRecipient = (team: RecipientTeam, active = activeCount(team.items)): boolean =>
   active === 0 || (team.belowMinimum && team.minimum <= 1);
 

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ACTIVITY_MANAGERS, ACTIVITY_OVERSEERS, DAY_LABELS, DAYS, KIND_LABELS, KINDS, LOCATION_LABELS, LOCATIONS, scheduleLabel } from '@/lib/activities';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
-import { staffCandidates } from '@/lib/tppk';
+import { staffCandidates } from '@/lib/school-staff';
 import { useCapability } from '@/lib/capabilities';
 import { todayIn } from '@/lib/leave';
 import { useWorkspace } from '@/lib/workspace';
