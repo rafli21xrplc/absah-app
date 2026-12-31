@@ -92,7 +92,12 @@ test('masuk sebagai orang lain: tawaran keluar, lalu akun yang diundang menerima
   await expect(page.getByText('Undangan untuk akun lain.')).toBeVisible();
   await expect(acceptButton(page)).toHaveCount(0);
   await check(page, 'akun-lain');
+  // As left by an account that once picked a school here (with one school nothing is written by itself).
+  await page.evaluate(() => localStorage.setItem('absah.schoolId', 'sekolah-akun-lama'));
   await page.getByRole('button', { name: 'Keluar dan pakai akun lain' }).click();
+  await expect(page.getByText('Masuk dulu.')).toBeVisible();
+  // The next account on this phone must not start in the previous one's school.
+  expect(await page.evaluate(() => localStorage.getItem('absah.schoolId'))).toBeNull();
   await signInHere(page, first.email);
   await expect(page.getByLabel('Kode dari aplikasi autentikator')).toBeVisible();
   await check(page, 'kode');

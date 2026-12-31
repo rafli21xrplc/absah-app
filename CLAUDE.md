@@ -186,12 +186,13 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
 
 ## Billing page (apps/web/app/(staf)/tagihan, BIL)
 - Menu "Tagihan Absah" for BILLING_READERS (admin, kepsek; lib/billing.ts). /tagihan lists GET
-  /billing/invoices; /tagihan/[id] shows the formula (Rp5.000 x hari-siswa / hari), lines per student
-  (exact share, only the total is rounded) and, for the admin, "Bayar lewat Virtual Account / QRIS"
+  /billing/invoices; /tagihan/[id] shows the tier table (InvoiceDetail.tiers; an invoice with tiers null keeps its one-price formula),
+  lines per student ("Porsi": exact share, only the total is rounded). The tariff text comes from the contract's
+  SUBSCRIPTION_TIERS, money is never computed in the app (HARGA-02, ADR 0007), and, for the admin, "Bayar lewat Virtual Account / QRIS"
   (POST /billing/invoices/{id}/payments, one Idempotency-Key per click). The page polls the payments
   every 2 s while the worker opens the charge, every 10 s while waiting for the money.
 - v3: list = 3 StatCards (belum dibayar, jatuh tempo terdekat, siswa bulan terakhir; summed from the list) + table +
-  "Cara tagihan dihitung" aside. Detail = StatCards, the formula line, lines table (search, 25 per page) and a sticky
+  "Cara tagihan dihitung" aside. Detail = StatCards, the calculation (tagihan/[id]/calculation.tsx), lines table (search, 25 per page) and a sticky
   payment aside (VA number large with data-testid va-number, QRIS image, payment status Badge, "Lunas pada" card).
 - E2E: absah-api runs PAYMENT_PROVIDER=fake; invoices come from `billing:issue` (helpers.issueInvoice),
   the gateway's webhook is signed in the spec (helpers.fakeGatewayPaid), applied by bil.apply-payments.
