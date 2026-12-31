@@ -48,9 +48,12 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
   await kiosk.goto(KIOSK_URL);
   await kiosk.getByLabel('Kode sambung').fill(pairingCode);
   await kiosk.getByLabel('Nama alat (contoh: Gerbang depan)').fill('Gerbang depan');
+  // The admin's list knows the kiosk only from its heartbeat: let the first one land before the network drops.
+  const heartbeat = kiosk.waitForResponse((r) => r.url().endsWith('/kiosk/heartbeat') && r.request().method() === 'POST');
   await kiosk.getByRole('button', { name: 'Hubungkan', exact: true }).click();
   const status = kiosk.getByTestId('kiosk-status');
   await expect(status).toHaveText('Tersambung');
+  await heartbeat;
 
   // The network drops. The kiosk still answers every scan from its morning download.
   await kioskContext.setOffline(true);
@@ -76,8 +79,11 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
     await route.fetch();
     await route.abort('connectionreset');
   });
+  // The resend comes on the next sync tick, which is skipped while this one is still running: wait until it has failed.
+  const dropped = kiosk.waitForEvent('requestfailed', (r) => r.url().endsWith('/kiosk/scans'));
   await kioskContext.setOffline(false);
   await expect.poll(() => lost).toBe(true);
+  await dropped;
   await kiosk.clock.fastForward(16_000);
   await expect(status).toHaveText('Tersambung');
 
@@ -103,7 +109,11 @@ test('Kios offline satu jam lalu online: setiap scan tercatat tepat sekali; pike
   await expect(row).not.toContainText('belum terkirim');
   await row.getByRole('button', { name: 'Putuskan' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, putuskan' }).click();
+  // The notice comes with the server's answer. The row alone proves nothing: the open dialog hides the whole page from
+  // the accessibility tree, so the row is "gone" before the kiosk is revoked, and the heartbeat below would still be let in.
+  await expect(page.getByText('Alat scan "Gerbang depan" diputus.')).toBeVisible();
   await expect(row).toHaveCount(0);
+  // An idle kiosk hears of it at its next heartbeat, once a minute.
   await kiosk.clock.fastForward(61_000);
   await expect(kiosk.getByRole('heading', { name: 'Hubungkan alat scan' })).toBeVisible();
   await expect(kiosk.getByText('Sambungan alat ini diputus oleh admin.')).toBeVisible();

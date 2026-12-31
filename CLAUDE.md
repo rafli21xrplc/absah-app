@@ -324,7 +324,7 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   requestUnlisted (POST /kiosk/pickup-photos + PUT, POST /kiosk/unlisted-pickups; one Attempt until it
   went through) -> waiting screen polling GET /kiosk/unlisted-pickups/{id} every 3 s: released = green
   (and marked out), denied/expired = red. The student stays until a parent (link) or wali kelas decides.
-- APP_VERSION 0.5.1.
+- APP_VERSION 0.5.2.
 
 ## UKS page (apps/web/app/(staf)/uks, KSW-08)
 - Menu "UKS" for UKS_STAFF (petugas_uks only, lib/uks.ts) when student.uks; even admins get 403 from

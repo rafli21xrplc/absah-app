@@ -7,6 +7,8 @@ import { FEEDBACK, REJECT_HINTS } from '@/lib/feedback';
 import type { KioskState, ScanFeedback } from '@/lib/use-kiosk';
 import { wedgeReader } from '@/lib/wedge';
 import { Camera } from './camera';
+import { KioskHeader } from './kiosk-header';
+import { Answer, Prompt, Stage } from './stage';
 
 type Ready = Extract<KioskState, { phase: 'ready' }>;
 
@@ -57,42 +59,17 @@ export function ScanScreen({ state, scan, onVisitor, onCheckout }: { state: Read
   const status = state.online ? 'Tersambung' : 'Tanpa internet';
   return (
     <main className={styles.kiosk}>
-      <header className={styles.bar}>
-        <span>
-          {state.pairing.schoolName} · {state.pairing.kioskName}
-        </span>
-        <span data-testid="kiosk-status">
-          {status}
-          {state.queueSize > 0 ? ` · ${state.queueSize} belum terkirim` : ''}
-          {state.day ? '' : ' · data hari ini belum terunduh'}
-        </span>
-      </header>
-      <div className={styles.modeButtons}>
-        {onCheckout ? (
-          <button type="button" className={styles.guestButton} onClick={onCheckout}>
-            Pulang
-          </button>
-        ) : null}
-        {onVisitor ? (
-          <button type="button" className={styles.guestButton} onClick={onVisitor}>
-            Tamu
-          </button>
-        ) : null}
-      </div>
-      <section className={styles.stage} style={shown ? { background: shown.color } : undefined} aria-live="assertive" data-testid="kiosk-feedback">
-        {shown ? (
-          <div className={styles.answer}>
-            <p className={styles.label}>{shown.label}</p>
-            {shown.name ? <p className={styles.name}>{shown.name}</p> : null}
-            <p className={styles.detail}>{shown.detail}</p>
-          </div>
-        ) : (
-          <div className={styles.answer}>
-            <p className={styles.idle}>Tunjukkan kartu Absah ke kamera</p>
-            <p className={styles.hint}>Buka kartu di aplikasi Absah pada HP.</p>
-          </div>
-        )}
-      </section>
+      <KioskHeader
+        title={`${state.pairing.schoolName} · ${state.pairing.kioskName}`}
+        status={[status, state.queueSize > 0 ? `${state.queueSize} belum terkirim` : '', state.day ? '' : 'data hari ini belum terunduh'].filter(Boolean).join(' · ')}
+        buttons={[
+          { label: 'Pulang', onClick: onCheckout },
+          { label: 'Tamu', onClick: onVisitor },
+        ]}
+      />
+      <Stage color={shown?.color}>
+        {shown ? <Answer label={shown.label} name={shown.name} detail={shown.detail} /> : <Prompt title="Tunjukkan kartu Absah ke kamera" hint="Buka kartu di aplikasi Absah pada HP." />}
+      </Stage>
       <Camera onCode={(text) => void onCode(text)} className={styles.camera} />
     </main>
   );
