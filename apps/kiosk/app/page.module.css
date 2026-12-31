@@ -1,3 +1,9 @@
+/* The body's line height is 22 px (base.css): inherited by the large kiosk text it stacks the lines on top of each
+   other. A ratio instead grows with each text size. */
+.screen,
+.kiosk {
+  line-height: 1.375;
+}
 .screen {
   min-height: 100dvh;
   display: grid;
@@ -62,8 +68,19 @@
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  /* The column is the screen's width: a wide child (a row of penjemput) wraps instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+}
+/* The header and the mode buttons share a row in the normal flow, so a button never lies on the connection status;
+   where both do not fit, the buttons move to their own line. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--absah-border);
 }
 .bar {
+  flex: 1 1 320px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -71,7 +88,6 @@
   padding: 10px 16px;
   font-size: 16px;
   color: var(--absah-muted);
-  border-bottom: 1px solid var(--absah-border);
 }
 .stage {
   display: grid;
@@ -80,9 +96,16 @@
   padding: 16px;
   transition: background 120ms;
 }
-.stage[style] {
+/* A marker of its own, not [style]: React clears the style's value but leaves the attribute behind, which kept the
+   idle text in the result colour (invisible) after the first scan. */
+.stage[data-result] {
   /* White on the light theme, dark on the light status colours of the dark theme. */
   color: var(--absah-surface);
+}
+.answer {
+  line-height: 1.25;
+  /* A long name breaks instead of running off a narrow screen. */
+  overflow-wrap: anywhere;
 }
 .answer p {
   margin: 0;
@@ -92,7 +115,8 @@
   font-weight: 700;
 }
 .name {
-  font-size: 64px;
+  /* 64 px on a tablet; smaller on a narrow screen so a long name is not cut inside a word. */
+  font-size: clamp(32px, 9vw, 64px);
   font-weight: 700;
 }
 .detail {
@@ -100,6 +124,25 @@
 }
 .idle {
   font-size: 32px;
+}
+/* The Pulang steps are built with utility classes, whose line heights are fixed in px: ratios for the text that can
+   wrap, and a long name breaks. */
+.choice {
+  overflow-wrap: anywhere;
+}
+.choice h1 {
+  line-height: 1.25;
+}
+.choice :is(p, span, small) {
+  line-height: 1.375;
+}
+/* Only the pick screen's title is display size; it shrinks on a phone. */
+.pickTitle {
+  font-size: clamp(28px, 8vw, 40px);
+}
+/* The 3:4 photo is at most 46% of the screen high, so Konfirmasi stays in view without scrolling. Not cropped. */
+.confirm > :is(img, [role='img']) {
+  max-width: calc(46dvh * 3 / 4);
 }
 .camera {
   width: min(100%, 360px);
@@ -113,21 +156,16 @@
   gap: 10px;
 }
 .modeButtons {
-  position: absolute;
-  top: 8px;
-  right: 16px;
   display: flex;
   gap: 8px;
+  margin-left: auto;
+  padding: 8px 16px;
 }
-
-.modeButtons .guestButton {
-  position: static;
+.modeButtons:empty {
+  display: none;
 }
 
 .guestButton {
-  position: absolute;
-  top: 8px;
-  right: 16px;
   font: inherit;
   font-size: 18px;
   padding: 10px 16px;

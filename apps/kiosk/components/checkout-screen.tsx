@@ -11,7 +11,9 @@ import type { KioskState } from '@/lib/use-kiosk';
 import { newAttempt, type Attempt } from '@/lib/visitors';
 import { wedgeReader } from '@/lib/wedge';
 import { Camera } from './camera';
+import { KioskHeader } from './kiosk-header';
 import { PhotoCapture } from './photo-capture';
+import { Answer, Prompt, Stage } from './stage';
 
 const t = messages.pickup;
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''));
@@ -119,41 +121,27 @@ export function CheckoutScreen({ state, actions, onClose }: { state: Ready; acti
   const status = state.online ? t.online : t.offline;
   return (
     <main className={styles.kiosk}>
-      <header className={styles.bar}>
-        <span>
-          {state.pairing.schoolName} · Pulang
-        </span>
-        <span data-testid="kiosk-status">
-          {status}
-          {state.queueSize > 0 ? ` · ${fill(t.queue, { n: state.queueSize })}` : ''}
-        </span>
-      </header>
-      <button type="button" className={styles.guestButton} onClick={onClose}>
-        {t.modeArrive}
-      </button>
+      <KioskHeader
+        title={`${state.pairing.schoolName} · Pulang`}
+        status={[status, state.queueSize > 0 ? fill(t.queue, { n: state.queueSize }) : ''].filter(Boolean).join(' · ')}
+        buttons={[{ label: t.modeArrive, onClick: onClose }]}
+      />
       {step.step === 'idle' && (
         <>
-          <section className={styles.stage} aria-live="assertive" data-testid="kiosk-feedback">
-            <div className={styles.answer}>
-              <p className={styles.idle}>{t.scanHint}</p>
-              <p className={styles.hint}>{t.scanDetail}</p>
-            </div>
-          </section>
+          <Stage>
+            <Prompt title={t.scanHint} hint={t.scanDetail} />
+          </Stage>
           <Camera onCode={(text) => void onCode(text)} className={styles.camera} />
         </>
       )}
       {step.step === 'done' && (
-        <section className={styles.stage} style={{ background: step.done.color }} aria-live="assertive" data-testid="kiosk-feedback">
-          <div className={styles.answer}>
-            <p className={styles.label}>{step.done.label}</p>
-            {step.done.name ? <p className={styles.name}>{step.done.name}</p> : null}
-            <p className={styles.detail}>{step.done.detail}</p>
-          </div>
-        </section>
+        <Stage color={step.done.color}>
+          <Answer label={step.done.label} name={step.done.name} detail={step.done.detail} />
+        </Stage>
       )}
       {step.step === 'pick' && (
-        <section className="flex flex-col items-center gap-6 p-6 text-center" aria-label={t.pickTitle}>
-          <h1 className="m-0 text-display">
+        <section className={`${styles.choice} flex flex-col items-center gap-6 p-6 text-center`} aria-label={t.pickTitle}>
+          <h1 className={`${styles.pickTitle} m-0 text-display`}>
             {step.v.firstName} · {step.v.className}
           </h1>
           <p className="m-0 text-h2 text-tinta-muted">{step.v.guardians.length === 0 ? t.noGuardians : t.pickWho}</p>
@@ -182,8 +170,8 @@ export function CheckoutScreen({ state, actions, onClose }: { state: Ready; acti
         </section>
       )}
       {step.step === 'confirm' && (
-        <section className="flex flex-col items-center gap-6 p-6 text-center" aria-label={t.confirmTitle}>
-          <div className="flex w-full max-w-md flex-col items-center gap-4">
+        <section className={`${styles.choice} flex flex-col items-center gap-6 p-6 text-center`} aria-label={t.confirmTitle}>
+          <div className={`${styles.confirm} flex w-full max-w-md flex-col items-center gap-4`}>
             <StoredPhoto id={step.guardian.id} alt={fill(t.photoOf, { name: step.guardian.name })} photoOf={actions.photoOf} />
             <h1 className="m-0 text-h1">{fill(t.confirmQuestion, { child: step.v.firstName, guardian: step.guardian.name })}</h1>
             <Button
@@ -203,16 +191,12 @@ export function CheckoutScreen({ state, actions, onClose }: { state: Ready; acti
       )}
       {step.step === 'unlisted' && <UnlistedForm v={step.v} hold={actions.holdUnlisted} onHeld={(h) => setStep({ step: 'waiting', v: step.v, held: h })} onBack={() => setStep({ step: 'pick', v: step.v })} />}
       {step.step === 'waiting' && (
-        <section className={styles.stage} aria-live="polite" data-testid="kiosk-feedback">
-          <div className={styles.answer}>
-            <p className={styles.label}>{t.waiting}</p>
-            <p className={styles.name}>{step.v.firstName}</p>
-            <p className={styles.detail}>{fill(t.waitingDetail, { name: step.held.pickupName })}</p>
-            <Button size="64" variant="secondary" className="mt-4" onClick={() => setStep({ step: 'idle' })}>
-              {t.closeWaiting}
-            </Button>
-          </div>
-        </section>
+        <Stage live="polite">
+          <Answer label={t.waiting} name={step.v.firstName} detail={fill(t.waitingDetail, { name: step.held.pickupName })} />
+          <Button size="64" variant="secondary" className="mt-4" onClick={() => setStep({ step: 'idle' })}>
+            {t.closeWaiting}
+          </Button>
+        </Stage>
       )}
     </main>
   );
@@ -241,7 +225,7 @@ function UnlistedForm({ v, hold, onHeld, onBack }: { v: Pick; hold: CheckoutActi
   }
 
   return (
-    <section className="flex justify-center p-6">
+    <section className={`${styles.choice} flex justify-center p-6`}>
       <form className="flex w-full max-w-md flex-col gap-4" onSubmit={(e) => void submit(e)}>
         <h1 className="m-0 text-h1">{fill(t.unlistedTitle, { child: v.firstName })}</h1>
         <Field label={t.guardianName}>
