@@ -48,7 +48,7 @@ test('dua sekolah: "Pilih sekolah" lalu halaman yang dituju; satu sekolah dan se
   // The second school: the account already has a password, so the link only asks to accept.
   await page.goto(invites[1] ?? '');
   await page.getByRole('button', { name: 'Terima undangan' }).click();
-  await expect(page.getByRole('link', { name: 'Masuk sekarang' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Buka Absah' })).toBeVisible();
   await page.evaluate(() => localStorage.clear()); // a new browser: no school remembered
 
   await page.goto('/dasbor');

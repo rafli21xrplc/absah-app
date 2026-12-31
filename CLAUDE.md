@@ -59,6 +59,9 @@ frontend. Full design: docs/architecture.md. Prompt sequence: docs/prompts.md.
   app/(akun) and need no workspace.
 - Call the API with api(path, Contract, { method, body, schoolId, idempotencyKey }) from lib/api.ts.
   Create one idempotency key per user action (newIdempotencyKey) and reuse it when retrying.
+- An invitation for an account that already has a password (preview: loginMethod password, needsPassword false; accept
+  answers 401/403 otherwise, SEC-02) is accepted only signed in: /undangan shows the staff sign-in form inline
+  (undangan/sign-in-first.tsx), so the token never leaves memory. Never put it in a URL or storage to survive a redirect.
 - Better Auth endpoints go through lib/auth.ts. Invitation tokens are read from the #fragment, removed
   from the address bar, and sent only in POST bodies.
 

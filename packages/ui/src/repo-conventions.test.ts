@@ -74,6 +74,7 @@ describe('motion comes from tokens', () => {
 // Pages already moved to messages/id.ts. Text typed straight into JSX is how copy ends up spread over hundreds of files, so these
 // stay clean; the other pages join this list when they are restyled (docs/ui/SLICING_PLAN.md, U9a).
 const MOVED = [
+  'apps/web/app/(akun)/undangan',
   'apps/web/app/(staf)/dasbor/page.tsx',
   'apps/web/app/(staf)/dasbor/leave-section.tsx',
   'apps/web/app/(staf)/siswa/page.tsx',
