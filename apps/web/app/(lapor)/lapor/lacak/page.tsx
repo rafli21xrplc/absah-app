@@ -1,6 +1,6 @@
 'use client';
 
-import { TppkTrackResponse, type TppkReportStatus } from '@absah/contracts';
+import { TppkTrackResponse, TRACKING_CODE_LENGTH, type TppkReportStatus } from '@absah/contracts';
 import { Button, Card, Field, Input, PageMain, messages } from '@absah/ui';
 import { useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api';
@@ -37,7 +37,7 @@ export default function LacakPage() {
         <Field label={t.codeLabel} error={error ?? undefined}>
           <Input value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} autoComplete="off" autoCapitalize="characters" placeholder="XXXXX-XXXXX" />
         </Field>
-        <Button variant="stabilo" type="submit" size="52" loading={busy} disabled={code.trim().length < 10}>
+        <Button variant="stabilo" type="submit" size="52" loading={busy} disabled={code.trim().length < TRACKING_CODE_LENGTH}>
           {t.seeStatus}
         </Button>
       </form>

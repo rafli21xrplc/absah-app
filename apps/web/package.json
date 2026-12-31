@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@absah/capabilities": "github:rafli21xrplc/absah-api#0ff5db9a073c540cb7132bc467cd11b80e280b74&path:/packages/capabilities",
-    "@absah/contracts": "github:rafli21xrplc/absah-api#0ff5db9a073c540cb7132bc467cd11b80e280b74&path:/packages/contracts",
+    "@absah/contracts": "github:rafli21xrplc/absah-api#871a41ca72a9ae042c409348d4863de5d62648f8&path:/packages/contracts",
     "@absah/ui": "workspace:*",
     "lucide-react": "^1.79.0",
     "next": "^16.4.6",

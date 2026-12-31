@@ -1,7 +1,6 @@
-import type { Role } from '@absah/contracts';
 import { TPPK_REPORT_CATEGORIES, TPPK_REPORT_STATUSES, TPPK_REPORTER_RELATIONS } from '@absah/contracts';
 import { describe, expect, it } from 'vitest';
-import { CATEGORIES, formatCode, RELATIONS, reportUrl, STATUS_LABELS, isTppkMember, recipientHint, recipientWarning, splitRecipients, staffCandidates } from './tppk';
+import { CATEGORIES, formatCode, RELATIONS, reportUrl, STATUS_LABELS, isTppkMember, recipientCandidates, recipientHint, recipientWarning, splitRecipients } from './tppk';
 
 describe('recipientWarning (the minimum comes from the API: 1 or 3)', () => {
   const team = (n: number, minimum: number) => ({ items: Array.from({ length: n }, (_, i) => ({ userId: String(i) })), minimum, belowMinimum: n < minimum });
@@ -21,7 +20,7 @@ describe('recipientWarning (the minimum comes from the API: 1 or 3)', () => {
   it('counts active recipients only', () => {
     const inactive = { items: [{ userId: 'off', active: false }], minimum: 1, belowMinimum: true };
     expect(recipientWarning(inactive)).toEqual(none);
-    // Without the field (pinned contracts) the page passes the number it found in the staff list, and the API's answer holds.
+    // Without the field the page passes the number it found in the staff list, and the API's answer holds.
     expect(recipientWarning({ items: [{ userId: 'x' }], minimum: 1, belowMinimum: true })).toEqual(none);
     expect(recipientWarning({ items: [{ userId: 'x' }, { userId: 'y' }], minimum: 3, belowMinimum: true }, 1)?.body).toContain('Saat ini 1.');
   });
@@ -47,14 +46,6 @@ describe('splitRecipients (a stored recipient who can no longer be one)', () => 
   });
 });
 
-describe('staffCandidates and industry supervisors', () => {
-  const m = (userId: string, role: Role) => ({ userId, name: userId, role, status: 'active' });
-
-  it('does not offer a pembimbing industri, unless they also hold a school staff role', () => {
-    expect(staffCandidates([m('industri', 'pembimbing_industri'), m('rangkap', 'pembimbing_industri'), m('rangkap', 'guru')])).toEqual([{ userId: 'rangkap', name: 'rangkap' }]);
-  });
-});
-
 describe('TPPK labels', () => {
   it('cover every value the API knows', () => {
     expect(CATEGORIES).toEqual([...TPPK_REPORT_CATEGORIES]);
@@ -72,29 +63,18 @@ describe('TPPK labels', () => {
   });
 });
 
-describe('staffCandidates', () => {
-  it('keeps active staff once, sorted by name', async () => {
-    const { staffCandidates } = await import('./tppk');
-    expect(
-      staffCandidates([
-        { userId: 'b', name: 'Budi', role: 'guru', status: 'active' },
-        { userId: 'b', name: 'Budi', role: 'wali_kelas', status: 'active' },
-        { userId: 'a', name: 'Ani', role: 'piket', status: 'active' },
-        { userId: 'c', name: 'Cici', role: 'guru', status: 'suspended' },
-        { userId: 'd', name: 'Dedi', role: 'orang_tua', status: 'active' },
-      ]),
-    ).toEqual([
-      { userId: 'a', name: 'Ani' },
-      { userId: 'b', name: 'Budi' },
-    ]);
-  });
-});
-
 describe('isTppkMember', () => {
   it('knows membership by user id only', () => {
     const team = { items: [{ userId: 'saya' }] };
     expect(isTppkMember(team, 'saya')).toBe(true);
     expect(isTppkMember(team, 'lain')).toBe(false);
     expect(isTppkMember({ items: [] }, 'saya')).toBe(false);
+  });
+});
+
+describe('recipientCandidates', () => {
+  it('offers school staff only', () => {
+    const m = (userId: string, role: 'guru' | 'orang_tua' | 'pembimbing_industri') => ({ userId, name: userId, role, status: 'active' });
+    expect(recipientCandidates([m('a', 'guru'), m('b', 'orang_tua'), m('c', 'pembimbing_industri')])).toEqual([{ userId: 'a', name: 'a' }]);
   });
 });

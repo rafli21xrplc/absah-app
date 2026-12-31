@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { use, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { EXAM_MANAGING, EXAM_VIEWING, examWindowLabel } from '@/lib/exam';
-import { staffCandidates } from '@/lib/tppk';
+import { staffCandidates } from '@/lib/school-staff';
 import { useWorkspace } from '@/lib/workspace';
 import { ExamGate, PeriodTabs } from '../../exam-parts';
 

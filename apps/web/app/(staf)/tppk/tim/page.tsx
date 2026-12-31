@@ -7,7 +7,7 @@ import QRCode from 'qrcode';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { IfCap } from '@/lib/capabilities';
-import { recipientHint, recipientWarning, reportUrl, splitRecipients, staffCandidates } from '@/lib/tppk';
+import { recipientCandidates, recipientHint, recipientWarning, reportUrl, splitRecipients } from '@/lib/tppk';
 import { useWorkspace } from '@/lib/workspace';
 import { TppkOff } from '../parts';
 
@@ -53,7 +53,7 @@ function Team() {
   useEffect(() => {
     if (!schoolId || !isAdmin) return;
     api('/school/members', SchoolMembersResponse, { schoolId })
-      .then((m) => setStaff(staffCandidates(m.items)))
+      .then((m) => setStaff(recipientCandidates(m.items)))
       .catch(() => undefined);
   }, [schoolId, isAdmin]);
 
