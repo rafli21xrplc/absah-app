@@ -31,7 +31,6 @@ import { EvidenceField } from '../../poin/evidence-field';
 type AttachmentType = (typeof LEAVE_ATTACHMENT_TYPES)[number];
 const isAttachmentType = (type: string): type is AttachmentType => (LEAVE_ATTACHMENT_TYPES as readonly string[]).includes(type);
 const linkButton = cx(buttonStyles({ variant: 'secondary' }), 'no-underline');
-const quick = 'rounded-full px-3 text-small lg:min-h-8 aria-pressed:border-papan aria-pressed:bg-papan-soft';
 const KIND_HINTS: Record<LeaveKind, string> = {
   sakit: 'Tidak masuk karena sakit. Surat dokter boleh menyusul.',
   izin: 'Tidak masuk karena keperluan lain, misalnya acara keluarga.',
@@ -151,7 +150,7 @@ export default function IzinBaruPage() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={again}>Catat izin lain</Button>
+              <Button variant="stabilo" onClick={again}>Catat izin lain</Button>
               <Link className={linkButton} href="/izin">
                 Lihat daftar izin
               </Link>
@@ -218,7 +217,7 @@ export default function IzinBaruPage() {
                       type="button"
                       variant="secondary"
                       aria-pressed={startsOn === r.from && endsOn === r.to}
-                      className={quick}
+                      size="quick"
                       onClick={() => {
                         change(setStartsOn)(r.from);
                         setEndsOn(r.to);
@@ -236,7 +235,7 @@ export default function IzinBaruPage() {
                 </Field>
                 <div role="group" aria-label="Yang sering dipakai" className="flex flex-wrap gap-2">
                   {COMMON_LEAVE_REASONS[kind].map((r) => (
-                    <Button key={r} type="button" variant="secondary" aria-pressed={reason === r} className={quick} onClick={() => change(setReason)(r)}>
+                    <Button key={r} type="button" variant="secondary" aria-pressed={reason === r} size="quick" onClick={() => change(setReason)(r)}>
                       {r}
                     </Button>
                   ))}
@@ -267,7 +266,7 @@ export default function IzinBaruPage() {
               />
 
               {error && <Banner kind="error">{error}</Banner>}
-              <Button type="submit" size="52" loading={busy} disabled={busy || !enrollmentId} className="w-full sm:w-auto sm:self-start">
+              <Button variant="stabilo" type="submit" size="52" loading={busy} disabled={busy || !enrollmentId} className="w-full sm:w-auto sm:self-start">
                 Simpan izin
               </Button>
             </form>
@@ -289,7 +288,7 @@ export default function IzinBaruPage() {
               {(pending ?? []).slice(0, 5).map((l) => (
                 <ListCardRow
                   key={l.id}
-                  lead={<Avatar name={l.student.name} seed={l.student.enrollmentId} size={30} />}
+                  lead={<Avatar name={l.student.name} seed={l.student.enrollmentId} size={28} />}
                   title={l.student.name}
                   tags={<Chip tone={l.kind === 'sakit' ? 'sakit' : 'izin'}>{LEAVE_KIND_LABELS[l.kind]}</Chip>}
                   detail={`${l.student.className} · ${dateRangeLabel(l.startsOn, l.endsOn)}`}
@@ -297,7 +296,7 @@ export default function IzinBaruPage() {
               ))}
             </ListCardList>
             {pending && pending.length > 5 && (
-              <Link className="text-small font-bold text-papan" href="/izin">
+              <Link className="text-small font-semibold text-papan" href="/izin">
                 Lihat semua {pending.length} izin
               </Link>
             )}

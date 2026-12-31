@@ -80,7 +80,7 @@ export function AspectsEditor({ schoolId, aspects, onSaved }: { schoolId: string
         <Button variant="secondary" disabled={rows.length >= PKL_ASPECT_MAX} onClick={() => setRows((all) => [...all, { name: '', description: '', weight: 1 }])}>
           Tambah aspek
         </Button>
-        <Button disabled={busy} onClick={() => void save()}>
+        <Button variant="stabilo" disabled={busy} onClick={() => void save()}>
           {busy ? 'Menyimpan…' : 'Simpan aspek'}
         </Button>
       </div>

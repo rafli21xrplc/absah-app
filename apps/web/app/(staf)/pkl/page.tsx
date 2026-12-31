@@ -23,7 +23,7 @@ const SORT_BY = {
   dudi: (p: PklPlacement) => p.partner.name,
   periode: (p: PklPlacement) => p.endsOn,
 };
-const linkButton = (variant: 'primary' | 'secondary') => cx(buttonStyles({ variant }), 'no-underline');
+const linkButton = (variant: 'stabilo' | 'primary' | 'secondary') => cx(buttonStyles({ variant }), 'no-underline');
 
 /**
  * PKL (PKL-01): placements. Managers see every one and add, change or cancel them; a guru
@@ -101,7 +101,7 @@ function Pkl() {
         subtitle="Siswa yang magang di tempat PKL: di mana, sampai kapan, dan siapa pembimbingnya."
         actions={
           manager ? (
-            <Link href="/pkl/penempatan" className={linkButton('primary')}>
+            <Link href="/pkl/penempatan" className={linkButton('stabilo')}>
               Tempatkan siswa
             </Link>
           ) : undefined
@@ -198,7 +198,7 @@ function Pkl() {
                       <Td>
                         <span className="flex items-center gap-3">
                           <span className="hidden sm:inline-flex">
-                            <Avatar name={p.student.name} seed={p.student.enrollmentId} size={30} />
+                            <Avatar name={p.student.name} seed={p.student.enrollmentId} size={36} />
                           </span>
                           <span className="flex flex-col">
                             <span className="font-semibold">{p.student.name}</span>
@@ -226,10 +226,10 @@ function Pkl() {
                         <Td>
                           {p.status === 'active' && phase !== 'selesai' && (
                             <span className="flex justify-end gap-2 whitespace-nowrap">
-                              <Button variant="secondary" aria-label={`Ubah PKL ${p.student.name}`} onClick={() => setEditing(p)}>
+                              <Button variant="secondary" size="36" aria-label={`Ubah PKL ${p.student.name}`} onClick={() => setEditing(p)}>
                                 <Pencil aria-hidden strokeWidth={1.75} className="size-4" /> Ubah
                               </Button>
-                              <Button variant="secondary" aria-label={`Batalkan PKL ${p.student.name}`} onClick={() => setCancelling(p)}>
+                              <Button variant="secondary" size="36" aria-label={`Batalkan PKL ${p.student.name}`} onClick={() => setCancelling(p)}>
                                 Batalkan
                               </Button>
                             </span>

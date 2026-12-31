@@ -155,7 +155,7 @@ export function AllSessionsTable({ rows, view, onView }: { rows: { session: Sess
               <col />
               <col className="w-17" />
               <col className="w-25" />
-              <col className="w-35" />
+              <col className="w-44" />
               <col className="w-21" />
             </colgroup>
             <TableHead>

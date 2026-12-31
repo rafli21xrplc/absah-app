@@ -110,7 +110,7 @@ export function StudentPicker<S extends z.ZodType<{ items: PickedStudent[] }>>({
                     className="flex min-h-11 w-full cursor-pointer items-center gap-3 border-0 bg-kapur-raised px-3 py-2 text-left font-[inherit] text-isi text-tinta hover:bg-ubin"
                     onClick={() => pick(s)}
                   >
-                    <Avatar name={s.name} seed={s.enrollmentId} size={30} />
+                    <Avatar name={s.name} seed={s.enrollmentId} size={28} />
                     <span className="min-w-0 flex-1">
                       <span className="font-semibold">{s.name}</span>
                       <span className="text-tinta-muted"> · {s.className}</span>

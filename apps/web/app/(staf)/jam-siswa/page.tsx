@@ -47,7 +47,7 @@ function LessonHead({ lesson, students, open }: { lesson: Lesson; students: Clas
         {time && <span className="text-mini font-normal tabular-nums">{time}</span>}
         <span className="line-clamp-2 min-h-8 text-mini text-tinta">{lesson.subject?.name ?? 'Presensi harian'}</span>
         {lesson.owner.type === 'group' && <span className="truncate text-mini font-normal">{lesson.owner.name}</span>}
-        <span className={cx('text-mini', bad ? 'font-bold text-alpa' : 'font-normal')}>{note}</span>
+        <span className={cx('text-mini', bad ? 'font-semibold text-alpa' : 'font-normal')}>{note}</span>
       </span>
     </Th>
   );
@@ -108,8 +108,8 @@ function JamSiswa() {
             </Field>
             {classes.length > 1 && (
               <>
-                <IconButton variant="secondary" className="lg:size-9" label="Kelas sebelumnya" disabled={index <= 0} onClick={() => goClass(-1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
-                <IconButton variant="secondary" className="lg:size-9" label="Kelas berikutnya" disabled={index >= classes.length - 1} onClick={() => goClass(1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+                <IconButton variant="secondary" label="Kelas sebelumnya" disabled={index <= 0} onClick={() => goClass(-1)} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+                <IconButton variant="secondary" label="Kelas berikutnya" disabled={index >= classes.length - 1} onClick={() => goClass(1)} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
               </>
             )}
           </div>
@@ -117,8 +117,8 @@ function JamSiswa() {
             <Field label="Tanggal" className="w-52">
               <DateInput type="date" value={date} max={today} onChange={(e) => e.target.value && goDate(dateFrom(e.target.value, today))} />
             </Field>
-            <IconButton variant="secondary" className="lg:size-9" label="Hari sebelumnya" onClick={() => goDate(shiftDate(date, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
-            <IconButton variant="secondary" className="lg:size-9" label="Hari berikutnya" disabled={date >= today} onClick={() => goDate(shiftDate(date, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+            <IconButton variant="secondary" label="Hari sebelumnya" onClick={() => goDate(shiftDate(date, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+            <IconButton variant="secondary" label="Hari berikutnya" disabled={date >= today} onClick={() => goDate(shiftDate(date, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
             {date !== today && (
               <Button variant="secondary" onClick={() => goDate(today)}>
                 Hari ini
@@ -192,7 +192,7 @@ function JamSiswa() {
                       <Td>
                         <span className="flex w-28 items-center gap-2 sm:w-44">
                           <span className="hidden sm:inline-flex">
-                            <Avatar name={st.name} seed={st.studentId} size={30} />
+                            <Avatar name={st.name} seed={st.studentId} size={36} />
                           </span>
                           <span className="flex min-w-0 flex-col items-start gap-0.5">
                             <span className="break-words text-small font-semibold">{st.name}</span>

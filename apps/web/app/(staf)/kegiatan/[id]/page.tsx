@@ -141,7 +141,7 @@ export default function KegiatanDetail() {
               </Button>
             )}
             {activity.active && (coach || manager) && (
-              <Button disabled={busy} onClick={() => void openSession()}>
+              <Button variant="stabilo" disabled={busy} onClick={() => void openSession()}>
                 <CalendarCheck aria-hidden strokeWidth={1.75} className="size-4" /> Presensi kegiatan hari ini
               </Button>
             )}
@@ -429,7 +429,7 @@ function Members({ schoolId, activityId, canEdit, onSaved }: { schoolId: string 
                   type="button"
                   aria-label={`Keluarkan ${m.name}`}
                   onClick={() => change(members.filter((x) => x.enrollmentId !== m.enrollmentId))}
-                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border-transparent bg-transparent text-tinta-muted hover:bg-alpa-soft hover:text-alpa"
+                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-md border-transparent bg-transparent text-tinta-muted hover:bg-alpa-soft hover:text-alpa lg:size-9"
                 >
                   <X aria-hidden strokeWidth={2} className="size-4" />
                 </button>

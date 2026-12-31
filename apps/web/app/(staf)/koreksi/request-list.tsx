@@ -44,10 +44,10 @@ function Decision({ c, h }: { c: Correction; h: RequestHandlers }) {
   if (c.status === 'pending' && h.decider && mayDecide(c, h.userId)) {
     return (
       <span className="flex shrink-0 gap-2">
-        <Button size="44" variant="soft" disabled={h.busy} aria-label={fill(t.approveOne, { name: c.student.name })} onClick={() => h.onApprove([c])}>
+        <Button size="36" variant="soft" disabled={h.busy} aria-label={fill(t.approveOne, { name: c.student.name })} onClick={() => h.onApprove([c])}>
           {t.approve}
         </Button>
-        <Button size="44" variant="outline" disabled={h.busy} aria-label={fill(t.rejectOne, { name: c.student.name })} onClick={() => h.onReject([c])}>
+        <Button size="36" variant="outline" disabled={h.busy} aria-label={fill(t.rejectOne, { name: c.student.name })} onClick={() => h.onReject([c])}>
           {t.reject}
         </Button>
       </span>
@@ -115,10 +115,10 @@ const openOf = (r: CorrectionRequest, h: RequestHandlers) => (h.decider ? r.item
 function GroupButtons({ open, h }: { open: Correction[]; h: RequestHandlers }) {
   return (
     <span className="flex gap-2">
-      <Button size="44" variant="outline" disabled={h.busy} className="lg:min-h-8" onClick={() => h.onReject(open)}>
+      <Button size="44" variant="outline" disabled={h.busy} className="lg:min-h-9" onClick={() => h.onReject(open)}>
         {fill(t.rejectAll, { n: open.length })}
       </Button>
-      <Button size="44" variant="soft" disabled={h.busy} className="lg:min-h-8" onClick={() => h.onApprove(open)}>
+      <Button size="44" variant="soft" disabled={h.busy} className="lg:min-h-9" onClick={() => h.onApprove(open)}>
         {fill(t.approveAll, { n: open.length })}
       </Button>
     </span>

@@ -67,7 +67,7 @@ export default function KegiatanPage() {
         {...(manager
           ? {
               actions: (
-                <Button size="48" onClick={() => setCreating(true)}>
+                <Button variant="stabilo" size="48" onClick={() => setCreating(true)}>
                   {t.new}
                 </Button>
               ),

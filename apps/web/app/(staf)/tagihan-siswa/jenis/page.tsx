@@ -188,7 +188,7 @@ function Types() {
                   {added}
                 </p>
               )}
-              <Button type="submit" disabled={busy}>
+              <Button variant="stabilo" type="submit" disabled={busy}>
                 {busy ? 'Menyimpan…' : 'Tambah jenis'}
               </Button>
             </form>

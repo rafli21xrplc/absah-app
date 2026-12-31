@@ -74,7 +74,7 @@ export default function StafPage() {
 
   return (
     <PageMain width="full">
-      <DataHeader title={t.title} subtitle={subtitle} actions={canManage && <Button onClick={() => { setInviteRound((n) => n + 1); setInviteOpen(true); }}>{t.invite}</Button>} />
+      <DataHeader title={t.title} subtitle={subtitle} actions={canManage && <Button variant="stabilo" onClick={() => { setInviteRound((n) => n + 1); setInviteOpen(true); }}>{t.invite}</Button>} />
       {members.length > 0 && (
         <DataToolbar search={{ label: t.searchLabel, value: q, onChange: setQ, placeholder: t.searchPlaceholder }}>
           <Field label={t.roleLabel} className="min-w-52">

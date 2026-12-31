@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Send } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from './button';
 import { Dialog } from './dialog';
@@ -38,3 +39,6 @@ export const Konfirmasi: Story = {
 };
 
 export const Sederhana: Story = { args: { title: 'Simpan perubahan?', description: 'Perubahan jadwal berlaku mulai besok.', actions: <Button>Simpan</Button> } };
+
+/** With the v4 icon circle. */
+export const DenganIkon: Story = { args: { title: 'Kirim presensi X-2?', description: 'Wali siswa yang terlambat menerima pemberitahuan.', icon: Send, actions: <Button>Kirim presensi</Button> } };

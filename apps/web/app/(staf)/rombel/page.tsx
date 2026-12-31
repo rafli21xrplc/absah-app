@@ -115,7 +115,7 @@ export default function RombelPage() {
                 <Td>
                   {c.homeroomTeacher ? (
                     <span className="flex items-center gap-2">
-                      <Avatar name={c.homeroomTeacher.name} seed={c.homeroomTeacher.name} size={30} />
+                      <Avatar name={c.homeroomTeacher.name} seed={c.homeroomTeacher.name} size={28} />
                       {c.homeroomTeacher.name}
                     </span>
                   ) : (

@@ -137,7 +137,7 @@ export function TemplateImport({ onApplied }: { onApplied: () => Promise<void> }
               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             />
           </label>
-          <Button type="submit" disabled={step !== 'idle'}>
+          <Button type="submit" variant={preview && preview.errors.length === 0 && preview.lessons > 0 ? 'primary' : 'stabilo'} disabled={step !== 'idle'}>
             Unggah dan periksa
           </Button>
         </form>
@@ -184,7 +184,7 @@ export function TemplateImport({ onApplied }: { onApplied: () => Promise<void> }
             </>
           )}
           {preview.errors.length === 0 && preview.lessons > 0 && (
-            <Button type="button" className="self-start" disabled={step !== 'idle'} onClick={apply}>
+            <Button variant="stabilo" type="button" className="self-start" disabled={step !== 'idle'} onClick={apply}>
               Terapkan jadwal
             </Button>
           )}

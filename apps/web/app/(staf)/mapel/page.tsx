@@ -82,7 +82,7 @@ export default function MapelPage() {
       <DataHeader title={t.title} subtitle={items && items.length > 0 ? fill(t.subtitle, { n: items.length }) : undefined} />
       <DataToolbar
         search={{ label: t.searchLabel, value: q, onChange: setQ, placeholder: t.searchPlaceholder }}
-        actions={canManage && <Button onClick={open}>{t.add}</Button>}
+        actions={canManage && <Button variant="stabilo" onClick={open}>{t.add}</Button>}
       />
       {section.state === 'offline' && <Banner kind="offline">{d.offlineBody}</Banner>}
       {done && (

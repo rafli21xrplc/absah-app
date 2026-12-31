@@ -105,7 +105,7 @@ export default function PortalPreferensi() {
               </label>
               <p className={styles.muted}>Pesan keselamatan, seperti penjemput yang tidak dikenal dan kode masuk, selalu dikirim.</p>
               <div className={styles.actions}>
-                <Button type="submit" disabled={busy}>
+                <Button variant="stabilo" type="submit" disabled={busy}>
                   Simpan
                 </Button>
               </div>

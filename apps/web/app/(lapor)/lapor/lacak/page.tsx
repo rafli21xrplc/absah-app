@@ -37,7 +37,7 @@ export default function LacakPage() {
         <Field label={t.codeLabel} error={error ?? undefined}>
           <Input value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} autoComplete="off" autoCapitalize="characters" placeholder="XXXXX-XXXXX" />
         </Field>
-        <Button type="submit" size="52" loading={busy} disabled={code.trim().length < 10}>
+        <Button variant="stabilo" type="submit" size="52" loading={busy} disabled={code.trim().length < 10}>
           {t.seeStatus}
         </Button>
       </form>

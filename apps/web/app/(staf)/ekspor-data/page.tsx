@@ -145,7 +145,7 @@ export default function EksporDataPage() {
                 <span className="text-small text-tinta-muted">Foto, surat izin, dan lampiran. Berkasnya jadi lebih besar.</span>
               </span>
             </label>
-            <Button loading={busy} disabled={busy || queued} className="w-full sm:w-auto sm:self-start" onClick={() => void request()}>
+            <Button variant="stabilo" loading={busy} disabled={busy || queued} className="w-full sm:w-auto sm:self-start" onClick={() => void request()}>
               {queued ? 'Sedang dibuat…' : 'Siapkan berkas'}
             </Button>
           </Card>

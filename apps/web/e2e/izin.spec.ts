@@ -33,6 +33,14 @@ test('Izin dari wali kelas mengisi sesi; dibatalkan, siswa kembali bisa dipilih'
   const sessionUrl = page.url();
 
   await page.goto('/izin');
+  // V4-F2 B4: the search box differs from the white list it stands on, on the phone too.
+  const background = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await background('main .kolom-cari'), 'kotak cari terlihat').not.toBe(await background('main'));
+  // With forced colours the chosen tab is outlined, not only bolder.
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(page.locator('main [aria-pressed="true"]').first()).toHaveCSS('outline-style', 'solid');
+  await page.emulateMedia({ forcedColors: 'none' });
+
   await page.getByRole('button', { name: 'Semua' }).click();
   const card = izinEntry(page, 'ADITYA PRATAMA');
   await card.getByRole('button', { name: 'Batalkan izin' }).click();

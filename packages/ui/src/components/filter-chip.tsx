@@ -16,8 +16,8 @@ export function FilterChip({ label, count, selected = false, type = 'button', cl
       type={type}
       aria-pressed={selected}
       className={cx(
-        'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-md px-3 text-small font-bold transition-colors duration-(--motion-cepat)',
-        selected ? 'border border-papan bg-papan text-on-papan' : 'border border-garis bg-kapur-raised text-tinta hover:bg-papan-soft',
+        'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-full px-3 text-small font-semibold transition-colors duration-(--motion-cepat)',
+        selected ? 'border border-papan bg-papan-soft text-papan' : 'border border-batas-lembut bg-kapur-raised text-tinta hover:border-garis-kuat hover:bg-ubin',
         'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-garis disabled:text-tinta-muted disabled:hover:bg-garis',
         className,
       )}

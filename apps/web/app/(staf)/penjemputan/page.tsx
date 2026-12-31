@@ -256,7 +256,7 @@ function Penjemputan() {
                     <TableRow key={e.id}>
                       <Td>
                         <span className="flex items-center gap-3">
-                          <Avatar name={e.studentName} seed={e.studentId} size={30} />
+                          <Avatar name={e.studentName} seed={e.studentId} size={36} />
                           <span className="flex flex-col">
                             <span className="font-semibold">{e.studentName}</span>
                             <span className="text-small text-tinta-muted">{e.className ?? '–'}</span>

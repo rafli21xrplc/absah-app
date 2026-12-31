@@ -39,7 +39,7 @@ export function LiaisonThreadItems({ items, timezone, base }: { items: LiaisonTh
               t.unread > 0 ? 'border-papan' : 'border-transparent',
             )}
           >
-            <Avatar name={t.studentName} seed={t.studentId} size={40} />
+            <Avatar name={t.studentName} seed={t.studentId} size={44} />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold">{t.studentName}</span>

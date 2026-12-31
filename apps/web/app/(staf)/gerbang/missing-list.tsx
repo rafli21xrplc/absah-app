@@ -34,7 +34,7 @@ function Status({ s }: { s: Student }) {
 function Record({ s, recorder, onRecord }: { s: Student; recorder: boolean; onRecord: (s: Student) => void }) {
   if (s.leave || !recorder) return null;
   return (
-    <Button variant="outline" size="40" className="lg:min-h-8" aria-label={fill(t.recordName, { name: s.name })} onClick={() => onRecord(s)}>
+    <Button variant="outline" size="40" aria-label={fill(t.recordName, { name: s.name })} onClick={() => onRecord(s)}>
       {t.record}
     </Button>
   );
@@ -80,7 +80,7 @@ export function MissingList({ rows, recorder, onRecord }: { rows: Student[]; rec
             <ul className="m-0 flex list-none flex-col p-0">
               {g.students.map((s) => (
                 <li key={s.enrollmentId} aria-label={fill(t.rowLabel, { name: s.name })} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline px-4 py-2 lg:px-6">
-                  <Avatar name={s.name} seed={s.enrollmentId} size={30} />
+                  <Avatar name={s.name} seed={s.enrollmentId} size={28} />
                   <span className="min-w-0 flex-1 basis-40 truncate font-semibold" title={s.name}>
                     {s.name}
                   </span>
@@ -109,7 +109,7 @@ function GroupRows({ heading, students, recorder, onRecord }: { heading: React.R
         <TableRow key={s.enrollmentId} aria-label={fill(t.rowLabel, { name: s.name })}>
           <Th scope="row" className="!py-0 font-normal">
             <span className="flex min-w-0 items-center gap-2">
-              <Avatar name={s.name} seed={s.enrollmentId} size={30} />
+              <Avatar name={s.name} seed={s.enrollmentId} size={28} />
               <span className="truncate text-isi-strong" title={s.name}>
                 {s.name}
               </span>

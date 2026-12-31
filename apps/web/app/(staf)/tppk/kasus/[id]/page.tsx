@@ -168,7 +168,7 @@ export default function KasusPage({ params }: { params: Promise<{ id: string }> 
                 />
               </Field>
               {error && <Banner kind="error">{error}</Banner>}
-              <Button type="submit" variant={effective === 'tutup' ? 'secondary' : 'primary'} disabled={busy || note.trim().length < 2}>
+              <Button type="submit" variant={effective === 'tutup' ? 'secondary' : 'stabilo'} disabled={busy || note.trim().length < 2}>
                 {busy ? 'Menyimpan…' : effective === 'tutup' ? 'Tutup kasus' : effective === 'buka' ? 'Buka kembali' : 'Simpan'}
               </Button>
             </form>

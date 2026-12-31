@@ -105,7 +105,7 @@ export default function LaporanPage({ params }: { params: Promise<{ id: string }
           {report.caseId ? (
             <Card tone="muted" className="flex flex-col gap-3">
               <p className="m-0 text-isi">Laporan ini sudah dibuatkan kasus.</p>
-              <Link className={cx(buttonStyles(), 'no-underline')} href={`/tppk/kasus/${report.caseId}`}>
+              <Link className={cx(buttonStyles({ variant: 'stabilo' }), 'no-underline')} href={`/tppk/kasus/${report.caseId}`}>
                 Buka kasus laporan ini
               </Link>
             </Card>
@@ -120,7 +120,7 @@ export default function LaporanPage({ params }: { params: Promise<{ id: string }
                   <Input value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={300} />
                 </Field>
                 {error && <Banner kind="error">{error}</Banner>}
-                <Button type="submit" disabled={busy || summary.trim().length < 5}>
+                <Button variant="stabilo" type="submit" disabled={busy || summary.trim().length < 5}>
                   {busy ? 'Menyimpan…' : 'Buat kasus'}
                 </Button>
               </form>

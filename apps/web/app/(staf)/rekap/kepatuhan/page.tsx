@@ -116,7 +116,7 @@ function Kepatuhan() {
                         <Td>
                           {t.teacher ? (
                             <span className="flex items-center gap-3">
-                              <Avatar name={t.teacher.name} seed={t.teacher.id} size={30} />
+                              <Avatar name={t.teacher.name} seed={t.teacher.id} size={36} />
                               <span className="font-semibold">{t.teacher.name}</span>
                             </span>
                           ) : (

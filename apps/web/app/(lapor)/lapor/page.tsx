@@ -181,7 +181,7 @@ function LaporForm() {
             {problem ?? apiProblem}
           </p>
         )}
-        <Button type="submit" size="52" loading={busy}>
+        <Button variant="stabilo" type="submit" size="52" loading={busy}>
           {t.send}
         </Button>
       </form>

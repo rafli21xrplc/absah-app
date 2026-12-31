@@ -68,8 +68,8 @@ function Pengganti() {
           <Field label="Tanggal" className="w-56">
             <DateInput type="date" value={date} onChange={(e) => e.target.value && goDate(e.target.value)} />
           </Field>
-          <IconButton variant="secondary" className="lg:size-9" label="Hari sebelumnya" onClick={() => goDate(shiftDate(date, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
-          <IconButton variant="secondary" className="lg:size-9" label="Hari berikutnya" onClick={() => goDate(shiftDate(date, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
+          <IconButton variant="secondary" label="Hari sebelumnya" onClick={() => goDate(shiftDate(date, -1))} icon={<ChevronLeft strokeWidth={1.75} className="size-4" />} />
+          <IconButton variant="secondary" label="Hari berikutnya" onClick={() => goDate(shiftDate(date, 1))} icon={<ChevronRight strokeWidth={1.75} className="size-4" />} />
           {!isToday && (
             <Button variant="secondary" onClick={() => goDate(today)}>
               Hari ini
@@ -121,7 +121,7 @@ function Pengganti() {
                   {i.session.subject && <span className="text-small text-tinta-muted">{i.session.subject.name}</span>}
                 </div>
                 <p className="m-0 flex flex-wrap items-center gap-2 text-isi">
-                  <Avatar name={i.absentTeacher.name} seed={i.absentTeacher.id} size={30} />
+                  <Avatar name={i.absentTeacher.name} seed={i.absentTeacher.id} size={28} />
                   <span>{i.absentTeacher.name}</span>
                   {i.leaveKind && <Chip tone={i.leaveKind === 'sakit' ? 'sakit' : i.leaveKind === 'izin' ? 'izin' : 'papan'}>{TEACHER_LEAVE_KIND_LABELS[i.leaveKind]}</Chip>}
                 </p>

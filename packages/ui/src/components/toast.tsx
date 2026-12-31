@@ -50,14 +50,14 @@ export function Toast({ open, onOpenChange, message, onUndo, undoLabel = message
       type="background"
       className={cx(
         // Light: dark toast with a yellow action. Dark: the card colour with a border, so the yellow action keeps its contrast.
-        'pointer-events-auto flex items-center gap-2 rounded-md bg-tinta py-1 pl-4 pr-1 text-kapur-raised dark:border dark:border-garis-kuat dark:bg-kapur-raised dark:text-tinta',
+        'pointer-events-auto flex items-center gap-2 rounded-[16px] bg-tinta py-1 pl-4 pr-1 text-kapur-raised shadow-lapis dark:border dark:border-garis-kuat dark:bg-kapur-raised dark:text-tinta',
         className,
       )}
     >
       <RToast.Description className="min-w-0 flex-1 text-body">{message}</RToast.Description>
       {onUndo && (
         <RToast.Action altText={undoLabel} asChild>
-          <button type="button" onClick={onUndo} className="inline-flex min-h-11 cursor-pointer items-center rounded-md border-0 bg-transparent px-4 font-bold text-stabilo">
+          <button type="button" onClick={onUndo} className="inline-flex min-h-11 cursor-pointer items-center rounded-md border-0 bg-transparent px-4 font-semibold text-stabilo">
             {undoLabel}
           </button>
         </RToast.Action>

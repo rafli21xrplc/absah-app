@@ -4,6 +4,9 @@ import { LoaderCircle, RotateCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { messages } from '../../messages/id';
 import { cx } from '../cx';
+import { Button } from './button';
+import { CARD_SHELL, CARD_SURFACE, TABLE_INSET } from './card-shell';
+import { STATE_ICON } from './state-shell';
 import { Skeleton } from './skeleton';
 
 /** What is coming, so the placeholder has its shape and nothing jumps when it arrives. */
@@ -59,15 +62,15 @@ function Rows({ count }: { count: number }) {
 
 function Table({ count }: { count: number }) {
   return (
-    <div className={cx(box, 'overflow-hidden')}>
-      <div className="flex gap-4 border-b border-garis bg-latar-app px-4 py-3">
+    <div className={cx(CARD_SURFACE, TABLE_INSET, 'overflow-hidden')}>
+      <div className="flex gap-4 border-b border-hairline px-4 py-3">
         <Skeleton className="w-32" />
         <Skeleton className="ml-auto w-16" />
         <Skeleton className="w-16" />
         <Skeleton className="hidden w-16 sm:block" />
       </div>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex items-center gap-4 border-b border-garis px-4 py-3 last:border-b-0">
+        <div key={i} className="flex min-h-15 items-center gap-4 border-b border-hairline px-4 py-2 last:border-b-0">
           <Skeleton className={i % 3 === 1 ? 'w-40' : 'w-52 max-w-1/2'} />
           <Skeleton className="ml-auto w-10" />
           <Skeleton className="w-10" />
@@ -82,7 +85,7 @@ function Cards() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className={cx(box, 'flex flex-col gap-3 p-4')}>
+        <div key={i} className={cx(CARD_SHELL, 'flex flex-col gap-3')}>
           <div className="flex items-center gap-2">
             <Skeleton className="size-8 rounded-md" />
             <Skeleton className="w-24" />
@@ -97,7 +100,7 @@ function Cards() {
 
 function Detail() {
   return (
-    <div className={cx(box, 'flex flex-col gap-4 p-5')}>
+    <div className={cx(CARD_SHELL, 'flex flex-col gap-4')}>
       <Skeleton className="h-5 w-48" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
@@ -132,18 +135,14 @@ export function LoadingState({ variant = 'rows', label = messages.skeleton.label
         </div>
       )}
       {slow && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md bg-telat-soft px-3 py-2 text-small text-tinta">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-ubin bg-telat-soft px-3 py-2 text-small text-tinta">
           <LoaderCircle aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-telat motion-spin" />
           <span className="min-w-0 flex-1">{phase === 'stuck' ? messages.loadingState.stuck : messages.loadingState.slow}</span>
           {phase === 'stuck' && (
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md border border-garis-kuat bg-kapur-raised px-3 text-small font-semibold text-tinta hover:bg-papan-soft"
-            >
+            <Button variant="secondary" size="36" onClick={() => window.location.reload()}>
               <RotateCw aria-hidden strokeWidth={1.75} className="size-4" />
               {messages.loadingState.reload}
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -156,7 +155,7 @@ export function AppLoading() {
   const phase = usePhase();
   return (
     <div role="status" aria-live="polite" className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-latar-app px-6 text-center text-tinta">
-      <span aria-hidden className="inline-flex size-14 items-center justify-center rounded-lg bg-papan-soft text-papan">
+      <span aria-hidden className={cx(STATE_ICON, 'bg-papan-soft text-papan')}>
         <LoaderCircle strokeWidth={1.75} className="size-7 motion-spin" />
       </span>
       <p className="m-0 text-body-strong">{messages.loadingState.app}</p>
@@ -164,14 +163,10 @@ export function AppLoading() {
         <p className="m-0 max-w-sm text-small text-tinta-muted">{phase === 'stuck' ? messages.loadingState.stuck : messages.loadingState.slow}</p>
       )}
       {phase === 'stuck' && (
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-garis-kuat bg-kapur-raised px-4 text-isi font-semibold text-tinta hover:bg-papan-soft"
-        >
+        <Button variant="secondary" size="44" onClick={() => window.location.reload()}>
           <RotateCw aria-hidden strokeWidth={1.75} className="size-4" />
           {messages.loadingState.reload}
-        </button>
+        </Button>
       )}
     </div>
   );

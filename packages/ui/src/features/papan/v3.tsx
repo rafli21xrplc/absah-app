@@ -432,9 +432,10 @@ export interface ListCardRowProps {
 /** One row of a list card (Perlu perhatian, Izin menunggu): picture, title + chips, detail, and one action at the end. */
 export function ListCardRow({ lead, title, tags, detail, end, below }: ListCardRowProps) {
   return (
-    <li className="flex items-start gap-3 border-b border-hairline py-3 first:pt-0 last:border-b-0 last:pb-0">
+    <li className="flex flex-wrap items-start gap-3 border-b border-hairline py-3 first:pt-0 last:border-b-0 last:pb-0">
       {lead}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      {/* No min-w-0: the text never gets narrower than its chips; the action moves to its own line instead (320 px). */}
+      <div className="flex flex-1 flex-col gap-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-isi-strong text-tinta">{title}</span>
           {tags}
@@ -442,7 +443,7 @@ export function ListCardRow({ lead, title, tags, detail, end, below }: ListCardR
         {detail && <span className="text-small text-tinta-muted">{detail}</span>}
         {below}
       </div>
-      {end && <div className="flex shrink-0 items-center gap-2 self-center">{end}</div>}
+      {end && <div className="ml-auto flex shrink-0 items-center gap-2 self-center">{end}</div>}
     </li>
   );
 }

@@ -113,7 +113,7 @@ function PeriodView({ id }: { id: string }) {
               </Button>
             )}
             {manage && (period.closed ? (
-              <Button type="button" disabled={busy} onClick={() => void save({ closed: false })}>
+              <Button type="button" variant={editing ? 'secondary' : 'stabilo'} disabled={busy} onClick={() => void save({ closed: false })}>
                 Buka lagi
               </Button>
             ) : (

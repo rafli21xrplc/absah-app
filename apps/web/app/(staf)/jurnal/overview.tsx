@@ -90,7 +90,7 @@ export function TeacherOverview({
               <TableRow key={r.key}>
                 <Td>
                   <Link className="flex items-center gap-3 text-tinta no-underline hover:underline" href={hrefOf(r.key)}>
-                    <Avatar name={r.name} seed={r.key} size={30} />
+                    <Avatar name={r.name} seed={r.key} size={36} />
                     <span className="font-semibold">{r.name}</span>
                   </Link>
                 </Td>
@@ -111,7 +111,7 @@ export function TeacherOverview({
                 </Td>
                 <Td>
                   {r.teacher && (
-                    <Button variant="ghost" aria-label={`Unduh Excel ${r.name}`} disabled={downloading !== null} onClick={() => onDownload(r.key)}>
+                    <Button variant="ghost" size="36" aria-label={`Unduh Excel ${r.name}`} disabled={downloading !== null} onClick={() => onDownload(r.key)}>
                       {downloading === r.key ? <Spinner size={16} /> : <Download aria-hidden strokeWidth={1.75} className="size-4" />}
                       Excel
                     </Button>

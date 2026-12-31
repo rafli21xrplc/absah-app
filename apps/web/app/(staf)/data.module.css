@@ -92,9 +92,14 @@
   gap: 6px;
 }
 .rowActions button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px;
   font-size: 14px;
+}
+@media (min-width: 1024px) {
+  .rowActions button {
+    min-height: 36px;
+  }
 }
 .empty {
   padding: 24px;

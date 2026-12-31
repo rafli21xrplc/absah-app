@@ -120,7 +120,7 @@ export function Keys({ schoolId, timezone }: { schoolId: string; timezone: strin
           <span className={forms.label}>Batas permintaan per menit</span>
           <Input inputMode="numeric" value={rate} onChange={(e) => { createKey.current = null; setRate(e.target.value); }} />
         </label>
-        <Button type="submit" disabled={busy || name.trim().length < 2 || scopes.length === 0}>
+        <Button variant="stabilo" type="submit" disabled={busy || name.trim().length < 2 || scopes.length === 0}>
           {busy ? 'Membuat…' : 'Buat kunci'}
         </Button>
       </form>

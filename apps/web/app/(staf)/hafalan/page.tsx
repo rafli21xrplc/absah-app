@@ -14,7 +14,6 @@ import { StudentPicker, type PickedStudent } from '../poin/student-picker';
 // The picker keys a student by enrollmentId; hafalan follows the student, so the student id takes that place.
 const PickerList = MemorizationStudentList.transform((r) => ({ items: r.items.map((s) => ({ enrollmentId: s.studentId, name: s.name, className: s.className })) }));
 const QUICK_SCORES = [70, 80, 90, 100];
-const quick = 'rounded-full px-3 text-small lg:min-h-8 aria-pressed:border-papan aria-pressed:bg-papan-soft';
 
 /** Setoran hafalan (KEG-03): the guru tahfidz finds the student and records what was recited. */
 function Hafalan() {
@@ -125,7 +124,7 @@ function Hafalan() {
                   <Input name="ayatTo" className="w-full" type="number" inputMode="numeric" min={1} max={max} required value={ayatTo} onChange={(e) => setAyatTo(e.target.value)} />
                 </Field>
               </div>
-              <Button type="button" variant="secondary" className="self-start rounded-full px-3 text-small lg:min-h-8" onClick={() => setAyatTo(String(max))}>
+              <Button type="button" variant="secondary" size="quick" className="self-start" onClick={() => setAyatTo(String(max))}>
                 Sampai akhir surah ({max})
               </Button>
               <div className="grid grid-cols-2 gap-3">
@@ -143,7 +142,7 @@ function Hafalan() {
                     type="button"
                     variant="secondary"
                     aria-pressed={score === String(n)}
-                    className={quick}
+                    size="quick"
                     onClick={() => {
                       changed();
                       setScore(String(n));
@@ -156,7 +155,7 @@ function Hafalan() {
               <Field label="Catatan" optional>
                 <Textarea name="note" maxLength={500} rows={2} placeholder="Misalnya: tajwid mad perlu diulang" />
               </Field>
-              <Button type="submit" loading={busy} disabled={busy} className="w-full sm:w-auto sm:self-start">
+              <Button variant="stabilo" type="submit" loading={busy} disabled={busy} className="w-full sm:w-auto sm:self-start">
                 Simpan setoran
               </Button>
             </form>

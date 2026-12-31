@@ -43,8 +43,9 @@ function useLoad<S extends z.ZodType>(
   return enabled ? state : { status: 'off' };
 }
 
-const link = (href: string, label: string, aria: string) => (
-  <Link href={href} aria-label={aria} className={cx(buttonStyles({ variant: 'soft', size: '40' }), 'whitespace-nowrap no-underline max-lg:min-h-11')}>
+/** `stabilo` only for the one thing to do now; every other row stays soft. */
+const link = (href: string, label: string, aria: string, variant: 'soft' | 'stabilo' = 'soft') => (
+  <Link href={href} aria-label={aria} className={cx(buttonStyles({ variant, size: '40' }), 'whitespace-nowrap no-underline max-lg:min-h-11')}>
     {label}
   </Link>
 );
@@ -92,7 +93,7 @@ export function NeedsAction() {
             title={name}
             tags={next.kind === 'fill' ? <Chip tone="telat" icon={Clock}>{t.unfilled}</Chip> : <Chip tone="papan">{t.next}</Chip>}
             detail={next.kind === 'fill' ? fill(t.nextDetail, { when, n: s.counts.students }) : `${fill(t.startsAt, { time: s.period ? dotted(s.period.startsAt) : '' })} · ${fill(t.nextDetail, { when, n: s.counts.students })}`}
-            end={link(`/sesi/${s.id}`, next.kind === 'fill' ? t.fill : messages.today.view, `${next.kind === 'fill' ? t.fill : messages.today.view} ${name}`)}
+            end={link(`/sesi/${s.id}`, next.kind === 'fill' ? t.fill : messages.today.view, `${next.kind === 'fill' ? t.fill : messages.today.view} ${name}`, next.kind === 'fill' ? 'stabilo' : 'soft')}
           />,
         );
       }

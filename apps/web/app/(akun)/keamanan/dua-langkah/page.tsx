@@ -44,7 +44,7 @@ export default function TwoFactorPage() {
             <Input name="password" type="password" autoComplete="current-password" required />
           </label>
           {error && <p className={styles.error} role="alert">{error}</p>}
-          <Button type="submit" disabled={busy}>
+          <Button variant="stabilo" type="submit" disabled={busy}>
             Lanjut
           </Button>
         </form>
@@ -78,7 +78,7 @@ export default function TwoFactorPage() {
             <Input name="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus />
           </label>
           {error && <p className={styles.error} role="alert">{error}</p>}
-          <Button type="submit" disabled={busy}>
+          <Button variant="stabilo" type="submit" disabled={busy}>
             Aktifkan
           </Button>
         </form>

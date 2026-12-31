@@ -55,7 +55,7 @@ export const Normal: Story = {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {NAMES.map((n, i) => (
-            <Avatar key={n} name={n} seed={`id-${i}`} size={([30, 36, 38, 40] as const)[i % 4]} />
+            <Avatar key={n} name={n} seed={`id-${i}`} size={([28, 36, 44, 24] as const)[i % 4]} />
           ))}
         </div>
         <ProgressBar bare label="Kehadiran" value={95.8} max={100} text="95,8%" target={95} />

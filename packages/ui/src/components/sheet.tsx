@@ -36,7 +36,7 @@ export function Sheet({ open, onOpenChange, title, eyebrow, children, cancelLabe
             e.preventDefault();
             (e.currentTarget as HTMLElement).focus();
           }}
-          className="outline-none fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col gap-4 overflow-y-auto rounded-t-lg border border-b-0 border-garis bg-kapur-raised px-4 pb-4 pt-3 text-tinta sm:mx-auto sm:max-w-120"
+          className="outline-none fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col gap-4 overflow-y-auto rounded-t-lapis border border-b-0 border-transparent bg-kapur-raised px-4 pb-4 pt-3 text-tinta shadow-lapis sm:mx-auto sm:max-w-120"
         >
           <div aria-hidden className="mx-auto h-1 w-10 rounded-full bg-garis-kuat" />
           <header className="flex flex-col">

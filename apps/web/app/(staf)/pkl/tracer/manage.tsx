@@ -201,7 +201,7 @@ function InviteYear({ schoolId, years, onChanged }: { schoolId: string; years: n
         <input type="checkbox" checked={resend} onChange={(e) => setResend(e.target.checked)} /> Kirim juga ke yang sudah mengisi
       </label>
       <Message message={message} />
-      <Button type="submit" disabled={busy || year === ''}>
+      <Button variant="stabilo" type="submit" disabled={busy || year === ''}>
         {busy ? 'Mengirim…' : 'Kirim undangan'}
       </Button>
     </form>

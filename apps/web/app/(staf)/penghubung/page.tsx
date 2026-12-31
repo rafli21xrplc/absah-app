@@ -122,7 +122,7 @@ function StartThread({ schoolId }: { schoolId: string }) {
               {items.map((s) => (
                 <li key={s.id} className="border-b border-garis last:border-b-0">
                   <Link href={`/penghubung/${s.id}`} className="flex min-h-11 items-center gap-3 bg-kapur-raised px-3 py-2 text-isi text-tinta no-underline hover:bg-ubin">
-                    <Avatar name={s.name} seed={s.id} size={30} />
+                    <Avatar name={s.name} seed={s.id} size={28} />
                     <span className="min-w-0 flex-1">
                       <span className="font-semibold">{s.name}</span>
                       {s.className && <span className="text-tinta-muted"> · {s.className}</span>}

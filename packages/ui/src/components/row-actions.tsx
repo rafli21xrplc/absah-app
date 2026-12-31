@@ -5,6 +5,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { messages } from '../../messages/id';
 import { cx } from '../cx';
 import { Button, type ButtonVariant } from './button';
+import { MENU_PADDING } from './overlay';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
 const t = messages.rowActions;
@@ -44,7 +45,7 @@ export interface RowActionsProps {
 }
 
 const ITEM =
-  'box-border flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-3 py-2 text-left text-isi hover:bg-papan-soft focus-visible:bg-papan-soft disabled:cursor-not-allowed disabled:text-tinta-muted lg:min-h-9';
+  'box-border flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-3 py-2 text-left text-isi hover:bg-papan-soft focus-visible:bg-papan-soft disabled:cursor-not-allowed disabled:text-tinta-muted lg:min-h-10';
 
 /**
  * Row actions (UIX-01 K5): at most `maxVisible` buttons in a row, the rest behind an icon button "Lainnya". With more actions than
@@ -103,7 +104,7 @@ export function RowActions({ actions, name, maxVisible = 2, buttons, moreLabel, 
               )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" aria-label={t.menu} className="w-auto min-w-48 max-w-72 p-1">
+          <PopoverContent align="end" aria-label={t.menu} className={cx('w-auto min-w-48 max-w-72', MENU_PADDING)}>
             <ul ref={list} role="menu" aria-label={t.moreFor.replace('{name}', name)} onKeyDown={move} className="m-0 flex list-none flex-col gap-0 p-0">
               {hidden.map((a) => (
                 <li key={a.key} role="none">

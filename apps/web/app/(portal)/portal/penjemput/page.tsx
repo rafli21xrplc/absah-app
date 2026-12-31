@@ -38,13 +38,14 @@ export default function PortalPenjemput() {
         {error && <p role="alert">{error}</p>}
         {isParent && !children && !error && <LoadingState />}
         {children?.length === 0 && <p>Belum ada anak yang terdaftar.</p>}
-        {schoolId && children?.map((c) => <ChildPickups key={c.studentId} schoolId={schoolId} studentId={c.studentId} name={c.name} />)}
+        {schoolId && children?.map((c) => <ChildPickups key={c.studentId} schoolId={schoolId} studentId={c.studentId} name={c.name} main={children.length === 1} />)}
       </IfCap>
     </main>
   );
 }
 
-function ChildPickups({ schoolId, studentId, name }: { schoolId: string; studentId: string; name: string }) {
+/** `main` = the page shows this one child, so its button is the page's one yellow action (with several children none is). */
+function ChildPickups({ schoolId, studentId, name, main }: { schoolId: string; studentId: string; name: string; main: boolean }) {
   const [items, setItems] = useState<PickupGuardian[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +68,7 @@ function ChildPickups({ schoolId, studentId, name }: { schoolId: string; student
   }
 
   const open = items?.filter((g) => g.status === 'pending' || g.status === 'approved') ?? [];
+  const variant = main ? 'stabilo' : 'primary';
   return (
     <section className={styles.card} aria-label={`Penjemput ${name}`}>
       <h2>{name}</h2>
@@ -90,6 +92,7 @@ function ChildPickups({ schoolId, studentId, name }: { schoolId: string; student
       )}
       {adding ? (
         <AddPickup
+          variant={variant}
           schoolId={schoolId}
           studentId={studentId}
           onDone={() => {
@@ -99,14 +102,14 @@ function ChildPickups({ schoolId, studentId, name }: { schoolId: string; student
         />
       ) : (
         <div className={styles.actions}>
-          <Button onClick={() => setAdding(true)}>Tambah penjemput</Button>
+          <Button variant={variant} onClick={() => setAdding(true)}>Tambah penjemput</Button>
         </div>
       )}
     </section>
   );
 }
 
-function AddPickup({ schoolId, studentId, onDone }: { schoolId: string; studentId: string; onDone: () => void }) {
+function AddPickup({ schoolId, studentId, onDone, variant }: { schoolId: string; studentId: string; onDone: () => void; variant: 'stabilo' | 'primary' }) {
   const [relation, setRelation] = useState<PickupRelation>('ayah');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -180,7 +183,7 @@ function AddPickup({ schoolId, studentId, onDone }: { schoolId: string; studentI
           {message}
         </p>
       )}
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" variant={variant} disabled={busy}>
         {busy ? 'Mengirim…' : 'Kirim untuk disetujui'}
       </Button>
     </form>

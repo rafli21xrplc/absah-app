@@ -157,7 +157,7 @@ function Team() {
                     Batal
                   </Button>
                 )}
-                <Button disabled={busy || chosen === null} onClick={() => void save()}>
+                <Button variant="stabilo" disabled={busy || chosen === null} onClick={() => void save()}>
                   {busy ? 'Menyimpan…' : 'Simpan tim'}
                 </Button>
               </div>

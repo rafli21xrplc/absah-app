@@ -131,7 +131,7 @@ function AlumniForm({ token, initial }: { token: string; initial: TracerFormCont
             {error}
           </p>
         )}
-        <Button type="submit" disabled={busy}>
+        <Button variant="stabilo" type="submit" disabled={busy}>
           {busy ? 'Menyimpan…' : ctx.response ? 'Simpan perubahan' : 'Kirim'}
         </Button>
       </form>

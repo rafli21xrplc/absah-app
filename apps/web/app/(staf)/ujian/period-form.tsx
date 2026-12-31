@@ -1,7 +1,7 @@
 'use client';
 
 import { FeeTypeList } from '@absah/contracts';
-import { Banner, Button, cx, DateInput, Field, Input } from '@absah/ui';
+import { Banner, Button, cx, DateInput, Field, Input, pillStyles } from '@absah/ui';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { periodBody, periodProblem, ruleSummary, type PeriodForm } from '@/lib/exam';
@@ -92,10 +92,7 @@ export function PeriodFormFields({
                 return (
                   <label
                     key={f.id}
-                    className={cx(
-                      'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3 text-small font-semibold lg:min-h-8 [&>input]:size-4 [&>input]:accent-papan',
-                      on ? 'border-papan bg-papan-soft text-papan' : 'border-garis text-tinta-muted',
-                    )}
+                    className={cx(pillStyles(on), 'inline-flex items-center gap-2 px-3 [&>input]:size-4 [&>input]:accent-papan')}
                   >
                     <input type="checkbox" checked={on} onChange={(e) => change({ feeTypeIds: e.target.checked ? [...form.feeTypeIds, f.id] : form.feeTypeIds.filter((x) => x !== f.id) })} /> {f.name}
                   </label>
@@ -111,7 +108,7 @@ export function PeriodFormFields({
       </p>
       {(problem ?? error) && <Banner kind="error">{problem ?? error}</Banner>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={busy}>
+        <Button variant="stabilo" type="submit" disabled={busy}>
           {submitLabel}
         </Button>
         {extraActions}

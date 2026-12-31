@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Send } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe';
@@ -142,6 +143,17 @@ describe('Dialog', () => {
     expect(buttons).toEqual(['Batal', 'Keluarkan']);
     await userEvent.click(screen.getByRole('button', { name: 'Keluarkan' }));
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Dialog icon', () => {
+  it('is only there when a page names one, and is a picture only', async () => {
+    const { rerender } = render(<Dialog open onOpenChange={() => undefined} title="Simpan?" />);
+    expect(screen.getByRole('dialog').querySelector('svg')).toBeNull();
+    rerender(<Dialog open onOpenChange={() => undefined} title="Simpan?" icon={Send} />);
+    const icon = screen.getByRole('dialog').querySelector('svg');
+    expect(icon?.closest('[aria-hidden]')).toBeTruthy();
+    await expectNoAxeViolations(document.body);
   });
 });
 

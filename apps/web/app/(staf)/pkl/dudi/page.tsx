@@ -48,7 +48,7 @@ export default function DudiPartnersPage() {
               <Link className={cx(buttonStyles({ variant: 'secondary' }), 'no-underline')} href="/pkl">
                 <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" /> PKL
               </Link>
-              {manager && !editing && <Button onClick={() => setEditing({ partner: null })}>Tambah DUDI</Button>}
+              {manager && !editing && <Button variant="stabilo" onClick={() => setEditing({ partner: null })}>Tambah DUDI</Button>}
             </>
           }
         />

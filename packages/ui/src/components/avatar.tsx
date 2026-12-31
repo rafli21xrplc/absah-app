@@ -19,15 +19,14 @@ export function tintClasses(seed: string): string {
   return calm[hash(seed) % calm.length] as string;
 }
 
-export type AvatarSize = 24 | 30 | 36 | 38 | 40;
+export type AvatarSize = 24 | 28 | 36 | 44;
 
 const SIZE: Record<AvatarSize, string> = {
   // 24: inside a 36 px table row (UIX-01 K1).
   24: 'size-6 text-sumbu',
-  30: 'size-[30px] text-mini',
+  28: 'size-7 text-mini',
   36: 'size-9 text-mini',
-  38: 'size-[38px] text-small',
-  40: 'size-10 text-small',
+  44: 'size-11 text-small',
 };
 
 function hash(seed: string): number {
@@ -58,7 +57,7 @@ export function Avatar({ name, seed, size = 36, className }: AvatarProps) {
     <span
       aria-hidden
       data-pair={avatarPair(seed ?? name)}
-      className={cx('inline-flex shrink-0 select-none items-center justify-center rounded-full font-bold', SIZE[size], PAIRS[avatarPair(seed ?? name)], className)}
+      className={cx('inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold', SIZE[size], PAIRS[avatarPair(seed ?? name)], className)}
     >
       {initials(name)}
     </span>

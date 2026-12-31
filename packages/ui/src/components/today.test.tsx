@@ -34,7 +34,7 @@ describe('SessionHero', () => {
     const cls = screen.getByRole('link').className;
     expect(cls).toContain('min-h-13');
     expect(cls).toContain('w-full');
-    expect(cls).toContain('bg-papan');
+    expect(cls).toContain('bg-stabilo');
   });
 
   it('the full-width button is box-border, or its padding would push it past the card on a phone', () => {
@@ -151,7 +151,7 @@ describe('the whole screen', () => {
   it('has exactly one primary action', () => {
     render(screenOf);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getAllByRole('link').filter((a) => a.className.includes('bg-papan'))).toHaveLength(1);
+    expect(screen.getAllByRole('link').filter((a) => a.className.includes('bg-stabilo'))).toHaveLength(1);
   });
 
   it('passes axe inside the shell with a bottom bar', async () => {

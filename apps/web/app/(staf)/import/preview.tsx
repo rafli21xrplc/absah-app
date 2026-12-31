@@ -146,7 +146,7 @@ export function ImportPreview({
               {fill(t.done, { year: imp.academicYear ?? '' })}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Link className={cx(buttonStyles({ variant: 'primary' }), 'no-underline')} href="/siswa">
+              <Link className={cx(buttonStyles({ variant: 'stabilo' }), 'no-underline')} href="/siswa">
                 {t.seeStudents}
               </Link>
               {(counts?.missing ?? 0) > 0 && (
@@ -240,7 +240,7 @@ export function ImportPreview({
               <Button type="button" variant="secondary" disabled={committing} onClick={onCancel}>
                 {t.cancel}
               </Button>
-              <Button type="button" loading={committing} disabled={applies === 0} onClick={onCommit}>
+              <Button variant="stabilo" type="button" loading={committing} disabled={applies === 0} onClick={onCommit}>
                 {applies === 0 ? t.applyNone : fill(t.apply, { n: applies })}
               </Button>
             </div>

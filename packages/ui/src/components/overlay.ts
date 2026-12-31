@@ -2,8 +2,14 @@
 
 import { useLayoutEffect, useRef } from 'react';
 
-/** The scrim behind Dialog, Sheet and Drawer. The dark theme darkens the page; `tinta` is near white there, so it is not used. */
-export const SCRIM = 'fixed inset-0 z-40 bg-tinta/30 dark:bg-kapur/70';
+/**
+ * The scrim behind Dialog, Sheet and Drawer (v4: tinta 34% and a 5 px blur). The dark theme darkens the page; `tinta` is near
+ * white there, so it is not used.
+ */
+export const SCRIM = 'fixed inset-0 z-40 bg-tinta/34 backdrop-blur-[5px] dark:bg-kapur/70';
+
+/** v4: a list in a popover (menu, choices) keeps 6 px around its rows. */
+export const MENU_PADDING = 'p-[6px]';
 
 /**
  * Brings focus back to whatever opened an overlay.

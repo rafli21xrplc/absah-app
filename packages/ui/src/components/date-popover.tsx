@@ -36,7 +36,7 @@ function label(kind: DateKind, value: string): string {
 const PLACEHOLDER: Record<DateKind, string> = { date: t.pickDate, month: t.pickMonth, time: t.pickTime };
 
 export const triggerClass = (invalid: boolean, className?: string) =>
-  cx(controlClass, 'flex min-h-12 cursor-pointer items-center gap-2 pr-3 text-left lg:min-h-9 lg:max-w-120', borderClass(invalid), className);
+  cx(controlClass, 'flex min-h-11 cursor-pointer items-center gap-2 pr-3 text-left lg:max-w-120', borderClass(invalid), className);
 
 /** Sets the hidden input the way typing would and fires a real `input` event, so React's onChange runs with a genuine target. */
 function write(el: HTMLInputElement | null, next: string) {
@@ -46,7 +46,7 @@ function write(el: HTMLInputElement | null, next: string) {
 }
 
 const NAV = 'inline-flex size-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-tinta hover:bg-papan-tipis disabled:cursor-not-allowed disabled:opacity-40';
-const FOOT = 'cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-small font-bold text-papan hover:bg-papan-tipis disabled:cursor-not-allowed disabled:text-tinta-muted';
+const FOOT = 'cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-small font-semibold text-papan hover:bg-papan-tipis disabled:cursor-not-allowed disabled:text-tinta-muted';
 
 /** Absah colours on react-day-picker's parts. No stylesheet from the library. */
 const CALENDAR = {
@@ -54,7 +54,7 @@ const CALENDAR = {
   months: 'relative flex gap-6',
   month: 'flex flex-col gap-2',
   month_caption: 'flex h-8 items-center justify-center',
-  caption_label: 'text-isi font-bold capitalize',
+  caption_label: 'text-isi font-semibold capitalize',
   nav: 'absolute inset-x-0 top-0 z-10 flex h-8 items-center justify-between',
   button_previous: NAV,
   button_next: NAV,
@@ -80,8 +80,8 @@ function DayButton({ day: _day, modifiers, className: _className, ...props }: Da
       className={cx(
         'flex size-9 cursor-pointer items-center justify-center rounded-md border-0 p-0 text-isi tabular-nums',
         'disabled:cursor-not-allowed disabled:text-tinta-muted disabled:line-through',
-        modifiers.range_middle ? 'rounded-none bg-papan-soft text-tinta' : single || end ? 'bg-papan font-bold text-on-papan hover:bg-papan-deep'   : 'bg-transparent text-tinta hover:bg-papan-tipis',
-        modifiers.today && !single && !end && 'font-bold text-papan',
+        modifiers.range_middle ? 'rounded-none bg-papan-soft text-tinta' : single || end ? 'bg-papan font-semibold text-on-papan hover:bg-papan-deep'   : 'bg-transparent text-tinta hover:bg-papan-tipis',
+        modifiers.today && !single && !end && 'font-semibold text-papan',
       )}
     />
   );
@@ -240,7 +240,7 @@ function MonthPanel({ value, min, max, required, onPick }: PanelProps) {
         <button type="button" className={NAV} aria-label={t.prevYear} disabled={Boolean(min) && year <= Number(min?.slice(0, 4))} onClick={() => setYear(year - 1)}>
           <ChevronLeft aria-hidden strokeWidth={2} className="size-4" />
         </button>
-        <span className="text-isi font-bold tabular-nums" aria-live="polite">
+        <span className="text-isi font-semibold tabular-nums" aria-live="polite">
           {year}
         </span>
         <button type="button" className={NAV} aria-label={t.nextYear} disabled={Boolean(max) && year >= Number(max?.slice(0, 4))} onClick={() => setYear(year + 1)}>
@@ -260,7 +260,7 @@ function MonthPanel({ value, min, max, required, onPick }: PanelProps) {
               onClick={() => onPick(v)}
               className={cx(
                 'h-9 cursor-pointer rounded-md border-0 text-isi capitalize disabled:cursor-not-allowed disabled:text-tinta-muted disabled:line-through',
-                on ? 'bg-papan font-bold text-on-papan' : v === thisMonth ? 'bg-transparent font-bold text-papan hover:bg-papan-tipis' : 'bg-transparent text-tinta hover:bg-papan-tipis',
+                on ? 'bg-papan font-semibold text-on-papan' : v === thisMonth ? 'bg-transparent font-semibold text-papan hover:bg-papan-tipis' : 'bg-transparent text-tinta hover:bg-papan-tipis',
               )}
             >
               {format(new Date(year, m, 1), 'MMM', { locale: localeId })}
@@ -329,7 +329,7 @@ function Column({ label: name, items, current, onPick }: { label: string; items:
             type="button"
             aria-pressed={n === current}
             onClick={() => onPick(n)}
-            className={cx('h-8 shrink-0 cursor-pointer rounded-md border-0 text-isi tabular-nums', n === current ? 'bg-papan font-bold text-on-papan' : 'bg-transparent text-tinta hover:bg-papan-tipis')}
+            className={cx('h-8 shrink-0 cursor-pointer rounded-md border-0 text-isi tabular-nums', n === current ? 'bg-papan font-semibold text-on-papan' : 'bg-transparent text-tinta hover:bg-papan-tipis')}
           >
             {pad(n)}
           </button>

@@ -27,7 +27,7 @@ export function PasswordField({ label, hint, error, ...input }: PasswordFieldPro
           aria-pressed={shown}
           onClick={() => setShown((s) => !s)}
           // Takes its height from the box (44 px on a phone, 32 px on a laptop) instead of a fixed one, so it stays centred.
-          className="absolute inset-y-0.5 right-0.5 cursor-pointer rounded-md border-0 bg-transparent px-3 py-0 text-isi font-bold text-papan hover:bg-papan-soft"
+          className="absolute inset-y-0 right-0.5 lg:inset-y-0.5 cursor-pointer rounded-md border-0 bg-transparent px-3 py-0 text-isi font-bold text-papan hover:bg-papan-soft"
         >
           {shown ? t.hide : t.show}{' '}
           <span className="sr-only">{t.passwordNoun}</span>

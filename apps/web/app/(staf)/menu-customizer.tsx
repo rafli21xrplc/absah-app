@@ -132,7 +132,7 @@ function Editor({ onOpenChange, base, prefs, onSave }: MenuCustomizerProps) {
       <Section title={t.allTitle} hint={hiddenCount > 0 ? `${t.hiddenCount(hiddenCount)}. ${t.allHint}` : t.allHint}>
         {base.map((group) => (
           <div key={group.key} className="flex flex-col gap-1">
-            {group.title && <p className="m-0 pt-1 text-mini font-bold uppercase tracking-wider text-tinta-muted">{group.title}</p>}
+            {group.title && <p className="m-0 pt-1 text-mini font-semibold uppercase tracking-wider text-tinta-muted">{group.title}</p>}
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {group.items.map((item) => {
                 const hidden = draft.hidden.includes(item.key);
@@ -148,7 +148,7 @@ function Editor({ onOpenChange, base, prefs, onSave }: MenuCustomizerProps) {
                       value={where}
                       disabled={hidden}
                       onChange={(e) => place(item.key, e.target.value)}
-                      className="box-border min-h-9 max-w-48 rounded-md border border-garis-kuat bg-kapur-raised px-2 text-small text-tinta disabled:opacity-60"
+                      className="box-border min-h-11 max-w-48 rounded-kontrol border border-garis-kuat bg-kapur-raised px-2 text-small text-tinta disabled:opacity-60"
                     >
                       <option value="">{group.title ? `${t.placeDefault} (${sentence(group.title)})` : t.placeDefault}</option>
                       <option value={PINNED}>{t.placePinned}</option>
@@ -158,7 +158,7 @@ function Editor({ onOpenChange, base, prefs, onSave }: MenuCustomizerProps) {
                         </option>
                       ))}
                     </select>
-                    <label className="flex min-h-9 cursor-pointer items-center gap-2 text-small">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-small">
                       <input type="checkbox" aria-label={t.showItem(item.label)} checked={!hidden} onChange={(e) => setDraft((p) => setHidden(p, item.key, !e.target.checked))} className="size-4 cursor-pointer accent-papan" />
                       <span aria-hidden>{t.show}</span>
                     </label>

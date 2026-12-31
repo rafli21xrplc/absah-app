@@ -3,11 +3,10 @@
 import type { Role } from '@absah/contracts';
 import { cx, EmptyState, PageMain } from '@absah/ui';
 import { DoorOpen, UserCheck } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { IfCap } from '@/lib/capabilities';
 import { useWorkspace } from '@/lib/workspace';
+import { LinkTabs } from '../link-tabs';
 
 /** Capability and role gate shared by the exam pages: a plain explanation instead of an empty page. */
 export function ExamGate({ roles, children }: { roles?: Role[]; children: ReactNode }) {
@@ -34,37 +33,13 @@ export function ExamGate({ roles, children }: { roles?: Role[]; children: ReactN
   );
 }
 
-/** One exam's two pages (who may sit, the rooms) as a pill row of links. */
+/** One exam's two pages (who may sit, the rooms) as a row of tab links. */
 export function PeriodTabs({ periodId }: { periodId: string }) {
-  const path = usePathname();
   const links = [
     { href: `/ujian/${periodId}`, label: 'Boleh ujian', icon: UserCheck },
     { href: `/ujian/${periodId}/ruang`, label: 'Ruang ujian', icon: DoorOpen },
   ];
-  return (
-    <nav aria-label="Halaman ujian" className="-mt-1 overflow-x-auto">
-      <ul className="m-0 flex w-max list-none gap-1 rounded-kontrol bg-track p-1">
-        {links.map(({ href, label, icon: Icon }) => {
-          const current = path === href;
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={current ? 'page' : undefined}
-                className={cx(
-                  'inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md border px-3 text-small font-semibold no-underline lg:min-h-8',
-                  current ? 'border-batas-lembut bg-kapur-raised text-papan shadow-aksi' : 'border-transparent text-tinta-muted hover:bg-kapur-raised/60 hover:text-tinta',
-                )}
-              >
-                <Icon aria-hidden strokeWidth={1.75} className="size-4" />
-                {label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  return <LinkTabs label="Halaman ujian" links={links} />;
 }
 
 /** A checkbox drawn as a card with a title and one line under it (the exam rule toggles). */

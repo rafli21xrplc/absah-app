@@ -125,7 +125,7 @@ export function PeriodsEditor({ initial, canEdit, onSaved }: { initial: Schedule
                       <span className="text-small font-semibold text-tinta-muted">Jam {r.number}</span>
                       <DateInput type="time" className="w-full min-w-0" disabled={!canEdit} aria-label={`${name} jam ${r.number} mulai`} value={r.startsAt} onChange={(e) => set(i, { startsAt: e.target.value })} />
                       <DateInput type="time" className="w-full min-w-0" disabled={!canEdit} aria-label={`${name} jam ${r.number} selesai`} value={r.endsAt} onChange={(e) => set(i, { endsAt: e.target.value })} />
-                      {canEdit && <IconButton className="lg:size-9" label={fill(t.removePeriod, { day: name, n: r.number })} icon={<Trash2 strokeWidth={1.75} className="size-4" />} onClick={() => edit({ [day]: rows.filter((_, j) => j !== i) })} />}
+                      {canEdit && <IconButton label={fill(t.removePeriod, { day: name, n: r.number })} icon={<Trash2 strokeWidth={1.75} className="size-4" />} onClick={() => edit({ [day]: rows.filter((_, j) => j !== i) })} />}
                     </div>
                     {issues[i] && (
                       <p role="alert" className="m-0 text-mini font-semibold text-alpa">
@@ -177,7 +177,7 @@ export function PeriodsEditor({ initial, canEdit, onSaved }: { initial: Schedule
                 {t.revert}
               </Button>
             )}
-            <Button type="button" loading={busy} onClick={() => void save()}>
+            <Button variant="stabilo" type="button" loading={busy} onClick={() => void save()}>
               {t.savePeriods}
             </Button>
           </div>
