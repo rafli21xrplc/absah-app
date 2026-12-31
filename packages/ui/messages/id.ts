@@ -287,6 +287,9 @@ export const messages = {
     signOutGo: 'Tetap keluar',
   },
   /** 409 shown_once (ADR 0006): a resend of a request whose answer held a secret. */
+  dudi: {
+    listChanged: 'Daftar siswa bimbingan sudah berubah. Periksa daftarnya, lalu coba lagi.',
+  },
   shownOnce: {
     title: 'Rahasia tidak bisa ditampilkan lagi',
     body: 'Permintaan ini sudah diproses, tetapi rahasianya hanya tampil sekali.',
