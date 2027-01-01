@@ -1,11 +1,12 @@
 'use client';
 
 import { CreatedWebhook, Webhook, WebhookDeliveryList, WebhookList, WebhookTestQueued, WEBHOOK_EVENTS, type WebhookDelivery, type WebhookEventType } from '@absah/contracts';
-import { Button, Input, LoadingState } from '@absah/ui';
+import { Button, Input, LoadingState, messages } from '@absah/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { anyPending, AUTO_OFF_NOTE, DELIVERY_STATUS_LABELS, deliveryError, EVENT_LABELS, eventLabel, HOOK_STATE_LABELS, hookState, toggle, webhookInput } from '@/lib/integration';
+import { ShownOnceNotice, useShownOnce } from '@/lib/shown-once';
 import forms from '../../forms.module.css';
 import styles from '../data.module.css';
 import local from './integrasi.module.css';
@@ -108,6 +109,7 @@ export function Webhooks({ schoolId }: { schoolId: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const createKey = useRef<string | null>(null);
+  const once = useShownOnce();
 
   const load = useCallback(() => api('/integrations/webhooks', WebhookList, { schoolId }).then((r) => r.items), [schoolId]);
   useEffect(() => {
@@ -122,6 +124,7 @@ export function Webhooks({ schoolId }: { schoolId: string }) {
     createKey.current ??= newIdempotencyKey();
     setBusy(true);
     setMessage(null);
+    once.clear();
     try {
       setCreated(await api('/integrations/webhooks', CreatedWebhook, { method: 'POST', body: input, schoolId, idempotencyKey: createKey.current }));
       createKey.current = null;
@@ -129,6 +132,7 @@ export function Webhooks({ schoolId }: { schoolId: string }) {
       setItems(await load());
     } catch (err) {
       if (err instanceof ApiError) createKey.current = null;
+      if (once.take(err, () => void load().then(setItems, fail))) return;
       fail(err);
     } finally {
       setBusy(false);
@@ -163,6 +167,7 @@ export function Webhooks({ schoolId }: { schoolId: string }) {
         Absah mengirim kabar ke alamat Anda saat kejadian terpilih terjadi. Isinya hanya id dan jumlah, tanpa nama siswa; sistem Anda mengambil rinciannya lewat kunci API. Alamat harus https dan bisa
         dijangkau dari internet. Pengiriman bisa terulang, jadi pakai <code>X-Absah-Delivery</code> untuk mengenali kiriman yang sama.
       </p>
+      {once.shownOnce && <ShownOnceNotice remedy={messages.shownOnce.webhook} busy={busy} onNew={() => void create()} />}
       {created && <SecretNotice title="Webhook dibuat. Rahasia penandatangan:" secret={created.secret} onClose={() => setCreated(null)} />}
 
       <form

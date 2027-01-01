@@ -78,6 +78,8 @@ export interface AttendanceFlowProps {
   offline?: boolean;
   /** How many presensi of this teacher wait on the phone: the "Menunggu · n" badge. It reaching 0 turns "tersimpan" into "terkirim". */
   waitingCount?: number;
+  /** This presensi waits on the phone but the server refused it: it is neither sent nor going out by itself. */
+  refused?: boolean;
   /** The session is locked: rows are plain, there is no sending; `readOnlyNote` explains and offers the way out. */
   readOnly?: boolean;
   readOnlyNote?: ReactNode;
@@ -89,7 +91,7 @@ export interface AttendanceFlowProps {
 
 /** Fills one session on a phone: Semua hadir, tap the ones who are not there, check, send. The rules are in reducer.ts. */
 export function AttendanceFlow(props: AttendanceFlowProps) {
-  const { title, subtitle, dateLabel, shortTitle, students, backHref, linkAs, withTopic = false, initialTopic = '', notifyParents = true, showHelpFirst = false, onHelpSeen, onSubmit, next, banner, offline = false, waitingCount = 1, readOnly = false, readOnlyNote, correction, initialView } = props;
+  const { title, subtitle, dateLabel, shortTitle, students, backHref, linkAs, withTopic = false, initialTopic = '', notifyParents = true, showHelpFirst = false, onHelpSeen, onSubmit, next, banner, offline = false, waitingCount = 1, refused = false, readOnly = false, readOnlyNote, correction, initialView } = props;
   const Link = linkAs ?? 'a';
   const roster = useMemo(() => students.map((s) => ({ id: s.id, mark: s.mark, fixed: s.fixed })), [students]);
   const byId = useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
@@ -149,18 +151,18 @@ export function AttendanceFlow(props: AttendanceFlowProps) {
 
   if (phase === 'sent' || phase === 'saved') {
     // Saved on the phone is "tersimpan" until the last waiting one went out; then it is simply sent.
-    const saved = phase === 'saved' && waitingCount > 0;
+    const saved = phase === 'saved' && (waitingCount > 0 || refused);
     return (
       <main className="mx-auto box-border flex min-h-dvh w-full max-w-xl flex-col items-center justify-center gap-4 px-6 py-8 text-center lg:min-h-dvh">
         <span aria-hidden className={cx('inline-flex size-16 items-center justify-center rounded-lg', saved ? 'bg-telat-soft text-telat' : 'bg-papan text-on-papan')}>
           {saved ? <Smartphone strokeWidth={2.25} className="size-8" /> : <CircleCheck strokeWidth={2.25} className="size-8" />}
         </span>
         <h1 className="m-0 text-h1">{fill(saved ? t.savedTitle : t.sentTitle, { name: shortTitle })}</h1>
-        {saved && <span className="rounded-full bg-telat-soft px-3 py-1 text-small font-semibold text-telat">{fill(t.waitingBadge, { n: waitingCount })}</span>}
+        {saved && !refused && <span className="rounded-full bg-telat-soft px-3 py-1 text-small font-semibold text-telat">{fill(t.waitingBadge, { n: waitingCount })}</span>}
         <p className="m-0 text-body text-tinta-muted">
           {STATUSES.map((s) => `${statusTokens(s).kata} ${c[s]}`).join(' · ')}.
           <br />
-          {saved ? `${t.savedBody} ${t.savedUntil}` : t.sentUntil}
+          {saved ? (refused ? t.savedRefused : `${t.savedBody} ${t.savedUntil}`) : t.sentUntil}
         </p>
         <Link href={next?.href ?? backHref} className={cx(buttonStyles({ variant: 'stabilo', size: '52' }), 'w-full no-underline')}>
           {next ? fill(t.next, { label: next.label }) : t.backToday}

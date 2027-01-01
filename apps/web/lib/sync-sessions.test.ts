@@ -5,6 +5,7 @@ import { afterNoAnswer, backoffMs, forRetry, isDue, isTransient, memoryStore, qu
 import { describeResult, syncPending } from './sync-sessions';
 
 const USER = '0196a000-0000-7000-8000-000000000001';
+const T0 = new Date('2026-11-23T01:00:00.000Z');
 const item = (n: number, over: Partial<QueuedSession> = {}): QueuedSession => ({
   id: queuedId(USER, `s${n}`),
   userId: USER,
@@ -56,7 +57,7 @@ describe('syncPending (PRS-08)', () => {
     const store = memoryStore();
     await store.enqueue(item(1, { title: 'X-2' }));
     await store.enqueue(item(2));
-    const out = await syncPending(store, USER, (i) => Promise.reject(i.sessionId === 's1' ? apiError(403, 'Batas ubah sudah lewat.') : apiError(503)));
+    const out = await syncPending(store, USER, (i) => Promise.reject(i.sessionId === 's1' ? apiError(409, 'Batas ubah sudah lewat.') : apiError(503)));
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ kind: 'rejected', sessionId: 's1' });
     expect(out[0]?.text).toBe('Presensi X-2 belum terkirim. Batas ubah sudah lewat. Hubungi wali kelas.');
@@ -66,10 +67,22 @@ describe('syncPending (PRS-08)', () => {
     expect(left[1]?.attempts).toBe(1);
   });
 
+  it.each([
+    [403, 'Sesi ini diisi oleh guru pengampu atau wali kelas.'],
+    [404, 'Sesi tidak ditemukan.'],
+  ])('%i: keeps the session and does not claim the presensi was never recorded (ADR 0006)', async (status, message) => {
+    const store = memoryStore();
+    await store.enqueue(item(1, { title: 'X-2' }));
+    const out = await syncPending(store, USER, () => Promise.reject(apiError(status, message)));
+    const text = 'Presensi X-2 tidak bisa dikirim dari akun ini, misalnya karena guru sesi ini sudah berubah. Periksa ke wali kelas apakah sudah tercatat.';
+    expect(out[0]?.text).toBe(text);
+    expect((await store.queue(USER))[0]?.rejected?.message).toBe(text);
+  });
+
   it('does not send a refused session again by itself, but "Coba lagi" does, with the same key', async () => {
     const store = memoryStore();
     await store.enqueue(item(1, { title: 'X-2' }));
-    await syncPending(store, USER, () => Promise.reject(apiError(403, 'Batas ubah sudah lewat.')));
+    await syncPending(store, USER, () => Promise.reject(apiError(409, 'Batas ubah sudah lewat.')));
     const sent: string[] = [];
     const ok = (i: QueuedSession) => {
       sent.push(i.idempotencyKey);
@@ -116,7 +129,6 @@ describe('syncPending (PRS-08)', () => {
 });
 
 describe('waiting between tries (U5)', () => {
-  const T0 = new Date('2026-11-23T01:00:00.000Z');
   const later = (ms: number) => new Date(T0.getTime() + ms);
 
   it('the wait grows 15 s, 30 s, 1 min, 2 min and stops at 5 min', () => {
@@ -184,6 +196,59 @@ describe('waiting between tries (U5)', () => {
     expect(again.rejected).toBeUndefined();
     expect(again.nextAttemptAt).toBeUndefined();
     expect(again.idempotencyKey).toBe('key-1');
+  });
+});
+
+describe('409 IDEMPOTENCY_IN_PROGRESS: the server is still working on an earlier send (SEC-01 T3)', () => {
+  const running = () => new ApiError(409, { code: 'IDEMPOTENCY_IN_PROGRESS', message: 'x', requestId: '' });
+  const later = (n: number) => new Date(T0.getTime() + n);
+
+  it('keeps it waiting with the same key and the growing wait, then sends it once the server answers', async () => {
+    const store = memoryStore();
+    await store.enqueue(item(1));
+    const keys: string[] = [];
+    let calls = 0;
+    const send = (i: QueuedSession) => {
+      keys.push(i.idempotencyKey);
+      return ++calls <= 3 ? Promise.reject(running()) : Promise.resolve(result('submitted'));
+    };
+    for (const at of [0, 15_000, 45_000]) {
+      expect(await syncPending(store, USER, send, { now: later(at) })).toEqual([]);
+      expect((await store.queue(USER))[0]?.rejected).toBeUndefined();
+    }
+    expect((await syncPending(store, USER, send, { now: later(105_000) })).map((o) => o.kind)).toEqual(['submitted']);
+    expect(keys).toEqual(['key-1', 'key-1', 'key-1', 'key-1']);
+    expect(await store.queue(USER)).toEqual([]);
+  });
+
+  it('never ending: stays on the phone, is not asked again before it is due, "Kirim sekarang" still tries, the others still go out', async () => {
+    const store = memoryStore();
+    await store.enqueue(item(1));
+    await store.enqueue(item(2));
+    const asked: string[] = [];
+    const send = (i: QueuedSession) => {
+      asked.push(i.sessionId);
+      return i.sessionId === 's1' ? Promise.reject(running()) : Promise.resolve(result('submitted'));
+    };
+    await syncPending(store, USER, send, { now: T0 });
+    await syncPending(store, USER, send, { now: later(5_000) });
+    expect(asked).toEqual(['s1', 's2']);
+    await syncPending(store, USER, send, { now: later(5_000), force: true });
+    expect(asked).toEqual(['s1', 's2', 's1']);
+    for (let at = 1; at <= 20; at++) await syncPending(store, USER, send, { now: later(at * 15_000) });
+    // 20 ticks of 15 s (5 minutes): the wait grows, so only a few of them reach the server.
+    expect(asked.length).toBeLessThanOrEqual(7);
+    const [left] = await store.queue(USER);
+    expect(left?.sessionId).toBe('s1');
+    expect(left?.rejected).toBeUndefined();
+  });
+
+  it('another 409 is still a refusal', async () => {
+    const store = memoryStore();
+    await store.enqueue(item(1));
+    const out = await syncPending(store, USER, () => Promise.reject(new ApiError(409, { code: 'CONFLICT', message: 'Sesi sudah dikunci.', requestId: '' })));
+    expect(out.map((o) => o.kind)).toEqual(['rejected']);
+    expect((await store.queue(USER))[0]?.rejected).toBeDefined();
   });
 });
 

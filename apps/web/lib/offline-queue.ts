@@ -154,9 +154,12 @@ export async function queueSession(item: QueuedSession, store: OfflineStore = of
   window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT));
 }
 
-/** No answer from the API (fetch failed: no signal) or a gateway that is down: the same request is worth sending again later. */
+/** The server is still working on an earlier send with this Idempotency-Key (at most 60 s): not a refusal. */
+export const isStillRunning = (err: unknown): boolean => err instanceof ApiError && err.code === 'IDEMPOTENCY_IN_PROGRESS';
+
+/** No answer yet (no signal, gateway down, the earlier send still running): the same request is worth sending again later. */
 export function isTransient(err: unknown): boolean {
-  if (err instanceof ApiError) return [408, 429, 502, 503, 504].includes(err.status);
+  if (err instanceof ApiError) return isStillRunning(err) || [408, 429, 502, 503, 504].includes(err.status);
   return err instanceof TypeError;
 }
 

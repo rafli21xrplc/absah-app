@@ -1,11 +1,12 @@
 'use client';
 
 import { PklSupervisionDay } from '@absah/contracts';
-import { Button, DateInput } from '@absah/ui';
+import { Button, DateInput, messages } from '@absah/ui';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { api, ApiError, newIdempotencyKey } from '@/lib/api';
 import { todayIn } from '@/lib/leave';
+import { isTransient } from '@/lib/offline-queue';
 import { clockIn, CONFIRM_LABELS, STATUS_WORDS } from '@/lib/pkl';
 import { useWorkspace } from '@/lib/workspace';
 import styles from '../../(portal)/portal.module.css';
@@ -46,7 +47,15 @@ export default function DudiHome() {
       key.current = null;
       return true;
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Belum terkirim. Periksa sinyal, lalu coba lagi.');
+      // A refusal ends this request: the next press is a new one, on the list as it is now. With no result yet (lost reply,
+      // server error, still running) the key stays, so a resend cannot act twice.
+      const refused = err instanceof ApiError && err.status < 500 && !isTransient(err);
+      if (refused) {
+        key.current = null;
+        load();
+      }
+      const gone = refused && (err.status === 403 || err.status === 404);
+      setError(gone ? messages.dudi.listChanged : err instanceof ApiError ? err.message : 'Belum terkirim. Periksa sinyal, lalu coba lagi.');
       return false;
     } finally {
       setBusy(false);
