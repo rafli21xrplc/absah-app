@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@absah/contracts": "github:rafli21xrplc/absah-api#e75041bbf54a95278558e11d09833ea8e3443aa1&path:/packages/contracts",
+    "@absah/contracts": "github:rafli21xrplc/absah-api#ad544659b15e40c302453e5660ac332c05e8bebc&path:/packages/contracts",
     "@absah/ui": "workspace:*",
     "jsqr": "1.4.0",
     "next": "^16.4.6",

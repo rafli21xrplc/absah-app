@@ -28,7 +28,7 @@ const START: readonly GuideTopic[] = [
     ],
     tips: [
       'Belum punya akun? Minta tautan undangan dari admin sekolah, buka tautannya, lalu buat kata sandi (minimal 10 karakter).',
-      'Lupa kata sandi? Hubungi admin sekolah.',
+      'Lupa kata sandi? Hubungi admin sekolah. Admin akan meminta tautan sandi baru ke tim Absah.',
       'Salah berkali-kali membuat akun dikunci sementara. Tunggu sampai jam yang tertulis di tombol.',
     ],
   },

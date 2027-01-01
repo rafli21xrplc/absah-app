@@ -2,7 +2,7 @@
 
 import { Banner, Button, fill, LoadingState, messages } from '@absah/ui';
 import { useState } from 'react';
-import { currentUser, type CurrentUser } from '@/lib/auth';
+import { currentUser, type CurrentUser } from '@/lib/current-user';
 import { useQueueAwareSignOut } from '@/lib/use-sign-out';
 import { forgetSchool } from '@/lib/workspace';
 import { StaffForm } from '../masuk/staff-form';

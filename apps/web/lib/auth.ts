@@ -125,18 +125,21 @@ export function normalizePhone(input: string): string {
   return digits;
 }
 
-export interface CurrentUser {
-  id: string;
-  email: string;
-}
+export type ResetResult = 'saved' | 'dead' | 'short' | 'long';
 
-/** Who is signed in on this browser, or null (also when the server cannot be asked). */
-export async function currentUser(): Promise<CurrentUser | null> {
-  const res = await fetch('/api/auth/get-session', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
-  const user = field(await res?.json().catch(() => null), 'user');
-  const id = field(user, 'id');
-  const email = field(user, 'email');
-  return typeof id === 'string' && typeof email === 'string' ? { id, email } : null;
+/**
+ * The password of the operator's one-time link (AKUN-01). The token goes in the body only. 'dead': used, replaced, expired or
+ * wrong, and also a save whose success answer was lost. Anything else than these answers throws.
+ */
+export async function resetPassword(token: string, newPassword: string): Promise<ResetResult> {
+  const res = await post('/reset-password', { token, newPassword });
+  if (res.ok) return 'saved';
+  const code = field(res.json, 'code');
+  if (code === 'INVALID_TOKEN') return 'dead';
+  if (code === 'PASSWORD_TOO_SHORT') return 'short';
+  if (code === 'PASSWORD_TOO_LONG') return 'long';
+  // Only 429 and 5xx are expected here; either way the link still works.
+  throw failure(res, 'Belum berhasil disimpan. Coba lagi sebentar lagi.');
 }
 
 export async function signOut(): Promise<void> {
