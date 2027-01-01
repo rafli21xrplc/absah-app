@@ -27,14 +27,27 @@ export default function NewPasswordPage() {
   const [failure, setFailure] = useState<'offline' | 'failed' | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
-  const read = useRef(false);
+  /** The link in use: an answer for an earlier one no longer counts. */
+  const latest = useRef('');
 
   useEffect(() => {
-    // Once: a second run (React strict mode in dev) would find the fragment already removed.
-    if (read.current) return;
-    read.current = true;
-    setToken(window.location.hash.slice(1) || null);
-    window.history.replaceState(null, '', window.location.pathname);
+    // A link opened in the tab that already shows this page only changes the fragment: no reload, only `hashchange`.
+    function take() {
+      const found = window.location.hash.slice(1);
+      if (!found) return false;
+      window.history.replaceState(null, '', window.location.pathname);
+      latest.current = found;
+      setToken(found);
+      setPassword('');
+      setFieldError(undefined);
+      setFailure(null);
+      setSaved(false);
+      return true;
+    }
+    // `latest`: the second run of React strict mode finds the fragment already removed, and that is not "no link".
+    if (!take() && !latest.current) setToken(null);
+    window.addEventListener('hashchange', take);
+    return () => window.removeEventListener('hashchange', take);
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -46,6 +59,7 @@ export default function NewPasswordPage() {
     setBusy(true);
     try {
       const result = await resetPassword(token, password);
+      if (latest.current !== token) return;
       if (result === 'short') setFieldError(t.hint);
       else if (result === 'long') setFieldError(t.tooLong);
       else {
@@ -54,6 +68,7 @@ export default function NewPasswordPage() {
         setSaved(result === 'saved');
       }
     } catch (err) {
+      if (latest.current !== token) return;
       setFailure(err instanceof AuthError && (err.kind === 'offline' || err.kind === 'unreachable') ? 'offline' : 'failed');
     } finally {
       setBusy(false);

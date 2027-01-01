@@ -138,6 +138,41 @@ test('staf membuat kata sandi baru dari tautan; presensi di HP tetap ada dan ter
   await check(guru, 'tautan-mati');
   await guru.reload();
   await expect(guru.getByText(DEAD)).toBeVisible();
+
+  // A new link opened in the same tab only changes the fragment, so the page is not loaded again.
+  const form = guru.getByRole('heading', { name: 'Buat kata sandi baru' });
+  const openInSameTab = async (next: string) => {
+    await guru.goto(next);
+    await expect(form).toBeVisible();
+    await expect.poll(() => guru.url()).not.toContain('#');
+    await expect(field(guru)).toHaveValue('');
+  };
+  const saved = guru.getByRole('heading', { name: 'Kata sandi sudah diganti.' });
+  await openInSameTab(operatorLink(schoolId, guruEmail));
+  await field(guru).fill(NEW_PASSWORD);
+  await save(guru).click();
+  await expect(saved).toBeVisible();
+
+  // From the success screen too.
+  await openInSameTab(operatorLink(schoolId, guruEmail));
+
+  // The answer for the link before does not close the form of the link that replaced it.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await guru.route('**/api/auth/reset-password', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await field(guru).fill(NEW_PASSWORD);
+  await save(guru).click();
+  await openInSameTab(operatorLink(schoolId, guruEmail));
+  const answered = guru.waitForResponse('**/api/auth/reset-password');
+  release();
+  await answered;
+  await guru.unroute('**/api/auth/reset-password');
+  await field(guru).fill(NEW_PASSWORD);
+  await save(guru).click();
+  await expect(saved).toBeVisible();
   await context.close();
 });
 
